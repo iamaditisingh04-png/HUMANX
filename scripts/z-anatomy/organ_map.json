@@ -1,0 +1,330 @@
+{
+ "_comment": "HUMANX organ id -> Z-Anatomy source objects. 'names' are exact object names, 'regex' are full-match patterns, 'collections' include every real mesh in that collection subtree. Only structures listed here are exported; nothing is guessed. 'exclude' are full-match patterns removed from the result; 'weld' merges coincident vertices (skin patches).",
+ "skull": {
+  "system": "skeletal",
+  "regex": [
+   "(Frontal bone|Occipital bone|Sphenoid bone|Ethmoid bone|Mandible|Vomer)",
+   "(Parietal bone|Temporal bone|Maxilla|Zygomatic bone|Nasal bone|Lacrimal bone|Palatine bone|Inferior nasal concha)\\.[lr]"
+  ]
+ },
+ "vertebral_column": {
+  "system": "skeletal",
+  "regex": [
+   "Atlas \\(C1\\)",
+   "Axis \\(C2\\)",
+   "Vertebra [CTL]\\d+"
+  ]
+ },
+ "rib_cage": {
+  "system": "skeletal",
+  "regex": [
+   "(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth) rib\\.[lr]",
+   "Costal cartilage of \\w+ rib\\.[lr]",
+   "Manubrium of sternum",
+   "Body of sternum",
+   "Xiphoid process"
+  ]
+ },
+ "pelvis": {
+  "system": "skeletal",
+  "names": [
+   "Hip bone.l",
+   "Hip bone.r",
+   "Sacrum",
+   "Coccyx"
+  ]
+ },
+ "humerus_left": {
+  "system": "skeletal",
+  "names": [
+   "Humerus.l"
+  ]
+ },
+ "humerus_right": {
+  "system": "skeletal",
+  "names": [
+   "Humerus.r"
+  ]
+ },
+ "forearm_bones_left": {
+  "system": "skeletal",
+  "names": [
+   "Radius.l",
+   "Ulna.l"
+  ]
+ },
+ "forearm_bones_right": {
+  "system": "skeletal",
+  "names": [
+   "Radius.r",
+   "Ulna.r"
+  ]
+ },
+ "femur_left": {
+  "system": "skeletal",
+  "names": [
+   "Femur.l"
+  ]
+ },
+ "femur_right": {
+  "system": "skeletal",
+  "names": [
+   "Femur.r"
+  ]
+ },
+ "tibia_fibula_left": {
+  "system": "skeletal",
+  "names": [
+   "Tibia.l",
+   "Fibula.l"
+  ]
+ },
+ "tibia_fibula_right": {
+  "system": "skeletal",
+  "names": [
+   "Tibia.r",
+   "Fibula.r"
+  ]
+ },
+ "biceps_brachii_left": {
+  "system": "muscular",
+  "names": [
+   "Long head of biceps brachii.l",
+   "Short head of biceps brachii.l"
+  ]
+ },
+ "biceps_brachii_right": {
+  "system": "muscular",
+  "names": [
+   "Long head of biceps brachii.r",
+   "Short head of biceps brachii.r"
+  ]
+ },
+ "quadriceps_left": {
+  "system": "muscular",
+  "names": [
+   "Rectus femoris muscle.l",
+   "Vastus lateralis muscle.l",
+   "Vastus medialis muscle.l",
+   "Vastus intermedius muscle.l"
+  ]
+ },
+ "quadriceps_right": {
+  "system": "muscular",
+  "names": [
+   "Rectus femoris muscle.r",
+   "Vastus lateralis muscle.r",
+   "Vastus medialis muscle.r",
+   "Vastus intermedius muscle.r"
+  ]
+ },
+ "brain": {
+  "system": "nervous",
+  "collections": [
+   "Cerebral cortex",
+   "Cerebellum",
+   "Brainstem"
+  ]
+ },
+ "thyroid": {
+  "system": "endocrine",
+  "names": [
+   "Thyroid gland"
+  ]
+ },
+ "trachea": {
+  "system": "respiratory",
+  "names": [
+   "Trachea"
+  ]
+ },
+ "lung_left": {
+  "system": "respiratory",
+  "names": [
+   "Superior lobe of left lung",
+   "Inferior lobe of left lung"
+  ]
+ },
+ "lung_right": {
+  "system": "respiratory",
+  "names": [
+   "Superior lobe of right lung",
+   "Middle lobe of right lung",
+   "Inferior lobe of right lung"
+  ]
+ },
+ "heart": {
+  "system": "cardiovascular",
+  "names": [
+   "Right atrium",
+   "Right ventricle",
+   "Left atrium",
+   "Left ventricle"
+  ]
+ },
+ "aorta": {
+  "system": "cardiovascular",
+  "names": [
+   "Ascending aorta",
+   "Aortic arch",
+   "Thoracic aorta",
+   "Abdominal aorta"
+  ]
+ },
+ "esophagus": {
+  "system": "digestive",
+  "names": [
+   "Oesophagus"
+  ]
+ },
+ "liver": {
+  "system": "digestive",
+  "collections": [
+   "Liver"
+  ]
+ },
+ "stomach": {
+  "system": "digestive",
+  "names": [
+   "Stomach"
+  ]
+ },
+ "pancreas": {
+  "system": "digestive",
+  "names": [
+   "Pancreas"
+  ]
+ },
+ "small_intestine": {
+  "system": "digestive",
+  "names": [
+   "Duodenum",
+   "Jejunum"
+  ]
+ },
+ "large_intestine": {
+  "system": "digestive",
+  "names": [
+   "Ascending colon",
+   "Transverse colon",
+   "Descending colon",
+   "Sigmoid colon",
+   "Vermiform appendix"
+  ]
+ },
+ "spleen": {
+  "system": "lymphatic",
+  "names": [
+   "Spleen"
+  ]
+ },
+ "kidney_left": {
+  "system": "urinary",
+  "names": [
+   "Kidney.l"
+  ]
+ },
+ "kidney_right": {
+  "system": "urinary",
+  "names": [
+   "Kidney.r"
+  ]
+ },
+ "urinary_bladder": {
+  "system": "urinary",
+  "names": [
+   "Urinary bladder"
+  ]
+ },
+ "clavicle_left": {
+  "system": "skeletal",
+  "names": [
+   "Clavicle.l"
+  ]
+ },
+ "scapula_left": {
+  "system": "skeletal",
+  "names": [
+   "Scapula.l"
+  ]
+ },
+ "patella_left": {
+  "system": "skeletal",
+  "names": [
+   "Patella.l"
+  ]
+ },
+ "hand_bones_left": {
+  "system": "skeletal",
+  "regex": [
+   "(Scaphoid|Lunate|Triquetrum|Pisiform|Trapezium|Trapezoid|Capitate|Hamate) bone\\.l",
+   "\\w+ metacarpal bone\\.l",
+   "(Proximal|Middle|Distal) phalanx of \\w+ finger of hand\\.l"
+  ]
+ },
+ "foot_bones_left": {
+  "system": "skeletal",
+  "regex": [
+   "(Talus|Calcaneus|Navicular bone|Cuboid bone|(Medial|Intermediate|Lateral) cuneiform bone|Sesamoid bones of foot)\\.l",
+   "\\w+ metatarsal bone\\.l",
+   "(Proximal|Middle|Distal) phalanx of \\w+ finger of foot\\.l"
+  ]
+ },
+ "clavicle_right": {
+  "system": "skeletal",
+  "names": [
+   "Clavicle.r"
+  ]
+ },
+ "scapula_right": {
+  "system": "skeletal",
+  "names": [
+   "Scapula.r"
+  ]
+ },
+ "patella_right": {
+  "system": "skeletal",
+  "names": [
+   "Patella.r"
+  ]
+ },
+ "hand_bones_right": {
+  "system": "skeletal",
+  "regex": [
+   "(Scaphoid|Lunate|Triquetrum|Pisiform|Trapezium|Trapezoid|Capitate|Hamate) bone\\.r",
+   "\\w+ metacarpal bone\\.r",
+   "(Proximal|Middle|Distal) phalanx of \\w+ finger of hand\\.r"
+  ]
+ },
+ "foot_bones_right": {
+  "system": "skeletal",
+  "regex": [
+   "(Talus|Calcaneus|Navicular bone|Cuboid bone|(Medial|Intermediate|Lateral) cuneiform bone|Sesamoid bones of foot)\\.r",
+   "\\w+ metatarsal bone\\.r",
+   "(Proximal|Middle|Distal) phalanx of \\w+ finger of foot\\.r"
+  ]
+ },
+ "teeth": {
+  "system": "digestive",
+  "regex": [
+   "(Upper|Lower) .*(incisor|canine|premolar|molar tooth)\\.[lr]"
+  ]
+ },
+ "skin": {
+  "system": "integumentary",
+  "collections": [
+   "9: Regions of human body"
+  ],
+  "exclude": [
+   "(?i).*hair.*",
+   "(?i)eyelashes\\..*",
+   "(?i).*\\.g"
+  ],
+  "weld": true,
+  "color": [
+   0.72,
+   0.52,
+   0.42
+  ]
+ }
+}

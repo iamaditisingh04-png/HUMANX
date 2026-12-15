@@ -1,0 +1,136 @@
+"use client";
+
+import { Suspense, useEffect, type ReactNode } from "react";
+import { Canvas } from "@react-three/fiber";
+import { Environment, Grid, Lightformer, OrbitControls } from "@react-three/drei";
+import { EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
+import { AnatomyModel } from "./AnatomyModel";
+import { LabelTracker } from "./StructureLabels";
+import { CameraController, HOME_POSITION, HOME_TARGET } from "./CameraController";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { useAnatomyStore } from "@/lib/store";
+import { FALLBACK_MODEL, PRIMARY_MODEL } from "@/lib/modelConfig";
+
+/** Records a fatal load error; the DOM overlay in the page displays it. */
+function ReportError({ error }: { error: Error }) {
+  useEffect(() => {
+    console.error("[HUMANX] fallback model failed:", error.message);
+    useAnatomyStore.getState().setModel({ status: "error", error: error.message });
+  }, [error]);
+  return null;
+}
+
+/** Shown when the primary model fails: records the error and loads the placeholder. */
+function FallbackModel({ error }: { error: Error }) {
+  useEffect(() => {
+    console.warn(`[HUMANX] ${PRIMARY_MODEL.label} failed, using placeholder:`, error.message);
+    useAnatomyStore.getState().setModel({
+      active: FALLBACK_MODEL,
+      status: "fallback",
+      error: error.message,
+      loadedBytes: 0,
+      totalBytes: 0,
+    });
+  }, [error]);
+  return (
+    <ErrorBoundary fallback={(err) => <ReportError error={err} />}>
+      <Suspense fallback={null}>
+        <AnatomyModel source={FALLBACK_MODEL} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
+/**
+ * Self-contained 3D viewport. Knows nothing about the page layout — only the store.
+ * `children` lets a feature add scene-level behaviour (e.g. the tour's scroll camera rig).
+ */
+export default function AnatomyCanvas({ children }: { children?: ReactNode }) {
+  const autoRotate = useAnatomyStore((s) => s.autoRotate);
+
+  return (
+    <Canvas
+      shadows
+      dpr={[1, 2]}
+      camera={{ position: HOME_POSITION.toArray(), fov: 35, near: 0.05, far: 60 }}
+      // MSAA is handled by the composer (SMAA); AGX tone mapping is applied as the last effect.
+      gl={{ antialias: false, preserveDrawingBuffer: false, powerPreference: "high-performance" }}
+      onPointerMissed={(e) => {
+        if (e.type === "click" && (e as MouseEvent).detail === 2) useAnatomyStore.getState().select(null);
+      }}
+    >
+      <color attach="background" args={["#0b0d10"]} />
+      <fog attach="fog" args={["#0b0d10", 6, 13]} />
+
+      {/* Studio lighting: soft neutral key, cool fill, subdued rim. */}
+      <hemisphereLight args={["#e6ecf2", "#1a1612", 0.55]} />
+      <directionalLight
+        castShadow
+        position={[1.6, 3.6, 2.8]}
+        intensity={2.1}
+        color="#fff6ec"
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0003}
+        shadow-normalBias={0.015}
+        shadow-camera-left={-1.2}
+        shadow-camera-right={1.2}
+        shadow-camera-top={2.1}
+        shadow-camera-bottom={-0.3}
+      />
+      <directionalLight position={[-2.4, 1.8, 1.6]} intensity={0.55} color="#c9d8ea" />
+      <spotLight position={[0, 2.4, -2.6]} angle={0.7} penumbra={1} intensity={14} color="#9fc3d9" />
+
+      <Environment resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={1.6} position={[0, 4, 2.5]} scale={[5, 2, 1]} color="#f4f1ec" />
+        <Lightformer form="rect" intensity={0.6} position={[-4, 1.2, 0.5]} rotation-y={Math.PI / 2} scale={[4, 3, 1]} color="#b8cbe0" />
+        <Lightformer form="rect" intensity={0.5} position={[4, 1.2, 0.5]} rotation-y={-Math.PI / 2} scale={[4, 3, 1]} color="#d9dfe6" />
+        <Lightformer form="ring" intensity={0.4} position={[0, 1, -4]} scale={3} color="#8fb6cc" />
+      </Environment>
+
+      <ErrorBoundary fallback={(err) => <FallbackModel error={err} />}>
+        <Suspense fallback={null}>
+          <AnatomyModel source={PRIMARY_MODEL} />
+        </Suspense>
+      </ErrorBoundary>
+
+      <mesh rotation-x={-Math.PI / 2} receiveShadow position-y={-0.001}>
+        <circleGeometry args={[1.6, 64]} />
+        <shadowMaterial opacity={0.5} />
+      </mesh>
+      <Grid
+        infiniteGrid
+        cellSize={0.1}
+        sectionSize={0.5}
+        cellThickness={0.4}
+        sectionThickness={0.8}
+        cellColor="#1a1f26"
+        sectionColor="#26303b"
+        fadeDistance={7}
+        fadeStrength={2.5}
+      />
+      <LabelTracker />
+
+      <OrbitControls
+        makeDefault
+        target={HOME_TARGET.toArray()}
+        enableDamping
+        dampingFactor={0.08}
+        minDistance={0.25}
+        maxDistance={6}
+        maxPolarAngle={Math.PI * 0.92}
+        autoRotate={autoRotate}
+        autoRotateSpeed={0.8}
+      />
+      <CameraController />
+      {children}
+
+      <EffectComposer multisampling={0} enableNormalPass={false}>
+        <N8AO aoRadius={0.12} distanceFalloff={0.6} intensity={2.2} quality="medium" halfRes />
+        <SMAA />
+        <Vignette offset={0.32} darkness={0.55} />
+        <ToneMapping mode={ToneMappingMode.AGX} />
+      </EffectComposer>
+    </Canvas>
+  );
+}

@@ -1,0 +1,164 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronRight, Eye, EyeOff, Search, X } from "lucide-react";
+import { SYSTEMS } from "@/data/systems";
+import { ORGANS } from "@/data/organs";
+import { useAnatomyStore } from "@/lib/store";
+import type { SystemId } from "@/types/anatomy";
+
+function VisibilityButton({ hidden, label, onClick }: { hidden: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`${hidden ? "Show" : "Hide"} ${label}`}
+      aria-pressed={!hidden}
+      title={hidden ? "Show" : "Hide"}
+      className={`grid h-6 w-6 shrink-0 place-items-center rounded-[3px] transition-colors hover:bg-white/5 ${
+        hidden ? "text-slate-600 hover:text-slate-300" : "text-slate-500 opacity-60 hover:text-slate-200 group-hover:opacity-100"
+      }`}
+    >
+      {hidden ? <EyeOff size={13} strokeWidth={1.75} /> : <Eye size={13} strokeWidth={1.75} />}
+    </button>
+  );
+}
+
+export function SystemsSidebar() {
+  const loadedIds = useAnatomyStore((s) => s.loadedIds);
+  const hiddenSystems = useAnatomyStore((s) => s.hiddenSystems);
+  const hiddenIds = useAnatomyStore((s) => s.hiddenIds);
+  const selectedId = useAnatomyStore((s) => s.selectedId);
+  const { toggleSystem, toggleHidden } = useAnatomyStore.getState();
+  const [open, setOpen] = useState<Set<SystemId>>(new Set());
+  const [query, setQuery] = useState("");
+
+  // Group the meshes present in the loaded model by anatomical system (alphabetical).
+  const bySystem = useMemo(() => {
+    const map = new Map<SystemId, string[]>();
+    for (const id of loadedIds) {
+      const sys = ORGANS[id]?.system;
+      if (sys) map.set(sys, [...(map.get(sys) ?? []), id]);
+    }
+    for (const ids of map.values()) ids.sort((a, b) => ORGANS[a].name.localeCompare(ORGANS[b].name));
+    return map;
+  }, [loadedIds]);
+
+  const q = query.trim().toLowerCase();
+  const matches = (id: string) => {
+    const o = ORGANS[id];
+    return !q || o.name.toLowerCase().includes(q) || o.kind.toLowerCase().includes(q) || o.region.toLowerCase().includes(q);
+  };
+  const totalMatches = q ? loadedIds.filter((id) => ORGANS[id] && matches(id)).length : loadedIds.length;
+
+  const toggleOpen = (id: SystemId) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const selectOrgan = (id: string) => {
+    const s = useAnatomyStore.getState();
+    s.select(id);
+    s.sendCamera({ type: "focus", organId: id });
+  };
+
+  return (
+    <aside className="panel thin-scroll z-10 flex w-[264px] shrink-0 flex-col overflow-y-auto border-r border-line" aria-label="Anatomical systems">
+      <div className="sticky top-0 z-10 border-b border-line bg-ink-900 px-3 pb-3 pt-3.5">
+        <div className="mb-2.5 flex items-baseline justify-between px-1">
+          <h2 className="section-label">Systems</h2>
+          <span className="font-mono text-[10px] text-slate-600">{q ? `${totalMatches} found` : `${loadedIds.length} structures`}</span>
+        </div>
+        <label className="flex h-8 items-center gap-2 rounded-[4px] border border-line bg-ink-950 px-2.5 focus-within:border-accent/50">
+          <Search size={13} className="text-slate-500" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search structures"
+            aria-label="Search structures"
+            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-slate-200 placeholder:text-slate-600 focus:outline-none"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-slate-500 hover:text-slate-300">
+              <X size={12} />
+            </button>
+          )}
+        </label>
+      </div>
+
+      <ul className="flex flex-col py-1.5">
+        {SYSTEMS.map((sys) => {
+          const organs = (bySystem.get(sys.id) ?? []).filter(matches);
+          const total = bySystem.get(sys.id)?.length ?? 0;
+          if (q && organs.length === 0) return null;
+          const isOpen = q ? true : open.has(sys.id);
+          const hidden = hiddenSystems.has(sys.id);
+          const empty = total === 0;
+          return (
+            <li key={sys.id}>
+              <div className={`group flex items-center pr-2 transition-colors ${isOpen && !q ? "bg-white/[0.025]" : "hover:bg-white/[0.02]"}`}>
+                <button
+                  type="button"
+                  onClick={() => toggleOpen(sys.id)}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 py-[7px] pl-3 text-left"
+                  aria-expanded={isOpen}
+                  disabled={!!q}
+                >
+                  <ChevronRight size={12} className={`shrink-0 text-slate-600 transition-transform duration-150 ${isOpen ? "rotate-90" : ""}`} />
+                  <span className="h-[7px] w-[7px] shrink-0 rounded-[1px]" style={{ background: sys.color, opacity: hidden || empty ? 0.35 : 0.9 }} />
+                  <span className={`flex-1 truncate text-[12.5px] ${hidden || empty ? "text-slate-500" : "text-slate-200"}`}>{sys.name}</span>
+                  <span className="font-mono text-[10px] tabular-nums text-slate-600">{empty ? "—" : total}</span>
+                </button>
+                {!empty && <VisibilityButton hidden={hidden} label={`${sys.name} system`} onClick={() => toggleSystem(sys.id)} />}
+              </div>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="overflow-hidden"
+                  >
+                    {empty ? (
+                      <p className="pb-2 pl-[42px] pr-3 text-[11px] leading-relaxed text-slate-600">Not in the current model.</p>
+                    ) : (
+                      <ul className="relative pb-1.5 before:absolute before:bottom-2 before:left-[22px] before:top-0 before:w-px before:bg-line">
+                        {organs.map((id) => {
+                          const sel = selectedId === id;
+                          const off = hiddenIds.has(id);
+                          return (
+                            <li key={id} className="group flex items-center pr-2">
+                              <button
+                                type="button"
+                                onClick={() => selectOrgan(id)}
+                                aria-current={sel ? "true" : undefined}
+                                className={`relative flex min-w-0 flex-1 items-center gap-2 py-[5px] pl-[42px] pr-1 text-left text-[12px] transition-colors ${
+                                  sel ? "text-slate-50" : off ? "text-slate-600" : "text-slate-400 hover:text-slate-100"
+                                }`}
+                              >
+                                {sel && <span className="absolute left-[21px] top-1/2 h-3 w-[3px] -translate-y-1/2 rounded-full bg-accent-strong" />}
+                                <span className="truncate">{ORGANS[id].name}</span>
+                              </button>
+                              <VisibilityButton hidden={off} label={ORGANS[id].name} onClick={() => toggleHidden(id)} />
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
+        {q && totalMatches === 0 && <li className="px-4 py-6 text-center text-[12px] text-slate-500">No structures match “{query}”.</li>}
+      </ul>
+    </aside>
+  );
+}

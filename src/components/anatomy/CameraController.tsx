@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { useAnatomyStore } from "@/lib/store";
+
+export const HOME_POSITION = new THREE.Vector3(0, 1.0, 3.6);
+export const HOME_TARGET = new THREE.Vector3(0, 0.9, 0);
+
+/**
+ * Turns store camera commands into smooth OrbitControls transitions.
+ * Any user drag cancels an in-flight transition.
+ */
+export function CameraController() {
+  const camera = useThree((s) => s.camera);
+  const scene = useThree((s) => s.scene);
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+
+  useEffect(() => {
+    if (!controls) return;
+    const cancel = () => (goal.current = null);
+    controls.addEventListener("start", cancel);
+    return () => controls.removeEventListener("start", cancel);
+  }, [controls]);
+
+  useEffect(
+    () =>
+      useAnatomyStore.subscribe((s, prev) => {
+        const cmd = s.cameraCommand;
+        if (!cmd || cmd === prev.cameraCommand || !controls) return;
+        const target = controls.target.clone();
+        const offset = camera.position.clone().sub(target);
+        const dist = offset.length();
+
+        switch (cmd.type) {
+          case "reset":
+            goal.current = { pos: HOME_POSITION.clone(), target: HOME_TARGET.clone() };
+            break;
+          case "zoom": {
+            const d = THREE.MathUtils.clamp(dist * cmd.factor, controls.minDistance, controls.maxDistance);
+            goal.current = { pos: target.clone().add(offset.setLength(d)), target };
+            break;
+          }
+          case "view": {
+            const dir = { front: [0, 0, 1], back: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0] }[cmd.view];
+            const pos = target.clone().add(new THREE.Vector3(...(dir as [number, number, number])).multiplyScalar(dist));
+            pos.y += dist * 0.08;
+            goal.current = { pos, target };
+            break;
+          }
+          case "focus": {
+            const obj = scene.getObjectByName(cmd.organId);
+            if (!obj) return;
+            const box = new THREE.Box3().setFromObject(obj);
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3()).length();
+            const d = THREE.MathUtils.clamp(size * 2.2 + 0.25, controls.minDistance, controls.maxDistance);
+            goal.current = { pos: center.clone().add(offset.setLength(d)), target: center };
+            break;
+          }
+          case "frame": {
+            const box = new THREE.Box3();
+            for (const id of cmd.organIds) {
+              const obj = scene.getObjectByName(id);
+              if (obj) box.union(new THREE.Box3().setFromObject(obj));
+            }
+            if (box.isEmpty()) return;
+            const center = box.getCenter(new THREE.Vector3());
+            const size = box.getSize(new THREE.Vector3());
+            // Fit the larger of height / (width adjusted for a wide viewport) in the 35° field of view.
+            const extent = Math.max(size.y, size.x * 1.2, 0.15);
+            const fit = (extent * 0.5) / Math.tan(THREE.MathUtils.degToRad(17.5));
+            const d = THREE.MathUtils.clamp((fit * 1.55 + 0.12) * (cmd.zoom ?? 1), controls.minDistance, controls.maxDistance);
+            const dir = cmd.direction ? new THREE.Vector3(...cmd.direction).normalize() : offset.normalize();
+            goal.current = { pos: center.clone().addScaledVector(dir, d), target: center };
+            break;
+          }
+        }
+      }),
+    [camera, scene, controls],
+  );
+
+  useFrame((_, delta) => {
+    const g = goal.current;
+    if (!g || !controls) return;
+    const t = 1 - Math.exp(-delta * 6);
+    camera.position.lerp(g.pos, t);
+    controls.target.lerp(g.target, t);
+    controls.update();
+    if (camera.position.distanceTo(g.pos) < 0.002 && controls.target.distanceTo(g.target) < 0.002) {
+      goal.current = null;
+    }
+  });
+
+  return null;
+}

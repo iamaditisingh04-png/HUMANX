@@ -1,0 +1,26 @@
+humanx-z-anatomy.glb
+====================
+
+This file is a derivative work of Z-Anatomy and is distributed under the
+Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Source:      Z-Anatomy — The libre 3D atlas of anatomy
+             https://github.com/Z-Anatomy/Models-of-human-anatomy (file: Z-Anatomy.zip / Startup.blend)
+Authors:     Gauthier Kervyn (design, 3D, anatomy), Marcin Zielinski (Blender add-on),
+             Lluis Vinent (app) and contributors
+Based on:    BodyParts3D, (c) The Database Center for Life Science (DBCLS),
+             Kousaku Okubo — CC BY-SA 2.1 Japan
+             https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+Full terms:  Z-LICENSE reference document linked from the source repository's License.txt
+
+Changes made by HUMANX:
+- Selected 45 structures (see scripts/z-anatomy/organ_map.json); merged each into one mesh.
+- Applied modifiers and converted bevelled curves (aorta, oesophagus, jejunum) to meshes.
+- Replaced materials with per-tissue colours (rendered with procedural shading in the app); removed UVs and label/anchor objects.
+- Simplified (meshoptimizer), quantized and Meshopt-compressed the geometry.
+- Translated so the soles rest on the floor (y = 0); scale unchanged (metres).
+
+Note: Z-Anatomy credits "Kidney — by Lissie Cowley — CC BY-NC 4.0" among its
+sources. It is not documented which kidney meshes derive from that model; treat the
+kidney_left / kidney_right structures as possibly NonCommercial-restricted until verified.

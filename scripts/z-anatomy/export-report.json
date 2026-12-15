@@ -1,0 +1,840 @@
+{
+ "skull": {
+  "sources": [
+   "Ethmoid bone",
+   "Frontal bone",
+   "Lacrimal bone.l",
+   "Lacrimal bone.r",
+   "Mandible",
+   "Maxilla.l",
+   "Maxilla.r",
+   "Nasal bone.l",
+   "Nasal bone.r",
+   "Occipital bone",
+   "Palatine bone.l",
+   "Palatine bone.r",
+   "Parietal bone.l",
+   "Parietal bone.r",
+   "Sphenoid bone",
+   "Temporal bone.l",
+   "Temporal bone.r",
+   "Vomer",
+   "Zygomatic bone.l",
+   "Zygomatic bone.r"
+  ],
+  "verts": 55706
+ },
+ "vertebral_column": {
+  "sources": [
+   "Atlas (C1)",
+   "Axis (C2)",
+   "Vertebra C3",
+   "Vertebra C4",
+   "Vertebra C5",
+   "Vertebra C6",
+   "Vertebra C7",
+   "Vertebra L1",
+   "Vertebra L2",
+   "Vertebra L3",
+   "Vertebra L4",
+   "Vertebra L5",
+   "Vertebra T1",
+   "Vertebra T10",
+   "Vertebra T11",
+   "Vertebra T12",
+   "Vertebra T2",
+   "Vertebra T3",
+   "Vertebra T4",
+   "Vertebra T5",
+   "Vertebra T6",
+   "Vertebra T7",
+   "Vertebra T8",
+   "Vertebra T9"
+  ],
+  "verts": 30060
+ },
+ "rib_cage": {
+  "sources": [
+   "Body of sternum",
+   "Costal cartilage of eighth rib.l",
+   "Costal cartilage of eighth rib.r",
+   "Costal cartilage of fifth rib.l",
+   "Costal cartilage of fifth rib.r",
+   "Costal cartilage of first rib.l",
+   "Costal cartilage of first rib.r",
+   "Costal cartilage of fourth rib.l",
+   "Costal cartilage of fourth rib.r",
+   "Costal cartilage of ninth rib.l",
+   "Costal cartilage of ninth rib.r",
+   "Costal cartilage of second rib.l",
+   "Costal cartilage of second rib.r",
+   "Costal cartilage of seventh rib.l",
+   "Costal cartilage of seventh rib.r",
+   "Costal cartilage of sixth rib.l",
+   "Costal cartilage of sixth rib.r",
+   "Costal cartilage of tenth rib.l",
+   "Costal cartilage of tenth rib.r",
+   "Costal cartilage of third rib.l",
+   "Costal cartilage of third rib.r",
+   "Eighth rib.l",
+   "Eighth rib.r",
+   "Eleventh rib.l",
+   "Eleventh rib.r",
+   "Fifth rib.l",
+   "Fifth rib.r",
+   "First rib.l",
+   "First rib.r",
+   "Fourth rib.l",
+   "Fourth rib.r",
+   "Manubrium of sternum",
+   "Ninth rib.l",
+   "Ninth rib.r",
+   "Second rib.l",
+   "Second rib.r",
+   "Seventh rib.l",
+   "Seventh rib.r",
+   "Sixth rib.l",
+   "Sixth rib.r",
+   "Tenth rib.l",
+   "Tenth rib.r",
+   "Third rib.l",
+   "Third rib.r",
+   "Twelfth rib.l",
+   "Twelfth rib.r",
+   "Xiphoid process"
+  ],
+  "verts": 137477
+ },
+ "pelvis": {
+  "sources": [
+   "Coccyx",
+   "Hip bone.l",
+   "Hip bone.r",
+   "Sacrum"
+  ],
+  "verts": 10209
+ },
+ "humerus_left": {
+  "sources": [
+   "Humerus.l"
+  ],
+  "verts": 2143
+ },
+ "humerus_right": {
+  "sources": [
+   "Humerus.r"
+  ],
+  "verts": 2143
+ },
+ "forearm_bones_left": {
+  "sources": [
+   "Radius.l",
+   "Ulna.l"
+  ],
+  "verts": 848
+ },
+ "forearm_bones_right": {
+  "sources": [
+   "Radius.r",
+   "Ulna.r"
+  ],
+  "verts": 848
+ },
+ "femur_left": {
+  "sources": [
+   "Femur.l"
+  ],
+  "verts": 1899
+ },
+ "femur_right": {
+  "sources": [
+   "Femur.r"
+  ],
+  "verts": 1899
+ },
+ "tibia_fibula_left": {
+  "sources": [
+   "Fibula.l",
+   "Tibia.l"
+  ],
+  "verts": 1490
+ },
+ "tibia_fibula_right": {
+  "sources": [
+   "Fibula.r",
+   "Tibia.r"
+  ],
+  "verts": 1490
+ },
+ "biceps_brachii_left": {
+  "sources": [
+   "Long head of biceps brachii.l",
+   "Short head of biceps brachii.l"
+  ],
+  "verts": 2955
+ },
+ "biceps_brachii_right": {
+  "sources": [
+   "Long head of biceps brachii.r",
+   "Short head of biceps brachii.r"
+  ],
+  "verts": 2955
+ },
+ "quadriceps_left": {
+  "sources": [
+   "Rectus femoris muscle.l",
+   "Vastus intermedius muscle.l",
+   "Vastus lateralis muscle.l",
+   "Vastus medialis muscle.l"
+  ],
+  "verts": 15122
+ },
+ "quadriceps_right": {
+  "sources": [
+   "Rectus femoris muscle.r",
+   "Vastus intermedius muscle.r",
+   "Vastus lateralis muscle.r",
+   "Vastus medialis muscle.r"
+  ],
+  "verts": 15122
+ },
+ "brain": {
+  "sources": [
+   "Accessory nucleus of oculomotor nerve.l",
+   "Accessory nucleus of oculomotor nerve.r",
+   "Anterior cochlear nucleus.l",
+   "Anterior quadrangular lobule.l",
+   "Anterior quadrangular lobule.r",
+   "Aqueduct of midbrain",
+   "Base of peduncle.l",
+   "Base of peduncle.r",
+   "Biventral lobule.l",
+   "Biventral lobule.r",
+   "Central lobule",
+   "Culmen",
+   "Declive",
+   "Flocculus.l",
+   "Flocculus.r",
+   "Folium of vermis",
+   "Fourth ventricle",
+   "Gracile lobule.l",
+   "Gracile lobule.r",
+   "Inferior colliculus.l",
+   "Inferior colliculus.r",
+   "Inferior semilunar lobule.l",
+   "Inferior semilunar lobule.r",
+   "Interpeduncular fossa.l",
+   "Interpeduncular fossa.r",
+   "Lingula of cerebellum",
+   "Medulla oblongata.l",
+   "Midbrain.l",
+   "Midbrain.r",
+   "Motor nucleus of facial nerve.l",
+   "Motor nucleus of facial nerve.r",
+   "Nodule of vermis",
+   "Nucleus of abducens nerve.l",
+   "Nucleus of abducens nerve.r",
+   "Nucleus of oculomotor nerve.l",
+   "Nucleus of oculomotor nerve.r",
+   "Olive.l",
+   "Olive.r",
+   "Peduncle of flocculus.l",
+   "Peduncle of flocculus.r",
+   "Pons.l",
+   "Pons.r",
+   "Posterior quadrangular lobule.l",
+   "Posterior quadrangular lobule.r",
+   "Pyramid of medulla oblongata.l",
+   "Pyramid of medulla oblongata.r",
+   "Pyramis of vermis",
+   "Red nucleus.l",
+   "Red nucleus.r",
+   "Superior cerebellar peduncle.l",
+   "Superior cerebellar peduncle.r",
+   "Superior colliculus.l",
+   "Superior colliculus.r",
+   "Superior salivatory nucleus.l",
+   "Superior salivatory nucleus.r",
+   "Superior semilunar lobule.l",
+   "Superior semilunar lobule.r",
+   "Tonsil of cerebellum.l",
+   "Tonsil of cerebellum.r",
+   "Tuber of vermis",
+   "Uvula of vermis",
+   "Vestibular nuclei.l",
+   "Vestibular nuclei.r",
+   "Wing of central lobule.l",
+   "Wing of central lobule.r"
+  ],
+  "verts": 107498
+ },
+ "thyroid": {
+  "sources": [
+   "Thyroid gland"
+  ],
+  "verts": 1302
+ },
+ "trachea": {
+  "sources": [
+   "Trachea"
+  ],
+  "verts": 2400
+ },
+ "lung_left": {
+  "sources": [
+   "Inferior lobe of left lung",
+   "Superior lobe of left lung"
+  ],
+  "verts": 9299
+ },
+ "lung_right": {
+  "sources": [
+   "Inferior lobe of right lung",
+   "Middle lobe of right lung",
+   "Superior lobe of right lung"
+  ],
+  "verts": 11841
+ },
+ "heart": {
+  "sources": [
+   "Left atrium",
+   "Left ventricle",
+   "Right atrium",
+   "Right ventricle"
+  ],
+  "verts": 36701
+ },
+ "aorta": {
+  "sources": [
+   "Abdominal aorta",
+   "Aortic arch",
+   "Ascending aorta",
+   "Thoracic aorta"
+  ],
+  "verts": 2064
+ },
+ "esophagus": {
+  "sources": [
+   "Oesophagus"
+  ],
+  "verts": 8160
+ },
+ "liver": {
+  "sources": [
+   "Anterior lateral segment of liver (VI)",
+   "Anterior medial segment of liver (V)",
+   "Left anterior lateral segment of liver (III)",
+   "Left medial segment of liver (IV)",
+   "Left posterior lateral segment of liver (II)",
+   "Posterior lateral segment of liver (VII)",
+   "Posterior medial segment of liver (VIII)",
+   "Posterior segment of liver (I)"
+  ],
+  "verts": 13529
+ },
+ "stomach": {
+  "sources": [
+   "Stomach"
+  ],
+  "verts": 4803
+ },
+ "pancreas": {
+  "sources": [
+   "Pancreas"
+  ],
+  "verts": 2613
+ },
+ "small_intestine": {
+  "sources": [
+   "Duodenum",
+   "Jejunum"
+  ],
+  "verts": 14723
+ },
+ "large_intestine": {
+  "sources": [
+   "Ascending colon",
+   "Descending colon",
+   "Sigmoid colon",
+   "Transverse colon",
+   "Vermiform appendix"
+  ],
+  "verts": 31377
+ },
+ "spleen": {
+  "sources": [
+   "Spleen"
+  ],
+  "verts": 667
+ },
+ "kidney_left": {
+  "sources": [
+   "Kidney.l"
+  ],
+  "verts": 1493
+ },
+ "kidney_right": {
+  "sources": [
+   "Kidney.r"
+  ],
+  "verts": 1163
+ },
+ "urinary_bladder": {
+  "sources": [
+   "Urinary bladder"
+  ],
+  "verts": 1520
+ },
+ "clavicle_left": {
+  "sources": [
+   "Clavicle.l"
+  ],
+  "verts": 789
+ },
+ "scapula_left": {
+  "sources": [
+   "Scapula.l"
+  ],
+  "verts": 12690
+ },
+ "patella_left": {
+  "sources": [
+   "Patella.l"
+  ],
+  "verts": 140
+ },
+ "hand_bones_left": {
+  "sources": [
+   "Capitate bone.l",
+   "Distal phalanx of fifth finger of hand.l",
+   "Distal phalanx of first finger of hand.l",
+   "Distal phalanx of fourth finger of hand.l",
+   "Distal phalanx of second finger of hand.l",
+   "Distal phalanx of third finger of hand.l",
+   "Fifth metacarpal bone.l",
+   "First metacarpal bone.l",
+   "Fourth metacarpal bone.l",
+   "Hamate bone.l",
+   "Lunate bone.l",
+   "Middle phalanx of fifth finger of hand.l",
+   "Middle phalanx of fourth finger of hand.l",
+   "Middle phalanx of second finger of hand.l",
+   "Middle phalanx of third finger of hand.l",
+   "Pisiform bone.l",
+   "Proximal phalanx of fifth finger of hand.l",
+   "Proximal phalanx of first finger of hand.l",
+   "Proximal phalanx of fourth finger of hand.l",
+   "Proximal phalanx of second finger of hand.l",
+   "Proximal phalanx of third finger of hand.l",
+   "Scaphoid bone.l",
+   "Second metacarpal bone.l",
+   "Third metacarpal bone.l",
+   "Trapezium bone.l",
+   "Trapezoid bone.l",
+   "Triquetrum bone.l"
+  ],
+  "verts": 7061
+ },
+ "foot_bones_left": {
+  "sources": [
+   "Calcaneus.l",
+   "Cuboid bone.l",
+   "Distal phalanx of fifth finger of foot.l",
+   "Distal phalanx of first finger of foot.l",
+   "Distal phalanx of fourth finger of foot.l",
+   "Distal phalanx of second finger of foot.l",
+   "Distal phalanx of third finger of foot.l",
+   "Fifth metatarsal bone.l",
+   "First metatarsal bone.l",
+   "Fourth metatarsal bone.l",
+   "Intermediate cuneiform bone.l",
+   "Lateral cuneiform bone.l",
+   "Medial cuneiform bone.l",
+   "Middle phalanx of fifth finger of foot.l",
+   "Middle phalanx of fourth finger of foot.l",
+   "Middle phalanx of second finger of foot.l",
+   "Middle phalanx of third finger of foot.l",
+   "Navicular bone.l",
+   "Proximal phalanx of fifth finger of foot.l",
+   "Proximal phalanx of first finger of foot.l",
+   "Proximal phalanx of fourth finger of foot.l",
+   "Proximal phalanx of second finger of foot.l",
+   "Proximal phalanx of third finger of foot.l",
+   "Second metatarsal bone.l",
+   "Sesamoid bones of foot.l",
+   "Talus.l",
+   "Third metatarsal bone.l"
+  ],
+  "verts": 8349
+ },
+ "clavicle_right": {
+  "sources": [
+   "Clavicle.r"
+  ],
+  "verts": 789
+ },
+ "scapula_right": {
+  "sources": [
+   "Scapula.r"
+  ],
+  "verts": 12690
+ },
+ "patella_right": {
+  "sources": [
+   "Patella.r"
+  ],
+  "verts": 140
+ },
+ "hand_bones_right": {
+  "sources": [
+   "Capitate bone.r",
+   "Distal phalanx of fifth finger of hand.r",
+   "Distal phalanx of first finger of hand.r",
+   "Distal phalanx of fourth finger of hand.r",
+   "Distal phalanx of second finger of hand.r",
+   "Distal phalanx of third finger of hand.r",
+   "Fifth metacarpal bone.r",
+   "First metacarpal bone.r",
+   "Fourth metacarpal bone.r",
+   "Hamate bone.r",
+   "Lunate bone.r",
+   "Middle phalanx of fifth finger of hand.r",
+   "Middle phalanx of fourth finger of hand.r",
+   "Middle phalanx of second finger of hand.r",
+   "Middle phalanx of third finger of hand.r",
+   "Pisiform bone.r",
+   "Proximal phalanx of fifth finger of hand.r",
+   "Proximal phalanx of first finger of hand.r",
+   "Proximal phalanx of fourth finger of hand.r",
+   "Proximal phalanx of second finger of hand.r",
+   "Proximal phalanx of third finger of hand.r",
+   "Scaphoid bone.r",
+   "Second metacarpal bone.r",
+   "Third metacarpal bone.r",
+   "Trapezium bone.r",
+   "Trapezoid bone.r",
+   "Triquetrum bone.r"
+  ],
+  "verts": 7061
+ },
+ "foot_bones_right": {
+  "sources": [
+   "Calcaneus.r",
+   "Cuboid bone.r",
+   "Distal phalanx of fifth finger of foot.r",
+   "Distal phalanx of first finger of foot.r",
+   "Distal phalanx of fourth finger of foot.r",
+   "Distal phalanx of second finger of foot.r",
+   "Distal phalanx of third finger of foot.r",
+   "Fifth metatarsal bone.r",
+   "First metatarsal bone.r",
+   "Fourth metatarsal bone.r",
+   "Intermediate cuneiform bone.r",
+   "Lateral cuneiform bone.r",
+   "Medial cuneiform bone.r",
+   "Middle phalanx of fifth finger of foot.r",
+   "Middle phalanx of fourth finger of foot.r",
+   "Middle phalanx of second finger of foot.r",
+   "Middle phalanx of third finger of foot.r",
+   "Navicular bone.r",
+   "Proximal phalanx of fifth finger of foot.r",
+   "Proximal phalanx of first finger of foot.r",
+   "Proximal phalanx of fourth finger of foot.r",
+   "Proximal phalanx of second finger of foot.r",
+   "Proximal phalanx of third finger of foot.r",
+   "Second metatarsal bone.r",
+   "Sesamoid bones of foot.r",
+   "Talus.r",
+   "Third metatarsal bone.r"
+  ],
+  "verts": 8349
+ },
+ "teeth": {
+  "sources": [
+   "Lower canine.l",
+   "Lower canine.r",
+   "Lower first molar tooth.l",
+   "Lower first molar tooth.r",
+   "Lower first premolar.l",
+   "Lower first premolar.r",
+   "Lower lateral incisor.l",
+   "Lower lateral incisor.r",
+   "Lower medial incisor.l",
+   "Lower medial incisor.r",
+   "Lower second molar tooth.l",
+   "Lower second molar tooth.r",
+   "Lower second premolar.l",
+   "Lower second premolar.r",
+   "Upper canine.l",
+   "Upper canine.r",
+   "Upper first molar tooth.l",
+   "Upper first molar tooth.r",
+   "Upper first premolar.l",
+   "Upper first premolar.r",
+   "Upper lateral incisor.l",
+   "Upper lateral incisor.r",
+   "Upper medial incisor.l",
+   "Upper medial incisor.r",
+   "Upper second molar tooth.l",
+   "Upper second molar tooth.r",
+   "Upper second premolar.l",
+   "Upper second premolar.r"
+  ],
+  "verts": 23500
+ },
+ "skin": {
+  "sources": [
+   "Anal region.l",
+   "Anal region.r",
+   "Angle of mouth.l",
+   "Angle of mouth.r",
+   "Anterior notch of auricle.l",
+   "Anterior notch of auricle.r",
+   "Anterior region of ankle.l",
+   "Anterior region of ankle.r",
+   "Anterior region of arm.l",
+   "Anterior region of arm.r",
+   "Anterior region of elbow.l",
+   "Anterior region of elbow.r",
+   "Anterior region of forearm.l",
+   "Anterior region of forearm.r",
+   "Anterior region of knee.l",
+   "Anterior region of knee.r",
+   "Anterior region of leg.l",
+   "Anterior region of leg.r",
+   "Anterior region of thigh.l",
+   "Anterior region of thigh.r",
+   "Anterior region of wrist.l",
+   "Anterior region of wrist.r",
+   "Antihelix.l",
+   "Antihelix.r",
+   "Antitragus.l",
+   "Antitragus.r",
+   "Apex of auricle.l",
+   "Apex of auricle.r",
+   "Auricular region.l",
+   "Auricular region.r",
+   "Auricular tubercle.l",
+   "Auricular tubercle.r",
+   "Buccal region.l",
+   "Buccal region.r",
+   "Carotid triangle.l",
+   "Carotid triangle.r",
+   "Cavity of concha.l",
+   "Cavity of concha.r",
+   "Concha of auricle.l",
+   "Concha of auricle.r",
+   "Crura of antihelix.l",
+   "Crura of antihelix.r",
+   "Cubital fossa.l",
+   "Cubital fossa.r",
+   "Cymba conchae.l",
+   "Cymba conchae.r",
+   "Deltoid region.l",
+   "Deltoid region.r",
+   "Deltopectoral triangle.l",
+   "Deltopectoral triangle.r",
+   "Distal transverse arch of foot.l",
+   "Distal transverse arch of foot.r",
+   "Dorsal surfaces of digits of foot.l",
+   "Dorsal surfaces of digits of foot.r",
+   "Dorsal surfaces of digits of hand.l",
+   "Dorsal surfaces of digits of hand.r",
+   "Dorsum of foot.l",
+   "Dorsum of foot.r",
+   "Dorsum of hand.l",
+   "Dorsum of hand.r",
+   "Eminentia conchae.l",
+   "Eminentia conchae.r",
+   "Eminentia fossae triangularis.l",
+   "Eminentia fossae triangularis.r",
+   "Eminentia scaphae.l",
+   "Eminentia scaphae.r",
+   "Epigastric region.l",
+   "Epigastric region.r",
+   "Eyebrow.l",
+   "Eyebrow.r",
+   "Femoral triangle.l",
+   "Femoral triangle.r",
+   "Fossa antihelica.l",
+   "Fossa antihelica.r",
+   "Frontal region.l",
+   "Frontal region.r",
+   "Gluteal fold.l",
+   "Gluteal fold.r",
+   "Gluteal region.l",
+   "Gluteal region.r",
+   "Greater supraclavicular fossa.l",
+   "Greater supraclavicular fossa.r",
+   "Hallucial eminence.l",
+   "Hallucial eminence.r",
+   "Heel region.l",
+   "Heel region.r",
+   "Helix.l",
+   "Helix.r",
+   "Hip region.l",
+   "Hip region.r",
+   "Hypochondriac region.l",
+   "Hypochondriac region.r",
+   "Hypogastric region.l",
+   "Hypogastric region.r",
+   "Infra-orbital region.l",
+   "Infra-orbital region.r",
+   "Infraclavicular fossa.l",
+   "Infraclavicular fossa.r",
+   "Inframammary region.l",
+   "Inframammary region.r",
+   "Infrascapular region.l",
+   "Infrascapular region.r",
+   "Inguinal region.l",
+   "Inguinal region.r",
+   "Interscapular region.l",
+   "Interscapular region.r",
+   "Intertragic incisure.l",
+   "Intertragic incisure.r",
+   "Labial commissure.l",
+   "Labial commissure.r",
+   "Lateral bicipital groove.l",
+   "Lateral bicipital groove.r",
+   "Lateral border of foot.l",
+   "Lateral border of foot.r",
+   "Lateral border of forearm.l",
+   "Lateral border of forearm.r",
+   "Lateral malleolus.l",
+   "Lateral malleolus.r",
+   "Lateral part of longitudinal arch of foot.l",
+   "Lateral part of longitudinal arch of foot.r",
+   "Lateral region of abdomen.l",
+   "Lateral region of abdomen.r",
+   "Lateral region of neck.l",
+   "Lateral region of neck.r",
+   "Lateral region of thorax.l",
+   "Lateral region of thorax.r",
+   "Lateral retromalleolar region.l",
+   "Lateral retromalleolar region.r",
+   "Lesser supraclavicular fossa.l",
+   "Lesser supraclavicular fossa.r",
+   "Lobule of auricle.l",
+   "Lobule of auricle.r",
+   "Lumbar region.l",
+   "Lumbar region.r",
+   "Mammary region.l",
+   "Mammary region.r",
+   "Mastoid region.l",
+   "Mastoid region.r",
+   "Medial bicipital groove.l",
+   "Medial bicipital groove.r",
+   "Medial border of foot.l",
+   "Medial border of foot.r",
+   "Medial border of forearm.l",
+   "Medial border of forearm.r",
+   "Medial malleolus.l",
+   "Medial malleolus.r",
+   "Medial part of longitudinal arch of foot.l",
+   "Medial part of longitudinal arch of foot.r",
+   "Medial retromalleolar region.l",
+   "Medial retromalleolar region.r",
+   "Mental region.l",
+   "Mental region.r",
+   "Mentolabial sulcus.l",
+   "Mentolabial sulcus.r",
+   "Metatarsal region.l",
+   "Metatarsal region.r",
+   "Muscular triangle.l",
+   "Muscular triangle.r",
+   "Nail plate (foot).l",
+   "Nail plate (foot).r",
+   "Nail plate.l",
+   "Nail plate.r",
+   "Nasal region.l",
+   "Nasal region.r",
+   "Nasolabial sulcus.l",
+   "Nasolabial sulcus.r",
+   "Occipital region.l",
+   "Occipital region.r",
+   "Oral region.l",
+   "Oral region.r",
+   "Orbital region.l",
+   "Orbital region.r",
+   "Palm.l",
+   "Palm.r",
+   "Palmar surfaces of digits of hand.l",
+   "Palmar surfaces of digits of hand.r",
+   "Parietal region.l",
+   "Parietal region.r",
+   "Parotideomasseteric region.l",
+   "Parotideomasseteric region.r",
+   "Pectoral region.l",
+   "Pectoral region.r",
+   "Perionyx (foot).l",
+   "Perionyx (foot).r",
+   "Perionyx.l",
+   "Perionyx.r",
+   "Philtrum.l",
+   "Philtrum.r",
+   "Plantar surfaces of digits of foot.l",
+   "Plantar surfaces of digits of foot.r",
+   "Popliteal fossa.l",
+   "Popliteal fossa.r",
+   "Posterior auricular groove.l",
+   "Posterior auricular groove.r",
+   "Posterior region of arm.l",
+   "Posterior region of arm.r",
+   "Posterior region of elbow.l",
+   "Posterior region of elbow.r",
+   "Posterior region of forearm.l",
+   "Posterior region of forearm.r",
+   "Posterior region of knee.l",
+   "Posterior region of knee.r",
+   "Posterior region of leg.l",
+   "Posterior region of leg.r",
+   "Posterior region of neck.l",
+   "Posterior region of neck.r",
+   "Posterior region of thigh.l",
+   "Posterior region of thigh.r",
+   "Posterior region of wrist.l",
+   "Posterior region of wrist.r",
+   "Presternal region.l",
+   "Presternal region.r",
+   "Proximal transverse arch of foot.l",
+   "Proximal transverse arch of foot.r",
+   "Radial foveola.l",
+   "Radial foveola.r",
+   "Sacral region.l",
+   "Sacral region.r",
+   "Scapha.l",
+   "Scapha.r",
+   "Scapular region.l",
+   "Scapular region.r",
+   "Sole.l",
+   "Sole.r",
+   "Sternocleidomastoid region.l",
+   "Sternocleidomastoid region.r",
+   "Submandibular triangle.l",
+   "Submandibular triangle.r",
+   "Submental triangle.l",
+   "Submental triangle.r",
+   "Temporal region.l",
+   "Temporal region.r",
+   "Tragus.l",
+   "Tragus.r",
+   "Triangle of auscultation.l",
+   "Triangle of auscultation.r",
+   "Triangular fossa.l",
+   "Triangular fossa.r",
+   "Tubercle of upper lip.l",
+   "Tubercle of upper lip.r",
+   "Umbilical region.l",
+   "Umbilical region.r",
+   "Umbilicus.l",
+   "Umbilicus.r",
+   "Urogenital region.l",
+   "Urogenital region.r",
+   "Vertebral region.l",
+   "Vertebral region.r",
+   "Zygomatic region.l",
+   "Zygomatic region.r"
+  ],
+  "verts": 36427
+ }
+}
