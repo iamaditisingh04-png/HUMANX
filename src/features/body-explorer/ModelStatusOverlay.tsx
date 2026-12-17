@@ -19,20 +19,27 @@ export function ModelStatusOverlay() {
           key="loading"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          exit={{ opacity: 0, scale: 1.04, filter: "blur(8px)", transition: { duration: 0.6 } }}
           role="status"
           aria-live="polite"
           className="pointer-events-none absolute inset-0 grid place-items-center"
         >
-          <div className="flex w-60 flex-col items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-slate-400">
-            <span>LOADING {active.label.toUpperCase()}</span>
-            <div className="h-px w-full overflow-hidden bg-white/10">
-              <div
-                className={`h-px bg-accent transition-[width] duration-200 ${pct === null ? "w-1/3 animate-pulse" : ""}`}
-                style={pct === null ? undefined : { width: `${pct}%` }}
-              />
+          <div className="flex w-64 flex-col items-center gap-3 text-slate-400">
+            <span className="font-mono text-[10px] uppercase tracking-[0.28em]">Loading {active.label}</span>
+            <span className="font-display text-[64px] font-light leading-none tracking-[-0.03em] text-medical tabular-nums">
+              {pct === null ? "··" : Math.round(pct)}
+              <span className="ml-1 text-[20px] text-slate-500">%</span>
+            </span>
+            <div className="relative h-px w-full overflow-visible bg-white/10">
+              {pct === null ? (
+                <div className="hx-skeleton absolute inset-0" />
+              ) : (
+                <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-accent/30 to-cyan-200 transition-[width] duration-300" style={{ width: `${pct}%` }}>
+                  <span className="absolute -right-1 -top-[3px] h-[7px] w-[7px] rounded-full bg-cyan-100 shadow-[0_0_12px_3px_rgba(125,210,235,0.7)]" />
+                </div>
+              )}
             </div>
-            <span className="tracking-wider text-slate-400">
+            <span className="font-mono text-[10px] tracking-wider text-slate-500">
               {totalBytes > 0 ? `${mb(loadedBytes)} / ${mb(totalBytes)} MB` : loadedBytes > 0 ? `${mb(loadedBytes)} MB` : "Connecting…"}
             </span>
           </div>

@@ -14,10 +14,20 @@ import { ModelStatusOverlay } from "@/features/body-explorer/ModelStatusOverlay"
 import { FloatingLabels } from "@/features/body-explorer/FloatingLabels";
 import { useTutorStore } from "@/features/ai-tutor/tutorStore";
 import { DiseaseDetails, Disclaimer, type DetailTab } from "./DiseaseDetails";
+import { motion } from "framer-motion";
+import { useRubberBand } from "@/components/ui/motion/useRubberBand";
+import { spring } from "@/lib/motion";
 
 const AnatomyCanvas = dynamic(() => import("@/components/anatomy/AnatomyCanvas"), {
   ssr: false,
-  loading: () => <div className="grid h-full place-items-center font-mono text-[10px] uppercase tracking-[0.2em] text-slate-600">Initialising viewport</div>,
+  loading: () => (
+    <div className="grid h-full place-items-center">
+      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+        Initialising viewport
+        <div className="hx-skeleton h-px w-full" />
+      </div>
+    </div>
+  ),
 });
 
 type ViewMode = "affected" | "healthy";
@@ -32,6 +42,8 @@ function Catalogue({ activeId, onChoose }: { activeId: string | null; onChoose: 
   const [system, setSystem] = useState<SystemId | "all">("all");
   const results = useMemo(() => searchProfiles(term, system), [term, system]);
   const groups = DISEASE_SYSTEMS.map((s) => ({ system: s, items: results.filter((d) => d.system === s) })).filter((g) => g.items.length);
+  const listRef = useRef<HTMLElement>(null);
+  const bandY = useRubberBand(listRef);
 
   return (
     <aside className="panel flex shrink-0 flex-col border-b border-line lg:w-[268px] lg:border-b-0 lg:border-r" aria-label="Disease catalogue">
@@ -72,7 +84,8 @@ function Catalogue({ activeId, onChoose }: { activeId: string | null; onChoose: 
         </div>
       </div>
 
-      <nav aria-label="Diseases" className="thin-scroll max-h-[220px] overflow-y-auto border-t border-line px-2 py-2 lg:max-h-none lg:flex-1">
+      <nav ref={listRef} aria-label="Diseases" className="thin-scroll max-h-[220px] overflow-y-auto border-t border-line px-2 py-2 lg:max-h-none lg:flex-1">
+        <motion.div style={{ y: bandY }}>
         {groups.length === 0 && <p className="px-2 py-3 text-[12px] text-slate-500">No diseases match “{term}”.</p>}
         {groups.map((g) => (
           <div key={g.system} className="mb-2">
@@ -83,22 +96,33 @@ function Catalogue({ activeId, onChoose }: { activeId: string | null; onChoose: 
             <ul>
               {g.items.map((d) => (
                 <li key={d.id}>
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => onChoose(d.id)}
                     aria-current={activeId === d.id ? "true" : undefined}
-                    className={`flex w-full items-center justify-between rounded-[4px] px-2 py-1.5 text-left text-[12.5px] transition-colors ${
-                      activeId === d.id ? "bg-accent-soft text-slate-50" : "text-slate-300 hover:bg-white/[0.04]"
+                    whileTap={{ scale: 0.97 }}
+                    transition={spring.snap}
+                    className={`relative flex w-full items-center justify-between rounded-[6px] px-2 py-2 text-left text-[12.5px] transition-colors ${
+                      activeId === d.id ? "text-slate-50" : "text-slate-300 hover:bg-white/[0.04]"
                     }`}
                   >
-                    {d.name}
-                    <span className="font-mono text-[9.5px] text-slate-600">{d.affected.length}</span>
-                  </button>
+                    {/* The highlight glides from the previous disease to the chosen one. */}
+                    {activeId === d.id && (
+                      <motion.span
+                        layoutId="hx-disease-selection"
+                        transition={spring.soft}
+                        className="absolute inset-0 rounded-[6px] bg-accent-soft shadow-[inset_2px_0_0_rgba(58,166,201,0.9)]"
+                      />
+                    )}
+                    <span className="relative">{d.name}</span>
+                    <span className="relative font-mono text-[9.5px] text-slate-600">{d.affected.length}</span>
+                  </motion.button>
                 </li>
               ))}
             </ul>
           </div>
         ))}
+        </motion.div>
       </nav>
       <p className="hidden border-t border-line px-4 py-2.5 text-[10px] leading-relaxed text-slate-600 lg:block">
         {DISEASE_PROFILES.length} conditions · medical text from MedlinePlus (NIH/NLM).

@@ -18,6 +18,14 @@
   --color-accent: #6fa6c8;
   --color-accent-strong: #3aa6c9;
   --color-accent-soft: rgba(111, 166, 200, 0.12);
+
+  /* Depth: midnight blue planes, a restrained violet counter-accent, medical white */
+  --color-midnight-950: #070a12;
+  --color-midnight-900: #0b1020;
+  --color-midnight-800: #111a30;
+  --color-violet: #8f86c9;
+  --color-violet-soft: rgba(143, 134, 201, 0.14);
+  --color-medical: #eef3f7;
 }
 
 html,
@@ -28,16 +36,17 @@ body {
   overflow: hidden;
 }
 
-/* Controlled glass: low blur, near-opaque graphite, hairline border. */
+/* Layered glass: graphite tinted towards midnight, hairline border with a lit top edge. */
 .glass {
-  background: rgba(15, 18, 22, 0.82);
+  background: linear-gradient(180deg, rgba(20, 27, 42, 0.78), rgba(11, 14, 22, 0.84));
   border: 1px solid var(--color-line);
-  backdrop-filter: blur(10px) saturate(1.1);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow: inset 0 1px 0 rgba(226, 238, 248, 0.06);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
 }
 
 .panel {
-  background: var(--color-ink-900);
+  background: linear-gradient(180deg, #10141c 0%, var(--color-ink-900) 40%);
 }
 
 .thin-scroll {
@@ -72,4 +81,128 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ---------- HUMANX motion system ---------- */
+
+/* Pulse to confirm: one ring that expands and fades. */
+.hx-pulse-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(125, 205, 230, 0.75);
+  animation: hx-pulse 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes hx-pulse {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.45); }
+}
+
+/* Loading skeleton: a slow light sweep instead of a blink. */
+.hx-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(148, 163, 184, 0.07);
+}
+.hx-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(160, 210, 230, 0.08), transparent);
+  animation: hx-sweep 1.4s ease-in-out infinite;
+}
+@keyframes hx-sweep {
+  to { transform: translateX(100%); }
+}
+
+/* Stage the focus: the panel the user is not working in recedes until hovered or focused. */
+.hx-recede {
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hx-recede[data-receded="true"]:not(:hover):not(:focus-within) {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+/* Underline that draws from the left on hover (nav links). */
+.hx-underline {
+  background-image: linear-gradient(var(--color-accent), var(--color-accent));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+}
+.hx-underline:hover {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-pulse-ring,
+  .hx-skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* World Hub: breathing ring around each anatomical system marker. */
+.hx-hotspot-ring {
+  box-shadow: 0 0 0 1px var(--hx-c);
+  opacity: 0;
+  animation: hx-breathe 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes hx-breathe {
+  0% { opacity: 0.8; transform: scale(0.5); }
+  70%, 100% { opacity: 0; transform: scale(1.9); }
+}
+.hx-hotspot:focus-visible {
+  outline: 1px solid var(--hx-c);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-hotspot-ring { animation: none; opacity: 0.5; transform: none; }
+}
+
+/* Living Human parameter sliders */
+.hx-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+.hx-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+}
+.hx-range::-moz-range-track {
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+}
+.hx-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -6px;
+  height: 14px;
+  width: 14px;
+  border-radius: 999px;
+  background: var(--color-medical);
+  box-shadow: 0 0 0 4px rgba(127, 196, 221, 0.15);
+  transition: box-shadow 0.2s;
+}
+.hx-range::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-medical);
+  box-shadow: 0 0 0 4px rgba(127, 196, 221, 0.15);
+}
+.hx-range:hover::-webkit-slider-thumb,
+.hx-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px rgba(127, 196, 221, 0.25);
+}
+.hx-range:focus-visible {
+  outline: none;
 }

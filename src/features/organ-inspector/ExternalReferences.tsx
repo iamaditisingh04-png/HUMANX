@@ -9,8 +9,8 @@ function Skeleton({ rows }: { rows: number }) {
     <div className="flex flex-col gap-3" aria-hidden>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex flex-col gap-1.5">
-          <div className="h-2.5 w-3/4 animate-pulse rounded-[2px] bg-white/[0.06]" />
-          <div className="h-2 w-full animate-pulse rounded-[2px] bg-white/[0.04]" />
+          <div className="hx-skeleton h-2.5 w-3/4 rounded-[2px]" />
+          <div className="hx-skeleton h-2 w-full rounded-[2px]" />
         </div>
       ))}
     </div>

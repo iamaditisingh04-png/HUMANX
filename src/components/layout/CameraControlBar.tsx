@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "framer-motion";
+import { spring } from "@/lib/motion";
 import { Crosshair, Eye, Hand, Maximize, Minimize, RotateCcw, Rotate3d, ZoomIn, ZoomOut } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
 import { useAnatomyStore } from "@/lib/store";
@@ -36,18 +38,28 @@ function Segmented<T extends string>({
       {items.map((it) => {
         const active = it.key === value;
         return (
-          <button
+          <motion.button
             key={it.key}
             type="button"
             title={it.title}
             aria-pressed={value !== undefined ? active : undefined}
             onClick={() => onChange(it.key)}
-            className={`h-8 shrink-0 whitespace-nowrap rounded-[4px] px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
-              active ? "bg-accent-soft text-slate-100" : "text-slate-500 hover:bg-white/[0.05] hover:text-slate-200"
+            whileTap={{ scale: 0.92 }}
+            transition={spring.snap}
+            className={`relative h-9 shrink-0 whitespace-nowrap rounded-[6px] px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors duration-200 ${
+              active ? "text-cyan-50" : "text-slate-500 hover:bg-white/[0.06] hover:text-slate-200"
             }`}
           >
-            {it.label}
-          </button>
+            {/* One pill per group slides to the chosen option. */}
+            {active && (
+              <motion.span
+                layoutId={`hx-seg-${label}`}
+                transition={spring.soft}
+                className="absolute inset-0 rounded-[6px] bg-accent-soft shadow-[inset_0_0_0_1px_rgba(125,200,225,0.28)]"
+              />
+            )}
+            <span className="relative">{it.label}</span>
+          </motion.button>
         );
       })}
     </div>
@@ -81,7 +93,7 @@ export function CameraControlBar({
   };
 
   return (
-    <div className="glass thin-scroll pointer-events-auto flex max-w-[calc(100%-2rem)] items-center overflow-x-auto rounded-[6px] px-1.5 py-1 shadow-[0_12px_32px_rgba(0,0,0,0.45)] [&>*]:shrink-0" role="toolbar" aria-label="Viewport controls">
+    <div className="glass thin-scroll pointer-events-auto flex max-w-[calc(100%-2rem)] items-center overflow-x-auto rounded-[10px] px-1.5 py-1 shadow-[0_18px_40px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(111,166,200,0.04)] [&>*]:shrink-0" role="toolbar" aria-label="Viewport controls">
       <IconButton icon={Rotate3d} label="Turntable rotate" active={autoRotate} onClick={toggleAutoRotate} />
       <IconButton icon={ZoomIn} label="Zoom in" onClick={() => sendCamera({ type: "zoom", factor: 0.7 })} />
       <IconButton icon={ZoomOut} label="Zoom out" onClick={() => sendCamera({ type: "zoom", factor: 1.4 })} />

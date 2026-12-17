@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { MaskReveal } from "@/components/ui/motion/MaskReveal";
+import { CrossfadeIcon } from "@/components/ui/motion/CrossfadeIcon";
+import { PulseRing, usePulseKey } from "@/components/ui/motion/Pulse";
+import { useRubberBand } from "@/components/ui/motion/useRubberBand";
+import { ease, revealItem, spring, stagger } from "@/lib/motion";
 import { ChevronDown, Crosshair, Eye, EyeOff, Focus, MousePointerClick, X } from "lucide-react";
 import { getOrgan, ORGANS } from "@/data/organs";
 import { SYSTEM_BY_ID } from "@/data/systems";
@@ -11,42 +16,67 @@ import Link from "next/link";
 import { useAnatomyStore } from "@/lib/store";
 import { ExternalReferences } from "./ExternalReferences";
 
-function Action({ icon: Icon, label, onClick, active }: { icon: typeof Eye; label: string; onClick: () => void; active?: boolean }) {
+function Action({ icon, label, onClick, active }: { icon: typeof Eye; label: string; onClick: () => void; active?: boolean }) {
+  const pulse = usePulseKey(active);
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex h-8 flex-1 items-center justify-center gap-1.5 rounded-[4px] border text-[11.5px] transition-colors ${
-        active ? "border-accent/45 bg-accent-soft text-slate-100" : "border-line text-slate-400 hover:border-line-strong hover:bg-white/[0.03] hover:text-slate-200"
+      aria-label={label}
+      whileTap={{ scale: 0.94 }}
+      transition={spring.snap}
+      className={`relative flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[6px] border text-[11.5px] transition-colors duration-200 ${
+        active
+          ? "border-accent/50 bg-accent-soft text-cyan-50 shadow-[0_0_18px_-6px_rgba(58,166,201,0.6)]"
+          : "border-line text-slate-400 hover:border-line-strong hover:bg-white/[0.04] hover:text-slate-100"
       }`}
     >
-      <Icon size={13} strokeWidth={1.75} />
-      {label}
-    </button>
+      <CrossfadeIcon icon={icon} size={13} strokeWidth={1.75} />
+      <span className="grid [&>*]:col-start-1 [&>*]:row-start-1">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.span
+            key={label}
+            initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}
+            transition={{ duration: 0.2, ease: ease.out }}
+          >
+            {label}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+      <PulseRing trigger={pulse} className="rounded-[6px]" />
+    </motion.button>
   );
 }
 
 function Section({ title, children, count }: { title: string; children: React.ReactNode; count?: number }) {
   return (
-    <section className="border-t border-line px-4 py-3.5">
+    <motion.section variants={revealItem} className="border-t border-line px-4 py-3.5">
       <h4 className="section-label mb-2.5 flex items-center justify-between">
         {title}
         {count !== undefined && <span className="tabular-nums text-slate-600">{count}</span>}
       </h4>
       {children}
-    </section>
+    </motion.section>
   );
 }
 
 function DiseaseItem({ id, name, category, summary }: { id: string; name: string; category: string; summary: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className="border-b border-line last:border-b-0">
+    <motion.li
+      layout
+      transition={spring.soft}
+      className={`-mx-2 rounded-[6px] border px-2 transition-colors duration-300 ${open ? "my-1 border-line-strong bg-white/[0.03]" : "border-transparent"}`}
+    >
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 py-2 text-left">
-        <span className="flex-1 text-[12.5px] text-slate-300">{name}</span>
+        <span className={`flex-1 text-[12.5px] transition-colors ${open ? "text-slate-50" : "text-slate-300"}`}>{name}</span>
         <span className="font-mono text-[9px] uppercase tracking-wider text-slate-600">{category}</span>
-        <ChevronDown size={12} className={`text-slate-600 transition-transform ${open ? "rotate-180" : ""}`} />
+        <motion.span animate={{ rotate: open ? 180 : 0 }} transition={spring.snap} className="text-slate-600">
+          <ChevronDown size={12} />
+        </motion.span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
@@ -54,7 +84,7 @@ function DiseaseItem({ id, name, category, summary }: { id: string; name: string
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.3, ease: ease.out }}
             className="overflow-hidden pb-2.5 text-[12px] leading-relaxed text-slate-400"
           >
             {summary}
@@ -66,7 +96,7 @@ function DiseaseItem({ id, name, category, summary }: { id: string; name: string
           </motion.p>
         )}
       </AnimatePresence>
-    </li>
+    </motion.li>
   );
 }
 
@@ -89,8 +119,21 @@ export function OrganInfoPanel() {
     sendCamera({ type: "focus", organId: id });
   };
 
+  const scrollRef = useRef<HTMLElement>(null);
+  const bandY = useRubberBand(scrollRef);
+
   return (
-    <aside className="panel thin-scroll z-10 flex w-[312px] shrink-0 flex-col overflow-y-auto border-l border-line" aria-label="Structure inspector">
+    <aside ref={scrollRef} className="panel thin-scroll relative z-10 flex w-[312px] shrink-0 flex-col overflow-y-auto border-l border-line" aria-label="Structure inspector">
+      {/* Layered light: the selected system's colour glows faintly behind the header. */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-56"
+        initial={false}
+        animate={{ opacity: system ? 1 : 0 }}
+        transition={{ duration: 0.8, ease: ease.out }}
+        style={{ background: `radial-gradient(120% 80% at 20% 0%, ${system?.color ?? "#6fa6c8"}22, transparent 70%)` }}
+      />
+      <motion.div style={{ y: bandY }} className="relative flex flex-col">
       <div className="flex h-10 shrink-0 items-center justify-between px-4">
         <h2 className="section-label">Inspector</h2>
         {selectedId && (
@@ -116,22 +159,42 @@ export function OrganInfoPanel() {
             </p>
           </motion.div>
         ) : (
-          <motion.div key={selectedId} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+          <motion.div
+            key={selectedId}
+            variants={stagger(0.05, 0.18)}
+            initial="hidden"
+            animate="show"
+            exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.16 } }}
+          >
             <div className="px-4 pb-4">
               {system && organ && (
-                <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500">
+                <motion.p
+                  className="mb-2 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500"
+                  initial={{ clipPath: "inset(0 100% 0 0)" }}
+                  animate={{ clipPath: "inset(0 0% 0 0)" }}
+                  transition={{ duration: 0.5, ease: ease.out }}
+                >
                   <span className="h-[6px] w-[6px] rounded-[1px]" style={{ background: system.color }} />
                   {system.name} <span className="text-slate-700">/</span> {organ.region}
-                </p>
+                </motion.p>
               )}
-              <h3 className="font-display text-[22px] font-medium leading-tight tracking-tight text-slate-50">{organ?.name ?? selectedId}</h3>
-              {organ && <p className="mt-2 text-[12.5px] leading-relaxed text-slate-400">{organ.description}</p>}
+              <MaskReveal
+                as="h3"
+                text={organ?.name ?? selectedId}
+                step={0.06}
+                className="block font-display text-[28px] font-normal leading-[1.05] tracking-[-0.02em] text-medical"
+              />
+              {organ && (
+                <motion.p variants={revealItem} className="mt-2.5 text-[12.5px] leading-relaxed text-slate-400">
+                  {organ.description}
+                </motion.p>
+              )}
 
-              <div className="mt-4 flex gap-1.5">
+              <motion.div variants={revealItem} className="mt-4 flex gap-1.5">
                 <Action icon={Focus} label="Focus" onClick={() => sendCamera({ type: "focus", organId: selectedId })} />
                 <Action icon={Crosshair} label={isIsolated ? "Exit" : "Isolate"} active={isIsolated} onClick={() => isolate(isIsolated ? null : selectedId)} />
                 <Action icon={isHidden ? Eye : EyeOff} label={isHidden ? "Show" : "Hide"} active={isHidden} onClick={() => toggleHidden(selectedId)} />
-              </div>
+              </motion.div>
             </div>
 
             {organ ? (
@@ -168,16 +231,18 @@ export function OrganInfoPanel() {
                       {related.map((id) => {
                         const available = loadedIds.includes(id);
                         return (
-                          <button
+                          <motion.button
                             key={id}
                             type="button"
                             disabled={!available}
+                            whileTap={available ? { scale: 0.93 } : undefined}
+                            transition={spring.snap}
                             onClick={() => goTo(id)}
                             title={available ? `Select ${ORGANS[id].name}` : "Not in the current model"}
                             className="rounded-[3px] border border-line px-2 py-1 text-[11.5px] text-slate-400 transition-colors hover:border-accent/40 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-slate-400"
                           >
                             {ORGANS[id].name}
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>
@@ -212,6 +277,7 @@ export function OrganInfoPanel() {
           </motion.div>
         )}
       </AnimatePresence>
+      </motion.div>
     </aside>
   );
 }

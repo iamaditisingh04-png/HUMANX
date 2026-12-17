@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -9,15 +9,22 @@ import type { ModelSource } from "@/lib/modelConfig";
 import { isMeshVisible, useAnatomyStore } from "@/lib/store";
 import { ORGANS } from "@/data/organs";
 import type { SystemId } from "@/types/anatomy";
-import { createTissueMaterial } from "./materials";
+import { createTissueMaterial, type TissueUniforms } from "./materials";
+import { prefersReducedMotion } from "@/lib/motion";
+import { tissueGlow, tissueStyle } from "./tissueGlow";
 import { scenePicker } from "./picking";
 
 interface MeshEntry {
   id: string;
   mesh: THREE.Mesh;
   material: THREE.MeshPhysicalMaterial;
+  uniforms: TissueUniforms;
+  baseColor: THREE.Color;
+  baseSheen: number;
   system: SystemId | undefined;
   isShell: boolean;
+  /** Smoothed 0..1 amount of "ghost" styling (midnight tint + violet rim). */
+  ghost: number;
 }
 
 const SELECT_COLOR = new THREE.Color("#3aa6c9");
@@ -27,6 +34,13 @@ const BLACK = new THREE.Color("#000000");
 const SHELL_TRANSLUCENT = 0.13;
 /** Opacity of non-selected structures while something is selected (focus mode). */
 const GHOST_OPACITY = 0.18;
+/** Ghosted structures shift towards midnight blue so the focused one carries all the colour. */
+const GHOST_TINT = new THREE.Color("#3a4862");
+const RIM_FOCUS = new THREE.Color("#7fd0ea");
+const RIM_GHOST = new THREE.Color("#8a8fd6");
+const RIM_SHELL = new THREE.Color("#6fa6c8");
+/** Seconds for the selection scan sweep. */
+const SCAN_SECONDS = 1.1;
 
 /**
  * Organ id for a mesh: its own name, or the nearest ancestor's name if that is a known
@@ -84,7 +98,17 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
       }
       obj.castShadow = true;
       obj.receiveShadow = true;
-      list.push({ id, mesh: obj, material, system, isShell });
+      list.push({
+        id,
+        mesh: obj,
+        material,
+        uniforms: material.userData.hxUniforms as TissueUniforms,
+        baseColor: (material.userData.hxBaseColor as THREE.Color | undefined) ?? material.color.clone(),
+        baseSheen: material.sheen,
+        system,
+        isShell,
+        ghost: 0,
+      });
     });
     return list;
   }, [scene, source]);
@@ -99,9 +123,41 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
     if (model.status === "loading") setModel({ status: "ready" });
   }, [entries, setLoadedIds, source]);
 
+  // Focus staging state: when each structure was last brought into focus, and its height range.
+  const reduced = useMemo(() => prefersReducedMotion(), []);
+  const focusStart = useRef(new Map<string, number>());
+  const scanRange = useRef(new Map<string, [number, number]>());
+  const lastFocus = useRef<{ selected: string | null; highlight: string }>({ selected: null, highlight: "" });
+  const box = useMemo(() => new THREE.Box3(), []);
+
+  const rangeOf = (id: string): [number, number] => {
+    let r = scanRange.current.get(id);
+    if (!r) {
+      box.makeEmpty();
+      for (const e of entries) if (e.id === id) box.expandByObject(e.mesh);
+      r = box.isEmpty() ? [0, 1] : [box.min.y, box.max.y];
+      scanRange.current.set(id, r);
+    }
+    return r;
+  };
+
   useFrame(({ clock }) => {
     const s = useAnatomyStore.getState();
-    const pulse = 0.32 + Math.sin(clock.elapsedTime * 2.4) * 0.1;
+    const t = clock.elapsedTime;
+    const pulse = reduced ? 0.24 : 0.22 + Math.sin(t * 2.4) * 0.07;
+
+    // Record the moment a structure enters focus (selection or a guided highlight).
+    const hKey = s.highlightIds.join(",");
+    if (s.selectedId !== lastFocus.current.selected) {
+      if (s.selectedId) focusStart.current.set(s.selectedId, t);
+      lastFocus.current.selected = s.selectedId;
+    }
+    if (hKey !== lastFocus.current.highlight) {
+      const before = new Set(lastFocus.current.highlight.split(","));
+      for (const id of s.highlightIds) if (!before.has(id)) focusStart.current.set(id, t);
+      lastFocus.current.highlight = hKey;
+    }
+
     const selected = s.selectedId ? byId.get(s.selectedId) : undefined;
     const highlighted = new Set(s.highlightIds);
     // Focus mode ghosts everything except the selection (or the tour's highlighted set).
@@ -110,12 +166,16 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
     for (const e of entries) {
       e.mesh.visible = isMeshVisible(e.id, e.system, s);
       const m = e.material;
+      const u = e.uniforms;
+      const since = t - (focusStart.current.get(e.id) ?? -99);
+      // Pulse to confirm: a short emissive flash that settles into the steady breathing glow.
+      const flash = reduced ? 0 : Math.exp(-since * 5) * 0.9;
       if (e.id === s.selectedId) {
         m.emissive.copy(SELECT_COLOR);
-        m.emissiveIntensity = pulse;
+        m.emissiveIntensity = pulse + flash;
       } else if (highlighted.has(e.id)) {
         m.emissive.copy(SELECT_COLOR);
-        m.emissiveIntensity = pulse * 0.45;
+        m.emissiveIntensity = (pulse * 0.45 + flash * 0.6) * tissueStyle.highlightEmissive;
       } else if (e.id === s.hoveredId) {
         m.emissive.copy(HOVER_COLOR);
         m.emissiveIntensity = 0.22;
@@ -123,11 +183,42 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
         m.emissive.copy(BLACK);
         m.emissiveIntensity = 0;
       }
+      const glow = tissueGlow.get(e.id);
+      if (glow && glow.intensity > m.emissiveIntensity) {
+        m.emissive.copy(glow.color);
+        m.emissiveIntensity = glow.intensity;
+      }
       const goal = targetOpacity(e, focused(e), s.isolatedId, s.layerMode, focusMode);
       e.mesh.userData.hxGoal = goal;
       m.opacity += (goal - m.opacity) * 0.16; // smooth fade
       m.depthWrite = m.opacity > 0.95;
       e.mesh.castShadow = m.opacity > 0.5;
+
+      // Stage the focus: ghosts cool towards midnight and pick up a faint violet edge.
+      const ghostGoal = focusMode && !focused(e) ? 1 : 0;
+      e.ghost += (ghostGoal - e.ghost) * 0.12;
+      m.color.copy(e.baseColor).lerp(GHOST_TINT, e.ghost * 0.8);
+      m.sheen = e.baseSheen * (1 - e.ghost * 0.9);
+      if (!u) continue;
+      if (focused(e)) {
+        u.uHxRimColor.value.copy(RIM_FOCUS);
+        u.uHxRim.value = (e.id === s.selectedId ? 0.28 : 0.2) + flash * 0.8;
+      } else if (e.ghost > 0.01) {
+        u.uHxRimColor.value.copy(RIM_GHOST);
+        u.uHxRim.value = e.ghost * (e.isShell ? 0.8 : 0.5);
+      } else if (e.isShell) {
+        u.uHxRimColor.value.copy(RIM_SHELL);
+        u.uHxRim.value = goal < 0.5 ? 0.4 : 0; // x-ray silhouette
+      } else {
+        u.uHxRim.value = e.id === s.hoveredId ? 0.3 : 0;
+      }
+      // Scan sweep, once per focus event.
+      if (!reduced && focused(e) && since < SCAN_SECONDS) {
+        const [lo, hi] = rangeOf(e.id);
+        u.uHxScan.value.set(since / SCAN_SECONDS, lo, hi);
+      } else if (u.uHxScan.value.x !== -1) {
+        u.uHxScan.value.x = -1;
+      }
     }
   });
 

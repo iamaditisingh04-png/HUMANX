@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { MaskReveal } from "@/components/ui/motion/MaskReveal";
+import { ease, spring } from "@/lib/motion";
 import { AlertTriangle, ArrowUpRight, ChevronDown, Info, RotateCw } from "lucide-react";
 import type { DiseaseProfile } from "@/data/diseaseProfiles";
 import { ORGANS } from "@/data/organs";
@@ -139,9 +142,9 @@ function OverviewTab({ profile }: { profile: DiseaseProfile }) {
         <div className="flex flex-col gap-3 border-t border-line py-4" aria-busy aria-label="Loading MedlinePlus information">
           {Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="flex flex-col gap-1.5">
-              <div className="h-2.5 w-1/3 animate-pulse rounded-[2px] bg-white/[0.07]" />
-              <div className="h-2 w-full animate-pulse rounded-[2px] bg-white/[0.04]" />
-              <div className="h-2 w-5/6 animate-pulse rounded-[2px] bg-white/[0.04]" />
+              <div className="hx-skeleton h-2.5 w-1/3 rounded-[2px]" />
+              <div className="hx-skeleton h-2 w-full rounded-[2px]" />
+              <div className="hx-skeleton h-2 w-5/6 rounded-[2px]" />
             </div>
           ))}
         </div>
@@ -312,7 +315,7 @@ export function DiseaseDetails({ profile, tab, onTab }: { profile: DiseaseProfil
         <span className="h-[6px] w-[6px] rounded-[1px]" style={{ background: system.color }} />
         {system.name} system
       </p>
-      <h2 className="font-display text-[24px] font-medium leading-tight tracking-tight text-slate-50">{profile.name}</h2>
+      <MaskReveal as="h2" text={profile.name} step={0.06} className="block font-display text-[30px] font-normal leading-[1.05] tracking-[-0.02em] text-medical" />
       {profile.aliases.length > 0 && <p className="mt-1 text-[11.5px] text-slate-500">Also: {profile.aliases.join(", ")}</p>}
       <div className="mt-3">
         <Disclaimer compact />
@@ -332,20 +335,31 @@ export function DiseaseDetails({ profile, tab, onTab }: { profile: DiseaseProfil
             type="button"
             aria-selected={tab === key}
             onClick={() => onTab(key)}
-            className={`relative px-2.5 pb-2 text-[12px] transition-colors ${
-              tab === key ? "text-slate-100 after:absolute after:inset-x-2 after:-bottom-px after:h-px after:bg-accent" : "text-slate-500 hover:text-slate-200"
-            }`}
+            className={`relative px-2.5 pb-2.5 pt-1 text-[12px] transition-colors ${tab === key ? "text-slate-100" : "text-slate-500 hover:text-slate-200"}`}
           >
             {label}
+            {tab === key && (
+              <motion.span
+                layoutId="hx-disease-tab"
+                transition={spring.soft}
+                className="absolute inset-x-2 -bottom-px h-px bg-accent shadow-[0_0_8px_rgba(111,166,200,0.9)]"
+              />
+            )}
           </button>
         ))}
       </div>
 
-      <div role="tabpanel">
+      <motion.div
+        role="tabpanel"
+        key={tab}
+        initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.35, ease: ease.out }}
+      >
         {tab === "overview" && <OverviewTab profile={profile} />}
         {tab === "compare" && <CompareTab profile={profile} />}
         {tab === "sources" && <SourcesTab profile={profile} />}
-      </div>
+      </motion.div>
 
       <a href={profile.medlinePlus.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-200">
         Open the MedlinePlus page <ArrowUpRight size={11} />

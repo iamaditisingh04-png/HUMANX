@@ -168,10 +168,10 @@ export function TutorPanel() {
     <AnimatePresence>
       {open && (
         <motion.aside
-          initial={{ x: 24, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          exit={{ x: 24, opacity: 0 }}
-          transition={{ duration: 0.18 }}
+          initial={{ x: 40, opacity: 0, clipPath: "inset(0 0 0 100%)" }}
+          animate={{ x: 0, opacity: 1, clipPath: "inset(0 0 0 0%)" }}
+          exit={{ x: 24, opacity: 0, clipPath: "inset(0 0 0 100%)" }}
+          transition={{ type: "spring", stiffness: 260, damping: 32, mass: 0.9 }}
           aria-label="Anatomy tutor"
           className="fixed bottom-0 right-0 top-11 z-40 flex w-full flex-col border-l border-line-strong bg-ink-900/[0.97] shadow-[-16px_0_40px_rgba(0,0,0,0.45)] backdrop-blur sm:w-[400px]"
         >

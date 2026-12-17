@@ -65,7 +65,7 @@ export type CameraCommand =
   | { type: "view"; view: "front" | "back" | "left" | "right" }
   | { type: "focus"; organId: string }
   /** Frame several structures together; `direction` = camera offset from their centre (default: current). */
-  | { type: "frame"; organIds: string[]; direction?: [number, number, number]; zoom?: number };
+  | { type: "frame"; organIds: string[]; direction?: [number, number, number]; zoom?: number; lift?: number };
 
 /** Viewing layers: full skin, translucent skin, skin removed, bones only. */
 export type LayerMode = "skin" | "translucent" | "dissected" | "skeletal";

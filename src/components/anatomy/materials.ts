@@ -60,6 +60,9 @@ const NOISE_GLSL = /* glsl */ `
 varying vec3 vHxWorld;
 uniform vec3 uHxFreq;
 uniform float uHxAmp;
+uniform vec3 uHxScan;      // x: sweep progress 0..1 (<0 = off), y/z: world min/max Y of the structure
+uniform float uHxRim;      // fresnel rim strength
+uniform vec3 uHxRimColor;
 float hxHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float hxNoise(vec3 x) {
   vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -69,15 +72,84 @@ float hxNoise(vec3 x) {
 float hxDetail(vec3 p) { return hxNoise(p) * 0.65 + hxNoise(p * 2.7) * 0.35; }
 `;
 
+/** Per-material uniforms driven each frame by AnatomyModel (focus staging, scan sweep). */
+export interface TissueUniforms {
+  uHxFreq: { value: THREE.Vector3 };
+  uHxAmp: { value: number };
+  /** Living Human deformation: 0 off, 1 heart chambers, 2 lung inflation, 3 rib-cage expansion. */
+  uHxDefMode: { value: number };
+  /** Deformation amounts (heart: x atria, y ventricles; lungs/ribs: x inflation). */
+  uHxDef: { value: THREE.Vector4 };
+  /** Object-space bounds of the deformed geometry. */
+  uHxBoxMin: { value: THREE.Vector3 };
+  uHxBoxMax: { value: THREE.Vector3 };
+  uHxScan: { value: THREE.Vector3 };
+  uHxRim: { value: number };
+  uHxRimColor: { value: THREE.Color };
+}
+
+/**
+ * Living Human vertex deformation (object space). Off unless uHxDefMode > 0, so every other
+ * structure renders exactly as before. Normals are not recomputed: displacements are small.
+ */
+const DEFORM_GLSL = /* glsl */ `
+uniform float uHxDefMode;
+uniform vec4 uHxDef;
+uniform vec3 uHxBoxMin;
+uniform vec3 uHxBoxMax;
+attribute vec3 aHxPivot;   // heart: pivot of the chamber group this vertex belongs to
+attribute float aHxRegion; // heart: 1 right atrium, 2 left atrium, 3 right ventricle, 4 left ventricle
+void hxDeform(inout vec3 p) {
+  if (uHxDefMode < 0.5) return;
+  vec3 c = (uHxBoxMin + uHxBoxMax) * 0.5;
+  float hgt = max(uHxBoxMax.y - uHxBoxMin.y, 1e-4);
+  float h = clamp((p.y - uHxBoxMin.y) / hgt, 0.0, 1.0);
+  if (uHxDefMode < 1.5) {
+    bool atrium = aHxRegion > 0.5 && aHxRegion < 2.5;
+    bool ventricle = aHxRegion > 2.5;
+    if (atrium) {
+      // Atrial systole: both atria squeeze towards their shared centre.
+      p = mix(p, aHxPivot, uHxDef.x * 0.09);
+    } else if (ventricle) {
+      // Ventricular systole: walls move inwards (more towards the apex) and the apex is drawn
+      // towards the base. aHxPivot = (ventricular centre x, base plane y, ventricular centre z).
+      float toApex = clamp((aHxPivot.y - p.y) / (hgt * 0.8), 0.0, 1.0);
+      p.xz = mix(p.xz, aHxPivot.xz, uHxDef.y * 0.1 * (0.3 + 0.7 * toApex));
+      p.y += uHxDef.y * 0.09 * (aHxPivot.y - p.y);
+    }
+  } else if (uHxDefMode < 2.5) {
+    // Inspiration: lungs widen and, mostly, lengthen downwards as the diaphragm descends.
+    vec3 d = p - c;
+    float low = 1.0 - h;
+    p.xz += d.xz * uHxDef.x * (0.04 + 0.05 * low);
+    p.y -= uHxDef.x * low * low * hgt * 0.09;
+  } else {
+    // Rib cage: lower ribs swing outwards and forwards ("bucket handle" and "pump handle").
+    vec3 d = p - c;
+    p.xz += d.xz * uHxDef.x * 0.03 * (0.3 + (1.0 - h));
+    p.y += uHxDef.x * hgt * 0.006;
+  }
+}
+`;
+
 function injectDetail(material: THREE.MeshPhysicalMaterial, preset: TissuePreset) {
-  const uniforms = {
+  const uniforms: TissueUniforms = {
     uHxFreq: { value: new THREE.Vector3(...preset.detailFreq) },
     uHxAmp: { value: preset.detailAmp },
+    uHxScan: { value: new THREE.Vector3(-1, 0, 1) },
+    uHxRim: { value: 0 },
+    uHxRimColor: { value: new THREE.Color("#7fd0ea") },
+    uHxDefMode: { value: 0 },
+    uHxDef: { value: new THREE.Vector4() },
+    uHxBoxMin: { value: new THREE.Vector3(-1, -1, -1) },
+    uHxBoxMax: { value: new THREE.Vector3(1, 1, 1) },
   };
+  material.userData.hxUniforms = uniforms;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying vec3 vHxWorld;")
+      .replace("#include <common>", `#include <common>\nvarying vec3 vHxWorld;\n${DEFORM_GLSL}`)
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nhxDeform(transformed);")
       .replace("#include <project_vertex>", "#include <project_vertex>\nvHxWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${NOISE_GLSL}`)
@@ -98,6 +170,23 @@ function injectDetail(material: THREE.MeshPhysicalMaterial, preset: TissuePreset
           vec3 g = vec3(hxDetail(p + vec3(e,0,0)) - n0, hxDetail(p + vec3(0,e,0)) - n0, hxDetail(p + vec3(0,0,e)) - n0) / e;
           vec3 gv = (viewMatrix * vec4(g, 0.0)).xyz;
           normal = normalize(normal - uHxAmp * (gv - dot(gv, normal) * normal));
+        }`,
+      )
+      .replace(
+        "#include <emissivemap_fragment>",
+        `#include <emissivemap_fragment>
+        {
+          // Fresnel rim: outlines the focused structure and gives ghosted ones an x-ray edge.
+          float hxF = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.6);
+          totalEmissiveRadiance += uHxRimColor * hxF * uHxRim;
+          // Scan sweep: a thin band of light travels down the structure once when it is selected.
+          if (uHxScan.x >= 0.0 && uHxScan.x <= 1.0) {
+            float yy = (vHxWorld.y - uHxScan.y) / max(uHxScan.z - uHxScan.y, 1e-4);
+            float d = yy - (1.0 - uHxScan.x);
+            float band = exp(-d * d * 700.0);
+            float wake = smoothstep(0.0, 0.35, d) * step(0.0, d) * (1.0 - uHxScan.x) * 0.18;
+            totalEmissiveRadiance += vec3(0.42, 0.86, 1.0) * (band * 1.4 + wake);
+          }
         }`,
       );
   };
@@ -124,6 +213,7 @@ export function createTissueMaterial(id: string, system: SystemId | undefined): 
     side: THREE.FrontSide,
   });
   m.name = `hx-${id}`;
+  m.userData.hxBaseColor = new THREE.Color(p.color);
   injectDetail(m, p);
   return m;
 }

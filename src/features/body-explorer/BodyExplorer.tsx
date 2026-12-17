@@ -10,16 +10,58 @@ import { OrganInfoPanel } from "@/features/organ-inspector/OrganInfoPanel";
 import { useAnatomyStore } from "@/lib/store";
 import { ModelStatusOverlay } from "./ModelStatusOverlay";
 import { FloatingLabels } from "./FloatingLabels";
+import { FocusTitle, FocusVignette } from "./FocusTitle";
 import { GestureControl } from "@/features/gesture-control/GestureControl";
 import { GestureBridge } from "@/features/gesture-control/GestureBridge";
 import { TourGuide } from "@/features/tour-guide/TourGuide";
+import { useGestureStore } from "@/features/gesture-control/gestureStore";
+import { useTutorStore } from "@/features/ai-tutor/tutorStore";
+import { ORGANS } from "@/data/organs";
+import type { LayerMode } from "@/types/anatomy";
+
+const LAYERS: LayerMode[] = ["skin", "translucent", "dissected", "skeletal"];
+
+/**
+ * Deep links from the World Hub and the Library:
+ * ?focus=<organ> selects and frames a structure once the model has loaded,
+ * ?layer=<mode> sets the anatomical layer, ?tutor=1 opens the tutor,
+ * ?gestures=1 opens the (consent-first) hand-tracking panel — it never starts the camera.
+ * Read once from the URL, so no Suspense boundary is needed for useSearchParams.
+ */
+function useExplorerDeepLinks() {
+  const loadedIds = useAnatomyStore((s) => s.loadedIds);
+  const pendingFocus = useRef<string | null>(null);
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const layer = q.get("layer") as LayerMode | null;
+    if (layer && LAYERS.includes(layer)) useAnatomyStore.getState().setLayerMode(layer);
+    if (q.get("tutor") === "1") useTutorStore.getState().setOpen(true);
+    if (q.get("gestures") === "1") useGestureStore.getState().setPanelOpen(true);
+    const focus = q.get("focus");
+    if (focus && ORGANS[focus]) pendingFocus.current = focus;
+  }, []);
+
+  useEffect(() => {
+    const id = pendingFocus.current;
+    if (!id || !loadedIds.includes(id)) return;
+    pendingFocus.current = null;
+    const s = useAnatomyStore.getState();
+    s.select(id);
+    // Let the camera controller mount before sending the framing command.
+    requestAnimationFrame(() => s.sendCamera({ type: "focus", organId: id }));
+  }, [loadedIds]);
+}
 
 // three.js touches `window`/WebGL, so the canvas is client-only and code-split.
 const AnatomyCanvas = dynamic(() => import("@/components/anatomy/AnatomyCanvas"), {
   ssr: false,
   loading: () => (
-    <div className="grid h-full place-items-center font-mono text-[10px] uppercase tracking-[0.2em] text-slate-600">
-      Initialising viewport
+    <div className="grid h-full place-items-center">
+      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+        Initialising viewport
+        <div className="hx-skeleton h-px w-full" />
+      </div>
     </div>
   ),
 });
@@ -57,6 +99,7 @@ function Attribution() {
 }
 
 export function BodyExplorer() {
+  useExplorerDeepLinks();
   const viewportRef = useRef<HTMLElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -88,11 +131,13 @@ export function BodyExplorer() {
           <AnatomyCanvas>
             <GestureBridge />
           </AnatomyCanvas>
+          <FocusVignette />
           <FloatingLabels />
           <ModelStatusOverlay />
 
           {/* Overlays: pointer-events-none so they never block the 3D controls */}
           <div className="pointer-events-none absolute inset-0">
+            <FocusTitle />
             <TourGuide />
             <div className="absolute right-4 top-14">
               <ModelNotice />

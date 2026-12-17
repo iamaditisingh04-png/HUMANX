@@ -7,6 +7,7 @@ import { EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/
 import { ToneMappingMode } from "postprocessing";
 import { AnatomyModel } from "./AnatomyModel";
 import { LabelTracker } from "./StructureLabels";
+import { CursorLight, StageBackdrop } from "./StageEffects";
 import { CameraController, HOME_POSITION, HOME_TARGET } from "./CameraController";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { useAnatomyStore } from "@/lib/store";
@@ -42,6 +43,17 @@ function FallbackModel({ error }: { error: Error }) {
   );
 }
 
+/** The primary model, falling back to the placeholder GLB if it fails (shared by every viewport). */
+export function ModelWithFallback() {
+  return (
+    <ErrorBoundary fallback={(err) => <FallbackModel error={err} />}>
+      <Suspense fallback={null}>
+        <AnatomyModel source={PRIMARY_MODEL} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
+
 /**
  * Self-contained 3D viewport. Knows nothing about the page layout — only the store.
  * `children` lets a feature add scene-level behaviour (e.g. the tour's scroll camera rig).
@@ -60,8 +72,11 @@ export default function AnatomyCanvas({ children }: { children?: ReactNode }) {
         if (e.type === "click" && (e as MouseEvent).detail === 2) useAnatomyStore.getState().select(null);
       }}
     >
-      <color attach="background" args={["#0b0d10"]} />
-      <fog attach="fog" args={["#0b0d10", 6, 13]} />
+      {/* Graphite tinted towards midnight blue; the halo behind the model adds depth. */}
+      <color attach="background" args={["#090c13"]} />
+      <fog attach="fog" args={["#090c13", 6, 13]} />
+      <StageBackdrop />
+      <CursorLight />
 
       {/* Studio lighting: soft neutral key, cool fill, subdued rim. */}
       <hemisphereLight args={["#e6ecf2", "#1a1612", 0.55]} />
@@ -88,11 +103,7 @@ export default function AnatomyCanvas({ children }: { children?: ReactNode }) {
         <Lightformer form="ring" intensity={0.4} position={[0, 1, -4]} scale={3} color="#8fb6cc" />
       </Environment>
 
-      <ErrorBoundary fallback={(err) => <FallbackModel error={err} />}>
-        <Suspense fallback={null}>
-          <AnatomyModel source={PRIMARY_MODEL} />
-        </Suspense>
-      </ErrorBoundary>
+      <ModelWithFallback />
 
       <mesh rotation-x={-Math.PI / 2} receiveShadow position-y={-0.001}>
         <circleGeometry args={[1.6, 64]} />
@@ -104,8 +115,8 @@ export default function AnatomyCanvas({ children }: { children?: ReactNode }) {
         sectionSize={0.5}
         cellThickness={0.4}
         sectionThickness={0.8}
-        cellColor="#1a1f26"
-        sectionColor="#26303b"
+        cellColor="#151c29"
+        sectionColor="#22304a"
         fadeDistance={7}
         fadeStrength={2.5}
       />

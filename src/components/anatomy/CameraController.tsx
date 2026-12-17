@@ -9,6 +9,9 @@ import { useAnatomyStore } from "@/lib/store";
 export const HOME_POSITION = new THREE.Vector3(0, 1.0, 3.6);
 export const HOME_TARGET = new THREE.Vector3(0, 0.9, 0);
 
+/** Highest command nonce already executed by any viewport (shared across page navigations). */
+let handledNonce = 0;
+
 /**
  * Turns store camera commands into smooth OrbitControls transitions.
  * Any user drag cancels an in-flight transition.
@@ -26,11 +29,10 @@ export function CameraController() {
     return () => controls.removeEventListener("start", cancel);
   }, [controls]);
 
-  useEffect(
-    () =>
-      useAnatomyStore.subscribe((s, prev) => {
-        const cmd = s.cameraCommand;
-        if (!cmd || cmd === prev.cameraCommand || !controls) return;
+  useEffect(() => {
+    if (!controls) return;
+    const run = (cmd: NonNullable<ReturnType<typeof useAnatomyStore.getState>["cameraCommand"]>) => {
+        handledNonce = Math.max(handledNonce, cmd.nonce);
         const target = controls.target.clone();
         const offset = camera.position.clone().sub(target);
         const dist = offset.length();
@@ -75,13 +77,20 @@ export function CameraController() {
             const fit = (extent * 0.5) / Math.tan(THREE.MathUtils.degToRad(17.5));
             const d = THREE.MathUtils.clamp((fit * 1.55 + 0.12) * (cmd.zoom ?? 1), controls.minDistance, controls.maxDistance);
             const dir = cmd.direction ? new THREE.Vector3(...cmd.direction).normalize() : offset.normalize();
+            // `lift` raises the subject on screen (fraction of the view height), leaving room for a bottom panel.
+            if (cmd.lift) center.y -= cmd.lift * 2 * d * Math.tan(THREE.MathUtils.degToRad(17.5));
             goal.current = { pos: center.clone().addScaledVector(dir, d), target: center };
             break;
           }
         }
-      }),
-    [camera, scene, controls],
-  );
+    };
+    // A command sent before this viewport mounted (e.g. a deep link from the World Hub) runs once now.
+    const pending = useAnatomyStore.getState().cameraCommand;
+    if (pending && pending.nonce > handledNonce) run(pending);
+    return useAnatomyStore.subscribe((s, prev) => {
+      if (s.cameraCommand && s.cameraCommand !== prev.cameraCommand) run(s.cameraCommand);
+    });
+  }, [camera, scene, controls]);
 
   useFrame((_, delta) => {
     const g = goal.current;

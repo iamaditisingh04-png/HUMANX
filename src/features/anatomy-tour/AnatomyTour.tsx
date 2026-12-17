@@ -170,7 +170,7 @@ export function AnatomyTour() {
 
                 {i === TOUR_CHAPTERS.length - 1 && (
                   <Link
-                    href="/"
+                    href="/explorer"
                     className="mt-6 inline-flex w-fit items-center gap-2 rounded-[4px] border border-accent/40 bg-accent-soft px-3.5 py-2 text-[12.5px] text-slate-100 hover:border-accent"
                   >
                     Open the explorer <ArrowRight size={14} />

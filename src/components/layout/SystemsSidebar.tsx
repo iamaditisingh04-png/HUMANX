@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { CrossfadeIcon } from "@/components/ui/motion/CrossfadeIcon";
+import { useRubberBand } from "@/components/ui/motion/useRubberBand";
+import { ease, spring } from "@/lib/motion";
 import { ChevronRight, Eye, EyeOff, Search, X } from "lucide-react";
 import { SYSTEMS } from "@/data/systems";
 import { ORGANS } from "@/data/organs";
@@ -20,7 +23,7 @@ function VisibilityButton({ hidden, label, onClick }: { hidden: boolean; label: 
         hidden ? "text-slate-600 hover:text-slate-300" : "text-slate-500 opacity-60 hover:text-slate-200 group-hover:opacity-100"
       }`}
     >
-      {hidden ? <EyeOff size={13} strokeWidth={1.75} /> : <Eye size={13} strokeWidth={1.75} />}
+      <CrossfadeIcon icon={hidden ? EyeOff : Eye} size={13} strokeWidth={1.75} />
     </button>
   );
 }
@@ -60,6 +63,9 @@ export function SystemsSidebar() {
       return next;
     });
 
+  const scrollRef = useRef<HTMLElement>(null);
+  const bandY = useRubberBand(scrollRef);
+
   const selectOrgan = (id: string) => {
     const s = useAnatomyStore.getState();
     s.select(id);
@@ -67,7 +73,12 @@ export function SystemsSidebar() {
   };
 
   return (
-    <aside className="panel thin-scroll z-10 flex w-[264px] shrink-0 flex-col overflow-y-auto border-r border-line" aria-label="Anatomical systems">
+    <aside
+      ref={scrollRef}
+      data-receded={!!selectedId}
+      className="panel thin-scroll hx-recede z-10 flex w-[264px] shrink-0 flex-col overflow-y-auto border-r border-line"
+      aria-label="Anatomical systems"
+    >
       <div className="sticky top-0 z-10 border-b border-line bg-ink-900 px-3 pb-3 pt-3.5">
         <div className="mb-2.5 flex items-baseline justify-between px-1">
           <h2 className="section-label">Systems</h2>
@@ -90,7 +101,7 @@ export function SystemsSidebar() {
         </label>
       </div>
 
-      <ul className="flex flex-col py-1.5">
+      <motion.ul style={{ y: bandY }} className="flex flex-col py-1.5">
         {SYSTEMS.map((sys) => {
           const organs = (bySystem.get(sys.id) ?? []).filter(matches);
           const total = bySystem.get(sys.id)?.length ?? 0;
@@ -108,7 +119,9 @@ export function SystemsSidebar() {
                   aria-expanded={isOpen}
                   disabled={!!q}
                 >
-                  <ChevronRight size={12} className={`shrink-0 text-slate-600 transition-transform duration-150 ${isOpen ? "rotate-90" : ""}`} />
+                  <motion.span animate={{ rotate: isOpen ? 90 : 0 }} transition={spring.snap} className="shrink-0 text-slate-600">
+                    <ChevronRight size={12} />
+                  </motion.span>
                   <span className="h-[7px] w-[7px] shrink-0 rounded-[1px]" style={{ background: sys.color, opacity: hidden || empty ? 0.35 : 0.9 }} />
                   <span className={`flex-1 truncate text-[12.5px] ${hidden || empty ? "text-slate-500" : "text-slate-200"}`}>{sys.name}</span>
                   <span className="font-mono text-[10px] tabular-nums text-slate-600">{empty ? "—" : total}</span>
@@ -122,7 +135,7 @@ export function SystemsSidebar() {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    transition={{ duration: 0.32, ease: ease.out }}
                     className="overflow-hidden"
                   >
                     {empty ? (
@@ -142,7 +155,14 @@ export function SystemsSidebar() {
                                   sel ? "text-slate-50" : off ? "text-slate-600" : "text-slate-400 hover:text-slate-100"
                                 }`}
                               >
-                                {sel && <span className="absolute left-[21px] top-1/2 h-3 w-[3px] -translate-y-1/2 rounded-full bg-accent-strong" />}
+                                {/* Shared marker: glides from the previous selection to the new one. */}
+                                {sel && (
+                                  <motion.span
+                                    layoutId="hx-sidebar-selection"
+                                    transition={spring.soft}
+                                    className="absolute left-[21px] top-[calc(50%-6px)] h-3 w-[3px] rounded-full bg-accent-strong shadow-[0_0_10px_rgba(58,166,201,0.8)]"
+                                  />
+                                )}
                                 <span className="truncate">{ORGANS[id].name}</span>
                               </button>
                               <VisibilityButton hidden={off} label={ORGANS[id].name} onClick={() => toggleHidden(id)} />
@@ -158,7 +178,7 @@ export function SystemsSidebar() {
           );
         })}
         {q && totalMatches === 0 && <li className="px-4 py-6 text-center text-[12px] text-slate-500">No structures match “{query}”.</li>}
-      </ul>
+      </motion.ul>
     </aside>
   );
 }

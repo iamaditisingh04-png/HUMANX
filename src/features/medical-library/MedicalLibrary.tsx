@@ -38,7 +38,7 @@ export function MedicalLibrary() {
 
   const openInExplorer = (organId: string) => {
     useAnatomyStore.getState().select(organId);
-    router.push("/");
+    router.push(`/explorer?focus=${encodeURIComponent(organId)}`);
   };
 
   return (
