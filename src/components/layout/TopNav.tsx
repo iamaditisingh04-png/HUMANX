@@ -22,6 +22,7 @@ const WORLD_OF: Record<string, { index: string; title: string }> = {
   "/explorer": { index: "01", title: "Body Explorer" },
   "/tour": { index: "01", title: "Body Explorer" },
   "/living": { index: "02", title: "Living Human" },
+  "/dissection": { index: "03", title: "Dissection Lab" },
   "/diseases": { index: "04", title: "Pathology Lab" },
   "/library": { index: "05", title: "HUMANX Intelligence" },
 };
@@ -105,7 +106,7 @@ export function TopNav() {
         <span className="hidden sm:contents">
           <ToggleChip active={showLabels} onClick={toggleLabels} icon={Tag} label="Labels" />
         </span>
-        {(pathname === "/explorer" || pathname === "/tour" || pathname === "/diseases" || pathname === "/living") && <div className="ml-2 hidden md:flex items-center gap-2 border-l border-line pl-3 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500">
+        {(pathname === "/explorer" || pathname === "/tour" || pathname === "/diseases" || pathname === "/living" || pathname === "/dissection") && <div className="ml-2 hidden md:flex items-center gap-2 border-l border-line pl-3 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-500">
           <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
           {model.status === "loading" ? "Loading" : model.active.label}
         </div>}

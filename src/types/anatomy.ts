@@ -64,6 +64,8 @@ export type CameraCommand =
   | { type: "zoom"; factor: number }
   | { type: "view"; view: "front" | "back" | "left" | "right" }
   | { type: "focus"; organId: string }
+  /** Orbit around the current target by an azimuth / elevation step (radians). */
+  | { type: "orbit"; azimuth: number; elevation?: number }
   /** Frame several structures together; `direction` = camera offset from their centre (default: current). */
   | { type: "frame"; organIds: string[]; direction?: [number, number, number]; zoom?: number; lift?: number };
 

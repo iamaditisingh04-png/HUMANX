@@ -53,6 +53,13 @@ export function CameraController() {
             goal.current = { pos, target };
             break;
           }
+          case "orbit": {
+            const sph = new THREE.Spherical().setFromVector3(offset);
+            sph.theta += cmd.azimuth;
+            sph.phi = THREE.MathUtils.clamp(sph.phi - (cmd.elevation ?? 0), 0.05, Math.PI * 0.9);
+            goal.current = { pos: target.clone().add(offset.setFromSpherical(sph)), target };
+            break;
+          }
           case "focus": {
             const obj = scene.getObjectByName(cmd.organId);
             if (!obj) return;

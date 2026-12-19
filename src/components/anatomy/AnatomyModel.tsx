@@ -11,7 +11,7 @@ import { ORGANS } from "@/data/organs";
 import type { SystemId } from "@/types/anatomy";
 import { createTissueMaterial, type TissueUniforms } from "./materials";
 import { prefersReducedMotion } from "@/lib/motion";
-import { tissueGlow, tissueStyle } from "./tissueGlow";
+import { dissectionStage, tissueGlow, tissueStyle } from "./tissueGlow";
 import { scenePicker } from "./picking";
 
 interface MeshEntry {
@@ -141,7 +141,9 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
     return r;
   };
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
+    // By elapsed time, so slow machines fade as quickly as fast ones (0.16 per frame at 60 fps).
+    const fade = 1 - Math.exp(-10.5 * Math.min(dt, 0.25));
     const s = useAnatomyStore.getState();
     const t = clock.elapsedTime;
     const pulse = reduced ? 0.24 : 0.22 + Math.sin(t * 2.4) * 0.07;
@@ -161,7 +163,8 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
     const selected = s.selectedId ? byId.get(s.selectedId) : undefined;
     const highlighted = new Set(s.highlightIds);
     // Focus mode ghosts everything except the selection (or the tour's highlighted set).
-    const focusMode = (!!selected && !selected.isShell) || highlighted.size > 0;
+    const lab = dissectionStage.active;
+    const focusMode = (!lab && !!selected && !selected.isShell) || highlighted.size > 0;
     const focused = (e: MeshEntry) => e.id === s.selectedId || highlighted.has(e.id);
     for (const e of entries) {
       e.mesh.visible = isMeshVisible(e.id, e.system, s);
@@ -188,9 +191,11 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
         m.emissive.copy(glow.color);
         m.emissiveIntensity = glow.intensity;
       }
-      const goal = targetOpacity(e, focused(e), s.isolatedId, s.layerMode, focusMode);
+      let goal = targetOpacity(e, focused(e), s.isolatedId, s.layerMode, focusMode);
+      if (lab) goal *= dissectionStage.alpha.get(e.id) ?? 1;
       e.mesh.userData.hxGoal = goal;
-      m.opacity += (goal - m.opacity) * 0.16; // smooth fade
+      m.opacity += (goal - m.opacity) * fade;
+      if (lab && goal < 0.01 && m.opacity < 0.015) e.mesh.visible = false; // fully removed: skip drawing
       m.depthWrite = m.opacity > 0.95;
       e.mesh.castShadow = m.opacity > 0.5;
 
@@ -226,8 +231,11 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
   const pickHits = (hits: THREE.Intersection[]): string | null => {
     let shellHit: string | null = null;
     for (const hit of hits) {
+      const face = dissectionStage.active ? dissectionStage.faceId?.(hit) : null;
+      if (face) return face;
       const entry = byMesh.get(hit.object);
       if (!entry || !hit.object.visible) continue;
+      if (dissectionStage.active && ((hit.object.userData.hxGoal ?? 1) < 0.05 || dissectionStage.accept?.(hit) === false)) continue;
       if (!entry.isShell || (hit.object.userData.hxGoal ?? 1) > 0.5) return entry.id;
       shellHit ??= entry.id;
     }
