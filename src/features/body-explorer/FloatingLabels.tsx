@@ -24,11 +24,11 @@ function Label({ slot }: { slot: LabelSlot }) {
         <>
           <span
             className={`absolute -left-[4px] -top-[4px] h-2 w-2 rounded-full border ${
-              strong ? "border-cyan-100 bg-accent-strong shadow-[0_0_0_3px_rgba(58,166,201,0.2)]" : "border-slate-300/70 bg-slate-500/70"
+              strong ? "border-cyan-100 bg-accent-strong shadow-[0_0_0_3px_rgba(101,214,232,0.2)]" : "border-slate-300/70 bg-slate-500/70"
             }`}
           />
           <svg className="absolute left-0 top-[-30px] overflow-visible" width="30" height="30">
-            <path d="M0 30 L18 6 L30 6" fill="none" stroke={strong ? "rgba(125,200,225,0.8)" : "rgba(170,185,200,0.5)"} strokeWidth="1" />
+            <path d="M0 30 L18 6 L30 6" fill="none" stroke={strong ? "rgba(101,214,232,0.8)" : "rgba(170,185,200,0.5)"} strokeWidth="1" />
           </svg>
           <div
             className={`absolute left-[32px] top-[-36px] whitespace-nowrap border-l px-2 py-[3px] ${
@@ -37,7 +37,7 @@ function Label({ slot }: { slot: LabelSlot }) {
           >
             <div className={`text-[12px] font-medium leading-tight ${strong ? "text-slate-50" : "text-slate-300"}`}>{organ.name}</div>
             {strong && system && (
-              <div className="mt-px font-mono text-[8.5px] uppercase leading-tight tracking-[0.16em] text-slate-400">
+              <div className="mt-px font-mono text-[10px] uppercase leading-tight tracking-[0.16em] text-slate-400">
                 {system.name} · {organ.kind}
               </div>
             )}

@@ -101,7 +101,7 @@ export function AnatomyTour() {
                 className="group flex items-center gap-2.5"
               >
                 <span className={`h-px transition-all duration-300 ${i === chapter ? "w-6 bg-accent-strong" : "w-3 bg-slate-600 group-hover:w-5 group-hover:bg-slate-400"}`} />
-                <span className={`font-mono text-[9.5px] uppercase tracking-[0.16em] transition-opacity ${i === chapter ? "text-slate-300 opacity-100" : "text-slate-500 opacity-0 group-hover:opacity-100"}`}>
+                <span className={`font-mono text-[10.5px] uppercase tracking-[0.16em] transition-opacity ${i === chapter ? "text-slate-300 opacity-100" : "text-slate-500 opacity-0 group-hover:opacity-100"}`}>
                   {ch.eyebrow}
                 </span>
               </button>
@@ -112,7 +112,7 @@ export function AnatomyTour() {
             <button
               type="button"
               onClick={() => useTourStore.getState().setManual(false)}
-              className="glass absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-[4px] px-3 py-1.5 text-[11.5px] text-slate-300 hover:text-slate-50"
+              className="glass absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-control px-3 py-1.5 text-[11.5px] text-slate-300 hover:text-slate-50"
             >
               <Crosshair size={13} /> Free camera — scroll or click to resume the tour
             </button>
@@ -161,7 +161,7 @@ export function AnatomyTour() {
                 {structures.length > 0 && (
                   <div className="mt-5 flex flex-wrap gap-1.5">
                     {[...new Set(structures.map((id) => getOrgan(id)?.name.replace(/ \((Left|Right)\)$/, "") ?? id))].map((name) => (
-                      <span key={name} className="rounded-[3px] border border-line px-2 py-1 text-[11px] text-slate-400">
+                      <span key={name} className="rounded-xs border border-line px-2 py-1 text-[11px] text-slate-400">
                         {name}
                       </span>
                     ))}
@@ -171,7 +171,7 @@ export function AnatomyTour() {
                 {i === TOUR_CHAPTERS.length - 1 && (
                   <Link
                     href="/explorer"
-                    className="mt-6 inline-flex w-fit items-center gap-2 rounded-[4px] border border-accent/40 bg-accent-soft px-3.5 py-2 text-[12.5px] text-slate-100 hover:border-accent"
+                    className="mt-6 inline-flex w-fit items-center gap-2 rounded-control border border-accent/40 bg-accent-soft px-3.5 py-2 text-[12.5px] text-slate-100 hover:border-accent"
                   >
                     Open the explorer <ArrowRight size={14} />
                   </Link>

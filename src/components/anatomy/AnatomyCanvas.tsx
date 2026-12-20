@@ -57,13 +57,15 @@ export function ModelWithFallback() {
 /**
  * Self-contained 3D viewport. Knows nothing about the page layout — only the store.
  * `children` lets a feature add scene-level behaviour (e.g. the tour's scroll camera rig).
+ * `paused` stops rendering (the scene stays loaded) while another view covers it.
  */
-export default function AnatomyCanvas({ children }: { children?: ReactNode }) {
+export default function AnatomyCanvas({ children, paused = false }: { children?: ReactNode; paused?: boolean }) {
   const autoRotate = useAnatomyStore((s) => s.autoRotate);
 
   return (
     <Canvas
       shadows
+      frameloop={paused ? "never" : "always"}
       dpr={[1, 2]}
       camera={{ position: HOME_POSITION.toArray(), fov: 35, near: 0.05, far: 60 }}
       // MSAA is handled by the composer (SMAA); AGX tone mapping is applied as the last effect.

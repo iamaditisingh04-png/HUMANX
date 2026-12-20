@@ -1,8 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/feedback";
+import { SearchField } from "@/components/ui/SearchField";
+import { useScrollMemory } from "@/lib/useScrollMemory";
 import { TopNav } from "@/components/layout/TopNav";
 import { DISEASES } from "@/data/diseases";
 import { getOrgan } from "@/data/organs";
@@ -18,6 +22,9 @@ export function MedicalLibrary() {
   const router = useRouter();
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const scroller = useRef<HTMLElement>(null);
+  useScrollMemory(scroller, "library");
 
   const q = encodeURIComponent(query);
   const topics = useMedicalData<HealthTopic>(query ? `/api/medical/topics?q=${q}` : null, 0);
@@ -33,6 +40,12 @@ export function MedicalLibrary() {
   const search = (term: string) => {
     const v = term.trim();
     setInput(v);
+    // Same rule as the server, explained here so the typed text is kept and can be corrected.
+    if (!/^[\p{L}\p{N} ,.'-]{2,80}$/u.test(v)) {
+      setError(v.length < 2 ? "Type at least two letters, for example “asthma”." : "Use only letters, numbers, spaces, commas, full stops, apostrophes and hyphens.");
+      return;
+    }
+    setError(null);
     setQuery(v);
   };
 
@@ -44,8 +57,8 @@ export function MedicalLibrary() {
   return (
     <div className="flex h-screen flex-col bg-ink-950">
       <TopNav />
-      <main className="thin-scroll flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-[1080px] px-8 py-10">
+      <main ref={scroller} className="thin-scroll flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-[1080px] px-5 py-8 sm:px-8 sm:py-10">
           <p className="section-label mb-2 flex items-center gap-2">
             <BookOpen size={12} /> Medical library
           </p>
@@ -61,31 +74,41 @@ export function MedicalLibrary() {
               e.preventDefault();
               search(input);
             }}
-            className="mt-6 flex max-w-[640px] gap-2"
+            className="mt-6 flex max-w-[640px] flex-wrap items-start gap-2"
           >
-            <label className="flex h-10 flex-1 items-center gap-2.5 rounded-[4px] border border-line bg-ink-900 px-3 focus-within:border-accent/50">
-              <Search size={15} className="text-slate-500" />
-              <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="e.g. asthma, hepatitis, scoliosis"
-                aria-label="Search term"
-                maxLength={80}
-                className="min-w-0 flex-1 bg-transparent text-[13.5px] text-slate-100 placeholder:text-slate-600 focus:outline-none"
-              />
-            </label>
-            <button type="submit" className="h-10 rounded-[4px] border border-accent/45 bg-accent-soft px-4 text-[12.5px] text-slate-100 hover:border-accent">
-              Search
-            </button>
+            <SearchField
+              label="Disease or anatomy topic"
+              value={input}
+              onChange={(v) => {
+                setInput(v);
+                setError(null);
+              }}
+              example="asthma, hepatitis or scoliosis"
+              helper="One or two words work best. Press Enter to search."
+              error={error}
+              className="min-w-[240px] flex-1"
+            />
+            <div className="pt-[26px]">
+              <Button type="submit" variant="primary">
+                Search
+              </Button>
+            </div>
           </form>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {SUGGESTIONS.map((s) => (
-              <button key={s} type="button" onClick={() => search(s)} className="rounded-[3px] border border-line px-2 py-1 text-[11.5px] text-slate-400 hover:border-line-strong hover:text-slate-100">
+              <button key={s} type="button" onClick={() => search(s)} className="rounded-xs border border-line px-2 py-1 text-[11.5px] text-slate-400 hover:border-line-strong hover:text-slate-100">
                 {s}
               </button>
             ))}
           </div>
 
+          {!query && (
+            <div className="mt-8 border-t border-line pt-3">
+              <EmptyState title="Three sources in one search" action={<Button size="sm" onClick={() => search("Asthma")}>Try it with asthma</Button>}>
+                You will see plain-language topics from MedlinePlus, recent reviews from PubMed, and HUMANX entries that link straight to the affected structure.
+              </EmptyState>
+            </div>
+          )}
           {query && (
             <div className="mt-10 grid gap-x-10 gap-y-8 lg:grid-cols-[1fr_1fr_280px]">
               <section aria-label="MedlinePlus results">
@@ -111,7 +134,7 @@ export function MedicalLibrary() {
                       {items.map((a) => (
                         <li key={a.pmid}>
                           <ExternalLink href={a.url}>{a.title}</ExternalLink>
-                          <p className="mt-0.5 font-mono text-[9.5px] tracking-wide text-slate-600">
+                          <p className="mt-0.5 font-mono text-[10.5px] tracking-wide text-slate-600">
                             {[a.authors, a.journal, a.year].filter(Boolean).join(" · ")} · PMID {a.pmid}
                           </p>
                         </li>
@@ -123,7 +146,7 @@ export function MedicalLibrary() {
 
               <section aria-label="HUMANX curated entries">
                 <h5 className="mb-2 flex items-center justify-between text-[11px] font-medium text-slate-400">
-                  In HUMANX <span className="font-mono text-[9px] uppercase tracking-wider text-slate-600">Local</span>
+                  In HUMANX <span className="font-mono text-[10px] uppercase tracking-wider text-slate-600">Local</span>
                 </h5>
                 {local.length ? (
                   <ul className="flex flex-col gap-3">
@@ -137,7 +160,7 @@ export function MedicalLibrary() {
                               key={id}
                               type="button"
                               onClick={() => openInExplorer(id)}
-                              className="rounded-[3px] border border-line px-1.5 py-0.5 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-slate-100"
+                              className="rounded-xs border border-line px-1.5 py-0.5 text-[10.5px] text-slate-400 hover:border-accent/40 hover:text-slate-100"
                             >
                               {getOrgan(id)!.name} →
                             </button>

@@ -1,10 +1,11 @@
 import type { SystemId } from "@/types/anatomy";
 
 /**
- * Disease Explorer catalogue: a focused set of conditions.
+ * Pathology Lab catalogue: how each condition maps onto the model, and where its sources are.
+ * Longer educational summaries are in pathology.ts (same ids).
  *
- * - Overview, causes, symptoms, diagnosis and treatment are NOT stored here: they are fetched
- *   live from MedlinePlus (NLM/NIH) and shown with attribution.
+ * - The full patient-information text is NOT stored here: it is fetched live from
+ *   MedlinePlus (NLM/NIH) and shown unchanged with attribution.
  * - `healthy` / `changes` are short HUMANX educational summaries of well-established anatomy
  *   and pathology, shown with links to the NIH pages that cover them in full.
  * - `affected` maps the condition onto structures that exist in the 3D model. HUMANX has no
@@ -26,6 +27,8 @@ export interface DiseaseProfile {
   aliases: string[];
   /** MedlinePlus health-topic page; the API only accepts this exact page as a match. */
   medlinePlus: { term: string; url: string };
+  /** Further MedlinePlus pages, for a condition MedlinePlus covers on more than one page. */
+  alsoMedlinePlus?: { term: string; url: string }[];
   /** PubMed query fragment (MeSH major topic). */
   mesh: string;
   nih: { label: string; url: string };
@@ -82,6 +85,30 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     modelNote: "The coronary arteries are not separate structures in this model, so the whole heart is highlighted.",
     schematic: "artery",
   },
+  {
+    id: "hypertension",
+    name: "Hypertension",
+    system: "cardiovascular",
+    aliases: ["high blood pressure", "HBP"],
+    medlinePlus: { term: "high blood pressure", url: "https://medlineplus.gov/highbloodpressure.html" },
+    mesh: '"Hypertension"[majr]',
+    nih: { label: "NHLBI — High blood pressure", url: "https://www.nhlbi.nih.gov/health/high-blood-pressure" },
+    affected: [
+      { id: "aorta", role: "primary", note: "Arteries carry the raised pressure. The aorta is the only artery in this model." },
+      { id: "heart", role: "primary", note: "The heart has to pump harder against the higher pressure." },
+      { id: "kidney_left", role: "secondary", note: "High pressure damages the small vessels in the kidney's filters." },
+      { id: "kidney_right", role: "secondary", note: "High pressure damages the small vessels in the kidney's filters." },
+      { id: "brain", role: "secondary", note: "Hypertension raises the risk of stroke." },
+    ],
+    healthy: "Elastic arteries stretch with each heartbeat and recoil between beats, so pressure rises and falls within a healthy range.",
+    changes: [
+      "Pressure against the artery walls stays too high.",
+      "The heart pumps harder and works overtime.",
+      "Over time, vessels in the heart, brain and kidneys are damaged.",
+    ],
+    modelNote: "Pressure cannot be seen in a still model, and small arteries are not modelled; the structures under strain are highlighted.",
+    schematic: null,
+  },
 
   // ── Respiratory
   {
@@ -130,6 +157,28 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     modelNote: "Alveoli are microscopic, so the lungs are highlighted as whole organs.",
     schematic: "alveoli",
   },
+  {
+    id: "copd",
+    name: "COPD",
+    system: "respiratory",
+    aliases: ["chronic obstructive pulmonary disease", "emphysema", "chronic bronchitis"],
+    medlinePlus: { term: "COPD", url: "https://medlineplus.gov/copd.html" },
+    mesh: '"Pulmonary Disease, Chronic Obstructive"[majr]',
+    nih: { label: "NHLBI — COPD", url: "https://www.nhlbi.nih.gov/health/copd" },
+    affected: [
+      { id: "lung_left", role: "primary", note: "Airways thicken and the walls between air sacs are destroyed." },
+      { id: "lung_right", role: "primary", note: "Airways thicken and the walls between air sacs are destroyed." },
+    ],
+    healthy: "Airways and air sacs are elastic. Sacs fill like small balloons when you breathe in and deflate when you breathe out.",
+    changes: [
+      "Airways and air sacs become less elastic.",
+      "Walls between many air sacs are destroyed.",
+      "Airway walls become thick and inflamed.",
+      "Airways make more mucus than usual and can become clogged.",
+    ],
+    modelNote: "Airways and air sacs are inside the lung meshes and are not modelled separately.",
+    schematic: null,
+  },
 
   // ── Nervous
   {
@@ -168,6 +217,27 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
       "As the disease progresses, brain tissue shrinks (atrophy) and the fluid-filled ventricles enlarge.",
     ],
     modelNote: "The hippocampus and ventricles are not separate structures in this model, and atrophy is not modelled; the whole brain is highlighted.",
+    schematic: null,
+  },
+  {
+    id: "multiple_sclerosis",
+    name: "Multiple sclerosis",
+    system: "nervous",
+    aliases: ["MS"],
+    medlinePlus: { term: "multiple sclerosis", url: "https://medlineplus.gov/multiplesclerosis.html" },
+    mesh: '"Multiple Sclerosis"[majr]',
+    nih: { label: "NINDS — Multiple sclerosis", url: "https://www.ninds.nih.gov/health-information/disorders/multiple-sclerosis-ms" },
+    affected: [
+      { id: "brain", role: "primary", note: "Areas of myelin damage (lesions) form in the brain." },
+      { id: "spinal_cord", role: "primary", note: "Lesions also form in the spinal cord." },
+    ],
+    healthy: "Nerve fibres in the brain and spinal cord are wrapped in myelin, a protective coating that lets messages travel quickly.",
+    changes: [
+      "The immune system attacks myelin, leaving patches of damage.",
+      "Messages between the brain and body slow down or are blocked.",
+      "Scar tissue forms and nerve cells can be lost.",
+    ],
+    modelNote: "Nerve fibres and myelin are microscopic, and the spinal cord is not in this model, so only the brain is highlighted.",
     schematic: null,
   },
 
@@ -219,11 +289,125 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
     modelNote: "Ulcers are small mucosal defects and are not modelled; the stomach and small intestine are highlighted.",
     schematic: "gut-wall",
   },
+  {
+    id: "inflammatory_bowel_disease",
+    name: "Inflammatory bowel disease",
+    system: "digestive",
+    aliases: ["IBD", "Crohn's disease", "ulcerative colitis"],
+    medlinePlus: { term: "Crohn's disease", url: "https://medlineplus.gov/crohnsdisease.html" },
+    alsoMedlinePlus: [{ term: "Ulcerative colitis", url: "https://medlineplus.gov/ulcerativecolitis.html" }],
+    mesh: '"Inflammatory Bowel Diseases"[majr]',
+    nih: { label: "NIDDK — Crohn's disease", url: "https://www.niddk.nih.gov/health-information/digestive-diseases/crohns-disease" },
+    affected: [
+      { id: "large_intestine", role: "primary", note: "Ulcerative colitis affects its inner lining; Crohn's disease can also involve it." },
+      { id: "small_intestine", role: "primary", note: "Crohn's disease most often affects the end of the small intestine." },
+    ],
+    healthy: "The intestinal lining absorbs nutrients and water while keeping gut microbes separate from the rest of the body.",
+    changes: [
+      "An abnormal immune response causes long-lasting inflammation of the bowel wall.",
+      "In ulcerative colitis, inflammation and ulcers affect the inner lining of the large intestine.",
+      "In Crohn's disease, inflammation can extend through the full thickness of the wall, in any part of the tract.",
+    ],
+    modelNote: "Inflammation and ulcers are not modelled; the normal intestines are highlighted.",
+    schematic: null,
+  },
+
+  // ── Urinary
+  {
+    id: "kidney_stones",
+    name: "Kidney stones",
+    system: "urinary",
+    aliases: ["renal calculi", "nephrolithiasis", "renal stones"],
+    medlinePlus: { term: "kidney stones", url: "https://medlineplus.gov/kidneystones.html" },
+    mesh: '"Kidney Calculi"[majr]',
+    nih: { label: "NIDDK — Kidney stones", url: "https://www.niddk.nih.gov/health-information/urologic-diseases/kidney-stones" },
+    affected: [
+      { id: "kidney_left", role: "primary", note: "Stones form in the kidney from substances in urine." },
+      { id: "kidney_right", role: "primary", note: "Stones form in the kidney from substances in urine." },
+      { id: "urinary_bladder", role: "secondary", note: "Stones that pass travel down the ureter to the bladder." },
+    ],
+    healthy: "Urine drains from the kidney's collecting system (renal pelvis) down the ureter to the bladder, with minerals staying dissolved.",
+    changes: [
+      "Minerals in the urine form crystals that grow into a solid stone.",
+      "A stone can get stuck in the urinary tract and block the flow of urine.",
+      "Trapped urine and the stuck stone cause severe pain.",
+    ],
+    modelNote: "The ureters and the inside of the kidneys are not in this model, so the whole kidneys and bladder are highlighted.",
+    schematic: null,
+  },
+  {
+    id: "ckd",
+    name: "Chronic kidney disease",
+    system: "urinary",
+    aliases: ["CKD", "kidney failure"],
+    medlinePlus: { term: "chronic kidney disease", url: "https://medlineplus.gov/chronickidneydisease.html" },
+    mesh: '"Renal Insufficiency, Chronic"[majr]',
+    nih: { label: "NIDDK — Chronic kidney disease", url: "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd" },
+    affected: [
+      { id: "kidney_left", role: "primary", note: "The filters that clean the blood are damaged." },
+      { id: "kidney_right", role: "primary", note: "The filters that clean the blood are damaged." },
+      { id: "heart", role: "secondary", note: "High blood pressure both causes CKD and is made worse by it, straining the heart." },
+    ],
+    healthy: "Each kidney filters the blood, removing waste and extra water as urine, balancing the body's chemicals and helping control blood pressure.",
+    changes: [
+      "The kidneys' filters and small blood vessels are damaged.",
+      "Protein can leak from the blood into the urine.",
+      "Waste and extra fluid build up in the body.",
+    ],
+    modelNote: "The filters (glomeruli) are microscopic, so the whole kidneys are highlighted.",
+    schematic: null,
+  },
+
+  // ── Endocrine
+  {
+    id: "diabetes_type1",
+    name: "Type 1 diabetes",
+    system: "endocrine",
+    aliases: ["T1D", "diabetes mellitus type 1", "juvenile diabetes"],
+    medlinePlus: { term: "diabetes type 1", url: "https://medlineplus.gov/diabetestype1.html" },
+    mesh: '"Diabetes Mellitus, Type 1"[majr]',
+    nih: { label: "NIDDK — Type 1 diabetes", url: "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-1-diabetes" },
+    affected: [{ id: "pancreas", role: "primary", note: "The insulin-making beta cells are destroyed by the immune system." }],
+    healthy: "Beta cells in the pancreas release insulin, a hormone that helps glucose move from the blood into cells for energy.",
+    changes: [
+      "The immune system destroys the insulin-making cells of the pancreas.",
+      "Little or no insulin is made.",
+      "Glucose builds up in the blood while cells lack energy.",
+    ],
+    modelNote: "Beta cells are microscopic, so the whole pancreas is highlighted. Most of the organ's other tissue is not the target.",
+    schematic: null,
+  },
+  {
+    id: "diabetes_type2",
+    name: "Type 2 diabetes",
+    system: "endocrine",
+    aliases: ["T2D", "diabetes mellitus type 2"],
+    medlinePlus: { term: "diabetes type 2", url: "https://medlineplus.gov/diabetestype2.html" },
+    mesh: '"Diabetes Mellitus, Type 2"[majr]',
+    nih: { label: "NIDDK — Type 2 diabetes", url: "https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes/type-2-diabetes" },
+    affected: [
+      { id: "pancreas", role: "primary", note: "Cannot make enough insulin to overcome the body's poor response to it." },
+      { id: "kidney_left", role: "secondary", note: "High glucose over time can damage the kidney's filters." },
+      { id: "kidney_right", role: "secondary", note: "High glucose over time can damage the kidney's filters." },
+      { id: "heart", role: "secondary", note: "Diabetes raises the risk of heart disease." },
+    ],
+    healthy: "Cells respond to insulin by taking up glucose, so blood glucose stays within a healthy range after meals.",
+    changes: [
+      "Cells stop responding normally to insulin (insulin resistance).",
+      "The pancreas makes more insulin at first, then cannot keep up.",
+      "Glucose stays in the blood and, over time, harms blood vessels and nerves.",
+    ],
+    modelNote: "Insulin resistance happens in cells throughout the body and cannot be shown on the model; the pancreas and commonly affected organs are highlighted.",
+    schematic: null,
+  },
 ];
 
-export const DISEASE_SYSTEMS: SystemId[] = ["cardiovascular", "respiratory", "nervous", "digestive"];
+export const DISEASE_SYSTEMS: SystemId[] = ["cardiovascular", "respiratory", "nervous", "digestive", "urinary", "endocrine"];
 
 export const PROFILE_BY_ID: Record<string, DiseaseProfile> = Object.fromEntries(DISEASE_PROFILES.map((d) => [d.id, d]));
+
+/** A condition's name inside a sentence: proper names and abbreviations keep their capitals. */
+export const inSentence = (name: string) => (/^(Parkinson|Alzheimer|Crohn|[A-Z]{2})/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
 
 export function getProfile(id: string | null | undefined): DiseaseProfile | null {
   return id ? PROFILE_BY_ID[id] ?? null : null;

@@ -1,6 +1,8 @@
 "use client";
 
 import { MotionConfig, motion, useReducedMotion } from "framer-motion";
+import { ConfirmHost } from "@/components/ui/confirm";
+import { Toaster } from "@/components/ui/toast";
 import { ease } from "@/lib/motion";
 
 /**
@@ -26,6 +28,8 @@ export default function Template({ children }: { children: React.ReactNode }) {
       >
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-300/70 to-transparent" />
       </motion.div>}
+      <Toaster />
+      <ConfirmHost />
     </MotionConfig>
   );
 }

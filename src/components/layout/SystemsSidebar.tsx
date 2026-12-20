@@ -5,7 +5,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CrossfadeIcon } from "@/components/ui/motion/CrossfadeIcon";
 import { useRubberBand } from "@/components/ui/motion/useRubberBand";
 import { ease, spring } from "@/lib/motion";
-import { ChevronRight, Eye, EyeOff, Search, X } from "lucide-react";
+import { ChevronRight, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/feedback";
+import { SearchField } from "@/components/ui/SearchField";
+import { useScrollMemory } from "@/lib/useScrollMemory";
 import { SYSTEMS } from "@/data/systems";
 import { ORGANS } from "@/data/organs";
 import { useAnatomyStore } from "@/lib/store";
@@ -19,7 +23,7 @@ function VisibilityButton({ hidden, label, onClick }: { hidden: boolean; label: 
       aria-label={`${hidden ? "Show" : "Hide"} ${label}`}
       aria-pressed={!hidden}
       title={hidden ? "Show" : "Hide"}
-      className={`grid h-6 w-6 shrink-0 place-items-center rounded-[3px] transition-colors hover:bg-white/5 ${
+      className={`grid h-6 w-6 shrink-0 place-items-center rounded-xs transition-colors hover:bg-white/5 ${
         hidden ? "text-slate-600 hover:text-slate-300" : "text-slate-500 opacity-60 hover:text-slate-200 group-hover:opacity-100"
       }`}
     >
@@ -65,6 +69,7 @@ export function SystemsSidebar() {
 
   const scrollRef = useRef<HTMLElement>(null);
   const bandY = useRubberBand(scrollRef);
+  useScrollMemory(scrollRef, "explorer-systems");
 
   const selectOrgan = (id: string) => {
     const s = useAnatomyStore.getState();
@@ -82,23 +87,9 @@ export function SystemsSidebar() {
       <div className="sticky top-0 z-10 border-b border-line bg-ink-900 px-3 pb-3 pt-3.5">
         <div className="mb-2.5 flex items-baseline justify-between px-1">
           <h2 className="section-label">Systems</h2>
-          <span className="font-mono text-[10px] text-slate-600">{q ? `${totalMatches} found` : `${loadedIds.length} structures`}</span>
+          <span className="font-mono text-[10.5px] text-slate-600">{q ? `${totalMatches} found` : `${loadedIds.length} structures`}</span>
         </div>
-        <label className="flex h-8 items-center gap-2 rounded-[4px] border border-line bg-ink-950 px-2.5 focus-within:border-accent/50">
-          <Search size={13} className="text-slate-500" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search structures"
-            aria-label="Search structures"
-            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-slate-200 placeholder:text-slate-600 focus:outline-none"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-slate-500 hover:text-slate-300">
-              <X size={12} />
-            </button>
-          )}
-        </label>
+        <SearchField label="Find a structure" value={query} onChange={setQuery} example="femur" />
       </div>
 
       <motion.ul style={{ y: bandY }} className="flex flex-col py-1.5">
@@ -124,7 +115,7 @@ export function SystemsSidebar() {
                   </motion.span>
                   <span className="h-[7px] w-[7px] shrink-0 rounded-[1px]" style={{ background: sys.color, opacity: hidden || empty ? 0.35 : 0.9 }} />
                   <span className={`flex-1 truncate text-[12.5px] ${hidden || empty ? "text-slate-500" : "text-slate-200"}`}>{sys.name}</span>
-                  <span className="font-mono text-[10px] tabular-nums text-slate-600">{empty ? "—" : total}</span>
+                  <span className="font-mono text-[10.5px] tabular-nums text-slate-600">{empty ? "—" : total}</span>
                 </button>
                 {!empty && <VisibilityButton hidden={hidden} label={`${sys.name} system`} onClick={() => toggleSystem(sys.id)} />}
               </div>
@@ -160,7 +151,7 @@ export function SystemsSidebar() {
                                   <motion.span
                                     layoutId="hx-sidebar-selection"
                                     transition={spring.soft}
-                                    className="absolute left-[21px] top-[calc(50%-6px)] h-3 w-[3px] rounded-full bg-accent-strong shadow-[0_0_10px_rgba(58,166,201,0.8)]"
+                                    className="absolute left-[21px] top-[calc(50%-6px)] h-3 w-[3px] rounded-full bg-accent-strong shadow-[0_0_10px_rgba(101,214,232,0.8)]"
                                   />
                                 )}
                                 <span className="truncate">{ORGANS[id].name}</span>
@@ -177,7 +168,13 @@ export function SystemsSidebar() {
             </li>
           );
         })}
-        {q && totalMatches === 0 && <li className="px-4 py-6 text-center text-[12px] text-slate-500">No structures match “{query}”.</li>}
+        {q && loadedIds.length > 0 && totalMatches === 0 && (
+          <li className="px-4">
+            <EmptyState title={`No structure matches “${query}”`} action={<Button size="sm" onClick={() => setQuery("")}>Show all structures</Button>}>
+              Try an organ (heart), a region (thorax) or a type (bone). The model contains {loadedIds.length} structures.
+            </EmptyState>
+          </li>
+        )}
       </motion.ul>
     </aside>
   );

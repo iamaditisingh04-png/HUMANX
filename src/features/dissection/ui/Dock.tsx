@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { IconButton } from "@/components/ui/IconButton";
+import { toast } from "@/components/ui/toast";
 import { ORGANS } from "@/data/organs";
 import { ease, spring } from "@/lib/motion";
 import { useAnatomyStore } from "@/lib/store";
@@ -48,7 +49,7 @@ const PRESETS: Record<Axis, string[]> = {
 
 function Segments<T extends string>({ label, items, value, onChange }: { label: string; items: { id: T; label: string; title: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex shrink-0 items-center gap-0.5 rounded-[7px] border border-line p-0.5">
+    <div role="radiogroup" aria-label={label} className="flex shrink-0 items-center gap-0.5 rounded-control border border-line p-0.5">
       {items.map((it) => (
         <button
           key={it.id}
@@ -57,10 +58,10 @@ function Segments<T extends string>({ label, items, value, onChange }: { label: 
           aria-checked={it.id === value}
           title={it.title}
           onClick={() => onChange(it.id)}
-          className={`relative h-8 whitespace-nowrap rounded-[5px] px-2.5 text-[11.5px] transition-colors ${it.id === value ? "text-cyan-50" : "text-slate-500 hover:text-slate-200"}`}
+          className={`relative h-8 whitespace-nowrap rounded-control px-2.5 text-[11.5px] transition-colors ${it.id === value ? "text-cyan-50" : "text-slate-500 hover:text-slate-200"}`}
         >
           {it.id === value && (
-            <motion.span layoutId={`hx-lab-${label}`} transition={spring.soft} className="absolute inset-0 rounded-[5px] bg-accent-soft shadow-[inset_0_0_0_1px_rgba(125,200,225,0.28)]" />
+            <motion.span layoutId={`hx-lab-${label}`} transition={spring.soft} className="absolute inset-0 rounded-control bg-accent-soft shadow-[inset_0_0_0_1px_rgba(101,214,232,0.28)]" />
           )}
           <span className="relative">{it.label}</span>
         </button>
@@ -79,7 +80,7 @@ function Act({ icon: Icon, label, shortcut, onClick, disabled, active }: { icon:
       title={shortcut ? `${label} (${shortcut})` : label}
       whileTap={disabled ? undefined : { scale: 0.94 }}
       transition={spring.snap}
-      className={`flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] px-2.5 text-[11.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
+      className={`flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 text-[11.5px] transition-colors disabled:cursor-not-allowed disabled:opacity-35 ${
         active ? "bg-accent-soft text-cyan-50" : "text-slate-300 enabled:hover:bg-white/[0.06] enabled:hover:text-slate-50"
       }`}
     >
@@ -108,7 +109,7 @@ export function Dock() {
   return (
     <section
       aria-label="Dissection toolbar"
-      className="relative z-10 flex flex-col gap-2 border-t border-line bg-ink-900/90 p-3 backdrop-blur-md lg:absolute lg:inset-x-4 lg:bottom-4 lg:rounded-[10px] lg:border lg:p-2.5"
+      className="relative z-10 flex flex-col gap-2 border-t border-line bg-ink-900/90 p-3 backdrop-blur-md lg:absolute lg:inset-x-4 lg:bottom-4 lg:rounded-card lg:border lg:p-2.5"
     >
       <AnimatePresence mode="wait" initial={false}>
         {mode !== "dissect" && (
@@ -146,7 +147,9 @@ export function Dock() {
           label="Reset"
           disabled={locked}
           onClick={() => {
-            lab.resetDissection();
+            const changed = anyHidden || lab.past.length > 0;
+            const restore = lab.resetDissection();
+            if (changed) toast("Body restored. Your dissection was cleared.", { tone: "info", action: { label: "Undo", run: restore } });
             select(null);
             homeCamera();
           }}
@@ -180,7 +183,7 @@ function ExplodeControls() {
         />
         <span className="w-9 text-right font-mono text-[11px] tabular-nums text-slate-400">{Math.round(separation * 100)}%</span>
       </label>
-      <button type="button" onClick={() => set({ mode: "dissect" })} className="rounded-[6px] border border-line px-3 py-1.5 text-[11.5px] text-slate-300 hover:border-line-strong hover:text-slate-50">
+      <button type="button" onClick={() => set({ mode: "dissect" })} className="rounded-control border border-line px-3 py-1.5 text-[11.5px] text-slate-300 hover:border-line-strong hover:text-slate-50">
         Return to anatomical position
       </button>
       <p className="w-full text-[11px] text-slate-500">Distances are for teaching, not anatomy. The skin is set aside because it encloses everything.</p>
@@ -222,7 +225,7 @@ function SectionControls() {
         type="button"
         aria-pressed={flip}
         onClick={() => set({ flip: !flip })}
-        className="flex items-center gap-1.5 rounded-[6px] border border-line px-2.5 py-1.5 text-[11.5px] text-slate-300 hover:border-line-strong hover:text-slate-50"
+        className="flex items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-[11.5px] text-slate-300 hover:border-line-strong hover:text-slate-50"
       >
         <FlipHorizontal2 size={13} /> Keep other side
       </button>
@@ -240,7 +243,7 @@ function SectionControls() {
 }
 
 const Preset = ({ label, onClick }: { label: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className="rounded-[4px] border border-line px-2 py-0.5 text-[11px] text-slate-400 hover:border-accent/40 hover:text-slate-100">
+  <button type="button" onClick={onClick} className="rounded-control border border-line px-2 py-0.5 text-[11px] text-slate-400 hover:border-accent/40 hover:text-slate-100">
     {label}
   </button>
 );

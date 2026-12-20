@@ -14,6 +14,9 @@ import { diseasesFor } from "@/data/diseases";
 import { getProfile } from "@/data/diseaseProfiles";
 import Link from "next/link";
 import { useAnatomyStore } from "@/lib/store";
+import { useScrollMemory } from "@/lib/useScrollMemory";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/feedback";
 import { ExternalReferences } from "./ExternalReferences";
 
 function Action({ icon, label, onClick, active }: { icon: typeof Eye; label: string; onClick: () => void; active?: boolean }) {
@@ -26,9 +29,9 @@ function Action({ icon, label, onClick, active }: { icon: typeof Eye; label: str
       aria-label={label}
       whileTap={{ scale: 0.94 }}
       transition={spring.snap}
-      className={`relative flex h-9 flex-1 items-center justify-center gap-1.5 rounded-[6px] border text-[11.5px] transition-colors duration-200 ${
+      className={`relative flex h-9 flex-1 items-center justify-center gap-1.5 rounded-control border text-[11.5px] transition-colors duration-200 ${
         active
-          ? "border-accent/50 bg-accent-soft text-cyan-50 shadow-[0_0_18px_-6px_rgba(58,166,201,0.6)]"
+          ? "border-accent/50 bg-accent-soft text-cyan-50 shadow-[0_0_18px_-6px_rgba(101,214,232,0.6)]"
           : "border-line text-slate-400 hover:border-line-strong hover:bg-white/[0.04] hover:text-slate-100"
       }`}
     >
@@ -46,7 +49,7 @@ function Action({ icon, label, onClick, active }: { icon: typeof Eye; label: str
           </motion.span>
         </AnimatePresence>
       </span>
-      <PulseRing trigger={pulse} className="rounded-[6px]" />
+      <PulseRing trigger={pulse} className="rounded-control" />
     </motion.button>
   );
 }
@@ -69,11 +72,11 @@ function DiseaseItem({ id, name, category, summary }: { id: string; name: string
     <motion.li
       layout
       transition={spring.soft}
-      className={`-mx-2 rounded-[6px] border px-2 transition-colors duration-300 ${open ? "my-1 border-line-strong bg-white/[0.03]" : "border-transparent"}`}
+      className={`-mx-2 rounded-control border px-2 transition-colors duration-300 ${open ? "my-1 border-line-strong bg-white/[0.03]" : "border-transparent"}`}
     >
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2 py-2 text-left">
         <span className={`flex-1 text-[12.5px] transition-colors ${open ? "text-slate-50" : "text-slate-300"}`}>{name}</span>
-        <span className="font-mono text-[9px] uppercase tracking-wider text-slate-600">{category}</span>
+        <span className="font-mono text-[10px] uppercase tracking-wider text-slate-600">{category}</span>
         <motion.span animate={{ rotate: open ? 180 : 0 }} transition={spring.snap} className="text-slate-600">
           <ChevronDown size={12} />
         </motion.span>
@@ -90,7 +93,7 @@ function DiseaseItem({ id, name, category, summary }: { id: string; name: string
             {summary}
             {getProfile(id) && (
               <Link href={`/diseases?id=${id}`} className="mt-1 block text-[11.5px] text-accent hover:text-slate-100">
-                Open in Disease Explorer →
+                Open in the Pathology Lab →
               </Link>
             )}
           </motion.p>
@@ -121,6 +124,7 @@ export function OrganInfoPanel() {
 
   const scrollRef = useRef<HTMLElement>(null);
   const bandY = useRubberBand(scrollRef);
+  useScrollMemory(scrollRef, `inspector-${selectedId ?? "none"}`);
 
   return (
     <aside ref={scrollRef} className="panel thin-scroll relative z-10 flex w-[312px] shrink-0 flex-col overflow-y-auto border-l border-line" aria-label="Structure inspector">
@@ -131,7 +135,7 @@ export function OrganInfoPanel() {
         initial={false}
         animate={{ opacity: system ? 1 : 0 }}
         transition={{ duration: 0.8, ease: ease.out }}
-        style={{ background: `radial-gradient(120% 80% at 20% 0%, ${system?.color ?? "#6fa6c8"}22, transparent 70%)` }}
+        style={{ background: `radial-gradient(120% 80% at 20% 0%, ${system?.color ?? "#65d6e8"}22, transparent 70%)` }}
       />
       <motion.div style={{ y: bandY }} className="relative flex flex-col">
       <div className="flex h-10 shrink-0 items-center justify-between px-4">
@@ -150,13 +154,19 @@ export function OrganInfoPanel() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="mx-4 mt-2 flex flex-col items-start border-t border-line pt-5"
+            className="mx-4 mt-2 border-t border-line pt-2"
           >
-            <MousePointerClick size={16} className="text-slate-500" />
-            <p className="mt-3 text-[13px] text-slate-300">No structure selected</p>
-            <p className="mt-1 text-[12px] leading-relaxed text-slate-500">
-              Click a structure in the viewport or choose one from the system navigator to view its anatomy and clinical relevance.
-            </p>
+            <EmptyState
+              icon={MousePointerClick}
+              title="Choose a structure to study"
+              action={
+                <Button size="sm" disabled={!loadedIds.includes("heart")} onClick={() => goTo("heart")}>
+                  Start with the heart
+                </Button>
+              }
+            >
+              Click the model, or pick from the systems list. Its anatomy, neighbours and clinical relevance appear here.
+            </EmptyState>
           </motion.div>
         ) : (
           <motion.div
@@ -169,7 +179,7 @@ export function OrganInfoPanel() {
             <div className="px-4 pb-4">
               {system && organ && (
                 <motion.p
-                  className="mb-2 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-500"
+                  className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-500"
                   initial={{ clipPath: "inset(0 100% 0 0)" }}
                   animate={{ clipPath: "inset(0 0% 0 0)" }}
                   transition={{ duration: 0.5, ease: ease.out }}
@@ -239,7 +249,7 @@ export function OrganInfoPanel() {
                             transition={spring.snap}
                             onClick={() => goTo(id)}
                             title={available ? `Select ${ORGANS[id].name}` : "Not in the current model"}
-                            className="rounded-[3px] border border-line px-2 py-1 text-[11.5px] text-slate-400 transition-colors hover:border-accent/40 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-slate-400"
+                            className="rounded-xs border border-line px-2 py-1 text-[11.5px] text-slate-400 transition-colors hover:border-accent/40 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-slate-400"
                           >
                             {ORGANS[id].name}
                           </motion.button>
@@ -266,7 +276,7 @@ export function OrganInfoPanel() {
 
                 <Section title="Medical references">
                   <ExternalReferences organId={organ.id} />
-                  <p className="mt-3 text-[10px] leading-relaxed text-slate-600">
+                  <p className="mt-3 text-[10.5px] leading-relaxed text-slate-600">
                     Live results from the U.S. National Library of Medicine. Educational use only — not medical advice.
                   </p>
                 </Section>

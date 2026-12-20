@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, ArrowUp, CheckCircle2, CircleHelp, FlaskConical, GraduationCap, HeartPulse, Shapes, Sparkles, Trash2, X } from "lucide-react";
+import { toast } from "@/components/ui/toast";
 import { useAnatomyStore } from "@/lib/store";
 import { getOrgan } from "@/data/organs";
 import { getProfile } from "@/data/diseaseProfiles";
@@ -28,7 +29,7 @@ function Answer({ answer }: { answer: TutorAnswer }) {
     <div className="flex flex-col gap-2.5">
       <p className="font-display text-[14px] font-medium leading-snug text-slate-50">{answer.title}</p>
       {answer.safetyNote && (
-        <p className="flex items-start gap-2 rounded-[4px] border border-amber-300/25 bg-[#17130c]/80 px-2.5 py-2 text-[12px] leading-snug text-amber-100/90">
+        <p className="flex items-start gap-2 rounded-control border border-amber-300/25 bg-warning-surface/80 px-2.5 py-2 text-[12px] leading-snug text-amber-100/90">
           <AlertTriangle size={13} className="mt-0.5 shrink-0" />
           {answer.safetyNote}
         </p>
@@ -47,7 +48,7 @@ function Answer({ answer }: { answer: TutorAnswer }) {
         </div>
       ))}
       {answer.established.length > 0 && (
-        <div className="rounded-[4px] border border-emerald-400/20 bg-emerald-400/[0.04] px-2.5 py-2">
+        <div className="rounded-control border border-emerald-400/20 bg-emerald-400/[0.04] px-2.5 py-2">
           <p className="mb-1 flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.08em] text-emerald-200/80">
             <CheckCircle2 size={11} /> Established
           </p>
@@ -59,7 +60,7 @@ function Answer({ answer }: { answer: TutorAnswer }) {
         </div>
       )}
       {answer.uncertain.length > 0 && (
-        <div className="rounded-[4px] border border-amber-300/20 bg-amber-300/[0.03] px-2.5 py-2">
+        <div className="rounded-control border border-amber-300/20 bg-amber-300/[0.03] px-2.5 py-2">
           <p className="mb-1 flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.08em] text-amber-200/80">
             <CircleHelp size={11} /> Uncertain or limited
           </p>
@@ -91,13 +92,13 @@ function Answer({ answer }: { answer: TutorAnswer }) {
 
 function Message({ m }: { m: TutorMessage }) {
   if (m.role === "user") {
-    return <p className="ml-8 self-end rounded-[6px] bg-accent-soft px-3 py-2 text-[12.5px] leading-snug text-slate-100">{m.text}</p>;
+    return <p className="ml-8 self-end rounded-control bg-violet-soft px-3 py-2 text-[12.5px] leading-snug text-slate-100">{m.text}</p>;
   }
   return (
-    <div className="rounded-[6px] border border-line bg-ink-900/70 px-3 py-2.5">
+    <div className="rounded-control border border-line bg-ink-900/70 px-3 py-2.5">
       <p
-        className={`mb-2 inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${
-          m.mode === "live" ? "bg-accent-soft text-cyan-100" : "bg-amber-300/10 text-amber-200/90"
+        className={`mb-2 inline-flex items-center gap-1 rounded-xs px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${
+          m.mode === "live" ? "bg-violet-soft text-violet-bright" : "bg-amber-300/10 text-amber-200/90"
         }`}
       >
         {m.mode === "live" ? (
@@ -173,21 +174,25 @@ export function TutorPanel() {
           exit={{ x: 24, opacity: 0, clipPath: "inset(0 0 0 100%)" }}
           transition={{ type: "spring", stiffness: 260, damping: 32, mass: 0.9 }}
           aria-label="Anatomy tutor"
+          role="dialog"
           className="fixed bottom-0 right-0 top-11 z-40 flex w-full flex-col border-l border-line-strong bg-ink-900/[0.97] shadow-[-16px_0_40px_rgba(0,0,0,0.45)] backdrop-blur sm:w-[400px]"
         >
           <header className="flex items-center justify-between border-b border-line px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <GraduationCap size={15} className="text-accent" />
+              <GraduationCap size={15} className="text-violet-bright" />
               <h2 className="font-display text-[14px] font-medium text-slate-100">Anatomy Tutor</h2>
               {backend.status === "live" ? (
-                <span className="rounded-[3px] bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-cyan-100">Live AI</span>
+                <span className="rounded-xs bg-violet-soft px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-violet-bright">Live AI</span>
               ) : backend.status === "demo" ? (
-                <span className="rounded-[3px] bg-amber-300/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-amber-200/90">Demo mode</span>
+                <span className="rounded-xs bg-amber-300/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-amber-200/90">Demo mode</span>
               ) : null}
             </div>
             <div className="flex items-center gap-1">
               {messages.length > 0 && (
-                <button type="button" onClick={clear} aria-label="Clear conversation" className="p-1 text-slate-500 hover:text-slate-200">
+                <button type="button" onClick={() => {
+                  clear();
+                  toast("Conversation cleared", { tone: "info", action: { label: "Undo", run: () => useTutorStore.setState({ messages }) } });
+                }} aria-label="Clear conversation" className="p-1 text-slate-500 hover:text-slate-200">
                   <Trash2 size={13} />
                 </button>
               )}
@@ -205,22 +210,22 @@ export function TutorPanel() {
 
           <div className="flex flex-wrap items-center gap-1.5 border-b border-line px-4 py-2 text-[11px]">
             <span className="text-slate-500">Context:</span>
-            <span className={`flex items-center gap-1 rounded-[3px] border px-1.5 py-0.5 ${organ ? "border-accent/40 text-slate-200" : "border-line text-slate-600"}`}>
+            <span className={`flex items-center gap-1 rounded-xs border px-1.5 py-0.5 ${organ ? "border-accent/40 text-slate-200" : "border-line text-slate-600"}`}>
               <Shapes size={10} /> {organ ? organ.name : "No structure selected"}
             </span>
             {disease && (
-              <span className="flex items-center gap-1 rounded-[3px] border border-red-400/30 px-1.5 py-0.5 text-slate-200">
+              <span className="flex items-center gap-1 rounded-xs border border-red-400/30 px-1.5 py-0.5 text-slate-200">
                 <HeartPulse size={10} /> {disease.name}
               </span>
             )}
-            <div role="group" aria-label="Explanation level" className="ml-auto flex rounded-[4px] border border-line p-0.5">
+            <div role="group" aria-label="Explanation level" className="ml-auto flex rounded-control border border-line p-0.5">
               {(["beginner", "advanced"] as const).map((l) => (
                 <button
                   key={l}
                   type="button"
                   aria-pressed={level === l}
                   onClick={() => setLevel(l)}
-                  className={`rounded-[3px] px-2 py-0.5 capitalize ${level === l ? "bg-accent-soft text-slate-100" : "text-slate-500 hover:text-slate-200"}`}
+                  className={`rounded-xs px-2 py-0.5 capitalize ${level === l ? "bg-violet-soft text-slate-50" : "text-slate-500 hover:text-slate-200"}`}
                 >
                   {l}
                 </button>
@@ -247,12 +252,15 @@ export function TutorPanel() {
                   key={s}
                   type="button"
                   onClick={() => void ask(s)}
-                  className="rounded-[3px] border border-line px-2 py-1 text-left text-[11px] text-slate-400 hover:border-accent/40 hover:text-slate-100"
+                  className="rounded-xs border border-line px-2 py-1 text-left text-[11px] text-slate-400 hover:border-violet/60 hover:text-slate-100"
                 >
                   {s}
                 </button>
               ))}
             </div>
+            <label htmlFor="hx-tutor-q" className="mb-1.5 block text-[12.5px] font-medium text-slate-300">
+              Your question
+            </label>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -271,20 +279,20 @@ export function TutorPanel() {
                 }}
                 rows={2}
                 maxLength={500}
-                placeholder="Ask about anatomy or a disease…"
-                aria-label="Question for the tutor"
-                className="thin-scroll min-h-[40px] flex-1 resize-none rounded-[4px] border border-line bg-ink-950 px-2.5 py-2 text-[12.5px] text-slate-100 placeholder:text-slate-600 focus:border-accent/50 focus:outline-none"
+                id="hx-tutor-q"
+                placeholder="e.g. How do the lungs pass oxygen to the blood?"
+                className="thin-scroll min-h-[40px] flex-1 resize-none rounded-control border border-line bg-ink-950 px-2.5 py-2 text-[12.5px] text-slate-100 placeholder:text-slate-600 focus:border-accent/50 focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!input.trim()}
                 aria-label="Ask"
-                className="grid h-10 w-10 place-items-center rounded-[4px] border border-accent/45 bg-accent-soft text-slate-100 hover:border-accent disabled:opacity-40"
+                className="grid h-10 w-10 place-items-center rounded-control border border-violet/50 bg-violet-soft text-slate-50 hover:border-violet disabled:opacity-40"
               >
                 <ArrowUp size={15} />
               </button>
             </form>
-            <p className="mt-2 text-[10px] leading-snug text-slate-600">Educational use only — not medical advice or diagnosis.</p>
+            <p className="mt-2 text-[10.5px] leading-snug text-slate-600">Educational use only — not medical advice or diagnosis.</p>
           </div>
         </motion.aside>
       )}

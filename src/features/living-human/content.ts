@@ -241,7 +241,7 @@ export const SIMS: SimContent[] = [
     index: "03",
     title: "Breathing",
     short: "Ventilation and gas exchange",
-    accent: "#7fc4dd",
+    accent: "#65d6e8",
     // The rib cage stays ghosted (it still expands) so the lungs and diaphragm are visible.
     highlight: ["lung_left", "lung_right", "trachea"],
     frame: { organIds: ["lung_left", "lung_right", "rib_cage"], direction: [0.25, 0.05, 1] },
@@ -329,7 +329,7 @@ export const SIMS: SimContent[] = [
     index: "04",
     title: "Neural signals",
     short: "Neurons, synapses and pathways",
-    accent: "#8f9be8",
+    accent: "#9386d8",
     highlight: ["brain", "vertebral_column"],
     frame: { organIds: ["brain", "vertebral_column"], direction: [0.55, 0.1, 1] },
     structures: [

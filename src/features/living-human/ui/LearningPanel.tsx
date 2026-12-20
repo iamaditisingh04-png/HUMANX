@@ -8,15 +8,15 @@ import { SIM_BY_ID, type Quiz } from "../content";
 import { useSimStore, type Level } from "../simStore";
 import { AlveolusSchematic, SarcomereSchematic, SynapseSchematic } from "./Schematics";
 
-const h = "mb-2 font-mono text-[9.5px] uppercase tracking-[0.2em] text-slate-500";
+const h = "mb-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500";
 
 function QuizItem({ quiz, n }: { quiz: Quiz; n: number }) {
   const [picked, setPicked] = useState<number | null>(null);
   const done = picked !== null;
   return (
-    <li className="rounded-[6px] border border-line bg-ink-950/50 p-3">
+    <li className="rounded-control border border-line bg-ink-950/50 p-3">
       <p className="mb-2 text-[12.5px] text-slate-200">
-        <span className="mr-1.5 font-mono text-[10px] text-slate-500">Q{n}</span>
+        <span className="mr-1.5 font-mono text-[10.5px] text-slate-500">Q{n}</span>
         {quiz.q}
       </p>
       <div className="flex flex-col gap-1.5" role="radiogroup" aria-label={`Question ${n}`}>
@@ -31,7 +31,7 @@ function QuizItem({ quiz, n }: { quiz: Quiz; n: number }) {
               aria-checked={picked === i}
               disabled={done}
               onClick={() => setPicked(i)}
-              className={`flex items-center gap-2 rounded-[4px] border px-2.5 py-1.5 text-left text-[12px] transition-colors ${
+              className={`flex items-center gap-2 rounded-control border px-2.5 py-1.5 text-left text-[12px] transition-colors ${
                 state === "correct"
                   ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-100"
                   : state === "wrong"
@@ -74,10 +74,10 @@ export function LearningPanel() {
   return (
     <div className="flex flex-col gap-6 p-5">
       <div className="flex items-center justify-between gap-3">
-        <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
+        <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-400">
           <BookOpen size={13} /> Learning mode
         </span>
-        <div className="relative flex rounded-[6px] border border-line p-0.5" role="radiogroup" aria-label="Explanation level">
+        <div className="relative flex rounded-control border border-line p-0.5" role="radiogroup" aria-label="Explanation level">
           {(["beginner", "advanced"] as Level[]).map((l) => (
             <button
               key={l}
@@ -85,11 +85,11 @@ export function LearningPanel() {
               role="radio"
               aria-checked={level === l}
               onClick={() => set({ level: l })}
-              className={`relative z-10 rounded-[4px] px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.14em] transition-colors ${
+              className={`relative z-10 rounded-control px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.14em] transition-colors ${
                 level === l ? "text-slate-50" : "text-slate-500 hover:text-slate-300"
               }`}
             >
-              {level === l && <motion.span layoutId="hx-level" className="absolute inset-0 -z-10 rounded-[4px] bg-white/[0.08]" />}
+              {level === l && <motion.span layoutId="hx-level" className="absolute inset-0 -z-10 rounded-control bg-white/[0.08]" />}
               {l}
             </button>
           ))}
@@ -120,7 +120,7 @@ export function LearningPanel() {
               {c.structures.map((s) => (
                 <li key={s.name} className="flex items-start gap-2 text-[12px] leading-snug">
                   <span
-                    className={`mt-0.5 shrink-0 rounded-[3px] border px-1 py-px font-mono text-[8px] uppercase tracking-[0.12em] ${
+                    className={`mt-0.5 shrink-0 rounded-xs border px-1 py-px font-mono text-[10px] uppercase tracking-[0.12em] ${
                       s.inModel ? "border-cyan-200/25 text-cyan-100/70" : "border-amber-200/25 text-amber-100/70"
                     }`}
                     title={s.inModel ? "Present as a mesh in the 3D model" : "Not in the model; shown schematically or described"}
@@ -140,7 +140,7 @@ export function LearningPanel() {
             <ol className="flex flex-col gap-2">
               {lesson.how.map((step, i) => (
                 <li key={i} className="flex gap-2.5 text-[12.5px] leading-relaxed text-slate-300">
-                  <span className="mt-0.5 font-mono text-[10px] tabular-nums text-slate-600">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="mt-0.5 font-mono text-[10.5px] tabular-nums text-slate-600">{String(i + 1).padStart(2, "0")}</span>
                   <span>{step}</span>
                 </li>
               ))}
@@ -175,8 +175,8 @@ export function LearningPanel() {
         </motion.div>
       </AnimatePresence>
 
-      <section className="rounded-[6px] border border-amber-200/15 bg-amber-200/[0.03] p-3">
-        <h3 className="mb-2 flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.2em] text-amber-100/70">
+      <section className="rounded-control border border-amber-200/15 bg-amber-200/[0.03] p-3">
+        <h3 className="mb-2 flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-amber-100/70">
           <FlaskConical size={12} /> About this simulation
         </h3>
         <ul className="flex flex-col gap-1.5 text-[11.5px] leading-snug text-slate-400">

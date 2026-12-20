@@ -15,7 +15,7 @@ import { labelAnchors, labelElements, useSimLabels, type SimLabel } from "./labe
 
 const OXY = new THREE.Color("#d2544c");
 const DEOXY = new THREE.Color("#5f74d4");
-const NEURAL = new THREE.Color("#8fd3ea");
+const NEURAL = new THREE.Color("#97e3f0");
 
 /**
  * True once the anatomical model is actually attached to this canvas's scene. The store's
@@ -445,7 +445,7 @@ function NeuralLayer() {
   useEffect(() => {
     const id = model?.effector;
     if (!id) return;
-    const color = new THREE.Color(id === "brain" ? "#8f9be8" : id === "heart" ? "#7fc4dd" : "#e0845f");
+    const color = new THREE.Color(id === "brain" ? "#9386d8" : id === "heart" ? "#65d6e8" : "#e0845f");
     const entry = { color, intensity: 0 };
     tissueGlow.set(id, entry);
     return () => {

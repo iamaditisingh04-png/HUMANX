@@ -23,7 +23,7 @@ export function FocusTitle() {
   const index = organ ? loadedIds.indexOf(organ.id) : -1;
 
   return (
-    <div aria-hidden className="pointer-events-none absolute left-5 top-16 max-w-[min(360px,38%)]">
+    <div aria-hidden className="pointer-events-none absolute left-4 top-[88px] max-w-[min(360px,38%)]">
       <AnimatePresence mode="wait">
         {organ && system && !touring && (
           <motion.div
@@ -32,7 +32,7 @@ export function FocusTitle() {
             transition={{ duration: 0.28, ease: ease.in }}
           >
             <motion.p
-              className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400"
+              className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-400"
               initial={{ clipPath: "inset(0 100% 0 0)" }}
               animate={{ clipPath: "inset(0 0% 0 0)" }}
               transition={{ duration: 0.6, ease: ease.out }}
@@ -55,7 +55,7 @@ export function FocusTitle() {
               transition={{ duration: 0.9, ease: ease.out, delay: 0.25 }}
             />
             <motion.p
-              className="mt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500"
+              className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-slate-500"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: 0.5 }}

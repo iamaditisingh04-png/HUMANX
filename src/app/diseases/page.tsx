@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { DiseaseExplorer } from "@/features/disease-explorer/DiseaseExplorer";
 
 export const metadata: Metadata = {
-  title: "Disease Explorer — HUMANX",
-  description: "Explore how common diseases affect human anatomy, with information from MedlinePlus and NIH.",
+  title: "Pathology Lab — HUMANX",
+  description: "See how sixteen conditions develop and change human anatomy, with sources from MedlinePlus, NIH and NCBI.",
 };
 
 export default function DiseasesPage() {

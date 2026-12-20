@@ -11,8 +11,8 @@ import { useRaf } from "./Readouts";
 
 function Frame({ title, caption, children }: { title: string; caption: string; children: React.ReactNode }) {
   return (
-    <figure className="rounded-[6px] border border-line bg-ink-950/60 p-3">
-      <figcaption className="mb-2 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500">
+    <figure className="rounded-control border border-line bg-ink-950/60 p-3">
+      <figcaption className="mb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
         <span>{title}</span>
         <span className="text-slate-600">Schematic · not to scale</span>
       </figcaption>
@@ -68,8 +68,8 @@ export function AlveolusSchematic() {
       caption="O₂ diffuses from alveolar air (P(O₂) ≈ 104 mm Hg) into capillary blood (≈ 40 mm Hg); CO₂ diffuses the other way (≈ 45 → 40 mm Hg). Exchange is continuous; breathing keeps refreshing the alveolar air."
     >
       <svg viewBox="0 0 240 150" className="h-auto w-full" role="img" aria-label="Schematic of gas exchange between an alveolus and a capillary">
-        <ellipse ref={sac} cx="120" cy="60" rx="62" ry="40" fill="rgba(127,196,221,0.07)" stroke="rgba(127,196,221,0.5)" strokeWidth="1" />
-        <text x="120" y="30" textAnchor="middle" className="fill-slate-400 text-[8px]">alveolar air</text>
+        <ellipse ref={sac} cx="120" cy="60" rx="62" ry="40" fill="rgba(101,214,232,0.07)" stroke="rgba(101,214,232,0.5)" strokeWidth="1" />
+        <text x="120" y="30" textAnchor="middle" className="fill-slate-400 text-[10px]">alveolar air</text>
         <rect x="0" y="108" width="240" height="22" rx="11" fill="rgba(210,84,76,0.08)" stroke="rgba(210,84,76,0.35)" />
         <text x="232" y="144" textAnchor="end" className="fill-slate-500 text-[7.5px]">capillary → to pulmonary vein</text>
         {Array.from({ length: 5 }, (_, i) => (
@@ -122,8 +122,8 @@ export function SynapseSchematic() {
     >
       <svg viewBox="0 0 240 120" className="h-auto w-full" role="img" aria-label="Schematic of a chemical synapse releasing neurotransmitter">
         <path d="M60 0 Q60 64 120 64 Q180 64 180 0 Z" fill="rgba(143,211,234,0.08)" stroke="rgba(143,211,234,0.5)" />
-        <text x="120" y="16" textAnchor="middle" className="fill-slate-400 text-[8px]">axon terminal (presynaptic)</text>
-        <text ref={ca} x="186" y="48" className="fill-[#8fd3ea] text-[8px]" opacity="0">Ca²⁺ ↓</text>
+        <text x="120" y="16" textAnchor="middle" className="fill-slate-400 text-[10px]">axon terminal (presynaptic)</text>
+        <text ref={ca} x="186" y="48" className="fill-[#97e3f0] text-[10px]" opacity="0">Ca²⁺ ↓</text>
         {Array.from({ length: 6 }, (_, i) => (
           <circle key={i} ref={(el) => void (vesicles.current[i] = el)} cx={92 + (i % 3) * 18} cy="40" r="6" fill="rgba(143,211,234,0.15)" stroke="rgba(143,211,234,0.7)" />
         ))}
@@ -133,7 +133,7 @@ export function SynapseSchematic() {
         <text x="210" y="82" textAnchor="end" className="fill-slate-500 text-[7.5px]">synaptic cleft</text>
         <rect x="40" y="94" width="160" height="26" rx="4" fill="rgba(143,155,232,0.08)" stroke="rgba(143,155,232,0.45)" />
         <rect ref={receptor} x="80" y="92" width="80" height="4" rx="2" fill="rgba(143,155,232,0.25)" />
-        <text x="120" y="111" textAnchor="middle" className="fill-slate-400 text-[8px]">postsynaptic cell · receptors</text>
+        <text x="120" y="111" textAnchor="middle" className="fill-slate-400 text-[10px]">postsynaptic cell · receptors</text>
       </svg>
     </Frame>
   );
@@ -198,7 +198,7 @@ export function SarcomereSchematic() {
         </g>
         <g ref={ca} opacity="0">
           {[50, 110].map((x) => (
-            <text key={x} x={x} y="10" textAnchor="middle" className="fill-[#8fd3ea] text-[7.5px]">
+            <text key={x} x={x} y="10" textAnchor="middle" className="fill-[#97e3f0] text-[7.5px]">
               Ca²⁺
             </text>
           ))}

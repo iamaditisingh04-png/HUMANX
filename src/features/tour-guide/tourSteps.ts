@@ -1,3 +1,4 @@
+import type { CheckQuestion } from "@/components/ui/QuestionCard";
 import type { LayerMode } from "@/types/anatomy";
 
 /**
@@ -16,6 +17,8 @@ export interface TourStep {
   zoom?: number;
   beginner: string;
   advanced: string;
+  /** A knowledge check instead of text; the tour waits for an answer. */
+  question?: CheckQuestion;
 }
 
 export const TOUR_STEPS: TourStep[] = [
@@ -167,5 +170,38 @@ export const TOUR_STEPS: TourStep[] = [
     beginner: "The bladder is a stretchy bag in the pelvis that stores urine until you go to the toilet.",
     advanced:
       "Urine arrives through the ureters. The detrusor muscle relaxes as the bladder fills and contracts during urination, under the control of spinal reflexes and higher brain centres.",
+  },
+  {
+    chapter: "Knowledge check",
+    title: "Find the filter",
+    focus: [],
+    select: null,
+    layer: "dissected",
+    direction: [0, 0.05, -1],
+    beginner: "",
+    advanced: "",
+    question: {
+      kind: "find",
+      q: "Find the organ that cleans the blood and turns waste and extra water into urine.",
+      target: ["kidney_left", "kidney_right"],
+      explain: "The two kidneys sit against the back wall of the abdomen, so they are easiest to see from behind.",
+    },
+  },
+  {
+    chapter: "Knowledge check",
+    title: "Follow the food",
+    focus: ["stomach", "small_intestine", "large_intestine"],
+    select: null,
+    layer: "dissected",
+    direction: [0, 0.05, 1],
+    beginner: "",
+    advanced: "",
+    question: {
+      kind: "choice",
+      q: "Where are most nutrients absorbed from food?",
+      options: ["Stomach", "Small intestine", "Large intestine", "Oesophagus"],
+      answer: 1,
+      explain: "The small intestine absorbs most nutrients. The large intestine then absorbs water and forms stool.",
+    },
   },
 ];

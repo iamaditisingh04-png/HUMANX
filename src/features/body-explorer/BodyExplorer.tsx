@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AlertTriangle } from "lucide-react";
+import { ModelCredit } from "@/components/anatomy/ModelCredit";
 import { TopNav } from "@/components/layout/TopNav";
 import { SystemsSidebar } from "@/components/layout/SystemsSidebar";
 import { CameraControlBar } from "@/components/layout/CameraControlBar";
@@ -58,7 +59,7 @@ const AnatomyCanvas = dynamic(() => import("@/components/anatomy/AnatomyCanvas")
   ssr: false,
   loading: () => (
     <div className="grid h-full place-items-center">
-      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500">
         Initialising viewport
         <div className="hx-skeleton h-px w-full" />
       </div>
@@ -70,7 +71,7 @@ function ModelNotice() {
   const model = useAnatomyStore((s) => s.model);
   if (!model.active.isPlaceholder) return null;
   return (
-    <div className="flex max-w-xs items-start gap-2 rounded-[4px] border border-amber-300/20 bg-[#17130c]/90 px-3 py-2 text-[11px] leading-snug text-amber-100/80">
+    <div className="flex max-w-xs items-start gap-2 rounded-control border border-amber-300/20 bg-warning-surface/90 px-3 py-2 text-[11px] leading-snug text-amber-100/80">
       <AlertTriangle size={14} className="mt-px shrink-0" />
       <span>
         {model.status === "fallback" && (
@@ -82,19 +83,6 @@ function ModelNotice() {
         medically accurate anatomy.
       </span>
     </div>
-  );
-}
-
-function Attribution() {
-  const attribution = useAnatomyStore((s) => s.model.active.attribution);
-  if (!attribution) return null;
-  return (
-    <p className="pointer-events-auto max-w-[420px] font-mono text-[9px] leading-relaxed text-slate-600">
-      Model: {attribution}.{" "}
-      <a className="underline hover:text-slate-400" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
-        License
-      </a>
-    </p>
   );
 }
 
@@ -147,10 +135,10 @@ export function BodyExplorer() {
               <CameraControlBar isFullscreen={isFullscreen} onToggleFullscreen={toggleFullscreen} />
             </div>
             <div className="absolute left-4 top-3.5 flex flex-col gap-1.5">
-              <p className="font-mono text-[9px] uppercase leading-[1.7] tracking-[0.14em] text-slate-600">
+              <p className="font-mono text-[10px] uppercase leading-[1.7] tracking-[0.14em] text-slate-400">
                 Drag rotate · Right-drag pan · Scroll zoom · Click select · Esc clear
               </p>
-              <Attribution />
+              <ModelCredit className="pointer-events-auto max-w-[460px]" />
             </div>
           </div>
         </main>

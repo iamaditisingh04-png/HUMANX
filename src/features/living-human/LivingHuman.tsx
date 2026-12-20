@@ -18,6 +18,7 @@ import { useSimStore, type SimId } from "./simStore";
 import { labelElements, useSimLabels, type SimLabel } from "./scene/labels";
 import { ControlDock, SimSelector, SubControls } from "./ui/Controls";
 import { BreathReadout, CirculationLegend, HeartReadout, MuscleReadout, NeuralReadout } from "./ui/Readouts";
+import { ModelCredit } from "@/components/anatomy/ModelCredit";
 import { LearningPanel } from "./ui/LearningPanel";
 
 // The shared anatomy viewport, plus the simulation layers. Client-only (WebGL).
@@ -25,7 +26,7 @@ const LivingCanvas = dynamic(() => import("./scene/LivingCanvas"), {
   ssr: false,
   loading: () => (
     <div className="grid h-full place-items-center">
-      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500">
         Initialising simulation
         <div className="hx-skeleton h-px w-full" />
       </div>
@@ -106,7 +107,7 @@ function SimLabelsOverlay() {
   const tone: Record<NonNullable<SimLabel["tone"]>, string> = {
     oxy: "bg-[#d2544c]",
     deoxy: "bg-[#5f74d4]",
-    neural: "bg-[#8fd3ea]",
+    neural: "bg-[#97e3f0]",
     muscle: "bg-[#e0b46c]",
     neutral: "bg-slate-300",
     schematic: "bg-amber-200",
@@ -133,7 +134,7 @@ function SimLabelsOverlay() {
             <line x1="0" y1="0" x2={l.dx ?? 10} y2={l.dy ?? 0} stroke="rgba(203,213,225,0.45)" strokeWidth="1" />
           </svg>
           <span
-            className="absolute whitespace-nowrap rounded-[3px] bg-ink-950/70 px-1.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-slate-200 backdrop-blur-sm"
+            className="absolute whitespace-nowrap rounded-xs bg-ink-950/70 px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-200 backdrop-blur-sm"
             style={{
               left: l.dx ?? 10,
               top: l.dy ?? 0,
@@ -161,11 +162,11 @@ function SelectedCard() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.3, ease: ease.out }}
-          className="pointer-events-auto absolute right-4 top-4 w-64 rounded-[8px] border border-line bg-ink-900/85 p-3 backdrop-blur-md"
+          className="pointer-events-auto absolute right-4 top-4 w-64 rounded-card border border-line bg-ink-900/85 p-3 backdrop-blur-md"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.18em]" style={{ color: SYSTEM_BY_ID[organ.system]?.color }}>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em]" style={{ color: SYSTEM_BY_ID[organ.system]?.color }}>
                 {SYSTEM_BY_ID[organ.system]?.name}
               </p>
               <p className="text-[14px] text-slate-50">{organ.name}</p>
@@ -208,7 +209,7 @@ function PlaceholderNotice() {
   const model = useAnatomyStore((s) => s.model);
   if (!model.active.isPlaceholder) return null;
   return (
-    <div className="pointer-events-auto absolute inset-x-4 top-24 mx-auto flex max-w-md items-start gap-2 rounded-[6px] border border-amber-300/20 bg-[#17130c]/90 px-3 py-2 text-[11.5px] leading-snug text-amber-100/80">
+    <div className="pointer-events-auto absolute inset-x-4 top-24 mx-auto flex max-w-md items-start gap-2 rounded-control border border-amber-300/20 bg-warning-surface/90 px-3 py-2 text-[11.5px] leading-snug text-amber-100/80">
       <AlertTriangle size={14} className="mt-px shrink-0" />
       <span>
         <b className="font-semibold">Placeholder geometry.</b> The anatomical model did not load, so the simulations cannot run on it. Reload to try again.
@@ -240,7 +241,7 @@ export function LivingHuman() {
             <ModelStatusOverlay />
             <div className="pointer-events-none absolute inset-0">
               <div className="absolute left-5 top-4 max-w-[60%]">
-                <p className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-slate-500">
+                <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500">
                   02 · Living Human · <span style={{ color: c.accent }}>{c.index}</span>
                 </p>
                 <AnimatePresence mode="wait">
@@ -248,7 +249,7 @@ export function LivingHuman() {
                     <MaskReveal as="h1" text={c.title} className="font-display text-[26px] font-light leading-tight text-slate-50 lg:text-[32px]" />
                   </motion.div>
                 </AnimatePresence>
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-[4px] border border-amber-200/20 bg-ink-950/60 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-amber-100/75">
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-control border border-amber-200/20 bg-ink-950/60 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-amber-100/75">
                   Educational simulation · simplified · not patient data
                 </p>
               </div>
@@ -259,7 +260,7 @@ export function LivingHuman() {
 
           <section
             aria-label="Simulation controls and live values"
-            className="relative z-10 grid gap-4 border-t border-line bg-ink-900/90 p-4 backdrop-blur-md lg:absolute lg:inset-x-4 lg:bottom-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6 lg:rounded-[10px] lg:border"
+            className="relative z-10 grid gap-4 border-t border-line bg-ink-900/90 p-4 backdrop-blur-md lg:absolute lg:inset-x-4 lg:bottom-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-6 lg:rounded-card lg:border"
           >
             <Readout />
             <div className="border-line lg:border-l lg:pl-6">
@@ -270,6 +271,7 @@ export function LivingHuman() {
 
         <aside className="shrink-0 border-t border-line lg:w-[380px] lg:overflow-y-auto lg:border-l lg:border-t-0" aria-label="Learning mode">
           <LearningPanel />
+          <ModelCredit className="px-4 pb-5" />
         </aside>
       </div>
     </div>

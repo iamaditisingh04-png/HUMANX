@@ -12,16 +12,18 @@ import { SYSTEM_BY_ID } from "@/data/systems";
 import { WORLDS, type World } from "@/data/worlds";
 import { MaskReveal } from "@/components/ui/motion/MaskReveal";
 import { ModelStatusOverlay } from "@/features/body-explorer/ModelStatusOverlay";
-import { ease, spring } from "@/lib/motion";
+import { ease } from "@/lib/motion";
+import { Button } from "@/components/ui/Button";
 import { consumeIntro, hotspotElements, SYSTEM_HOTSPOTS, useHubStore, type HubExit } from "./hubStore";
 import type { SystemId } from "@/types/anatomy";
-import { WorldIndex } from "./WorldIndex";
+import { centerOf, WorldIndex } from "./WorldIndex";
+import { WorldCarousel } from "./WorldCarousel";
 
 const HubScene = dynamic(() => import("./HubScene"), {
   ssr: false,
   loading: () => (
     <div className="grid h-full place-items-center">
-      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
         Preparing the specimen
         <div className="hx-skeleton h-px w-full" />
       </div>
@@ -114,7 +116,7 @@ function HotspotLayer({ visible, onOpen }: { visible: boolean; onOpen: (organId:
                 style={{ background: sys.color, boxShadow: `0 0 10px ${sys.color}` }}
               />
               <span
-                className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap font-mono text-[9.5px] uppercase tracking-[0.18em] transition-all duration-300 md:block ${
+                className={`pointer-events-none absolute top-1/2 hidden -translate-y-1/2 whitespace-nowrap font-mono text-[10.5px] uppercase tracking-[0.18em] transition-all duration-300 md:block ${
                   left ? "right-8" : "left-8"
                 } ${active ? "text-slate-50" : "text-slate-400/80 group-hover:text-slate-100"}`}
               >
@@ -162,7 +164,7 @@ function PreviewCaption() {
   }
 
   return (
-    <div aria-live="polite" className="pointer-events-none h-5 overflow-hidden text-center font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500">
+    <div aria-live="polite" className="pointer-events-none h-5 overflow-hidden text-center font-mono text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
       <AnimatePresence mode="wait" initial={false}>
         <motion.p
           key={key}
@@ -310,7 +312,7 @@ export function WorldHub() {
         <div className="flex items-baseline gap-3">
           <MaskReveal text="HUMANX" delay={0.1 * d} className="font-display text-[15px] font-semibold tracking-[0.34em] text-slate-50" />
           <motion.span
-            className="hidden font-mono text-[9.5px] uppercase tracking-[0.22em] text-slate-500 sm:inline"
+            className="hidden font-mono text-[10.5px] uppercase tracking-[0.22em] text-slate-500 sm:inline"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 * d }}
@@ -319,7 +321,7 @@ export function WorldHub() {
           </motion.span>
         </div>
         <motion.div
-          className="flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.16em] text-slate-500"
+          className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 * d }}
@@ -346,7 +348,7 @@ export function WorldHub() {
       <div className="relative z-10 flex flex-col gap-10 px-5 pb-10 pt-6 sm:px-8 lg:pointer-events-none lg:absolute lg:inset-0 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-10 lg:pb-16 lg:pt-14 xl:px-14">
         <div className="max-w-[440px] lg:pointer-events-auto lg:w-[34%] xl:w-[400px]">
           <motion.p
-            className="font-mono text-[10px] uppercase tracking-[0.3em] text-cyan-200/70"
+            className="font-mono text-[10.5px] uppercase tracking-[0.3em] text-cyan-200/70"
             initial={{ clipPath: "inset(0 100% 0 0)" }}
             animate={{ clipPath: "inset(0 0% 0 0)" }}
             transition={{ duration: 0.8, ease: ease.out, delay: 0.3 * d }}
@@ -358,7 +360,7 @@ export function WorldHub() {
             <MaskReveal text="as a world to explore." delay={0.6 * d} step={0.08} className="block text-slate-400" />
           </h1>
           <motion.p
-            className="mt-5 max-w-[360px] text-[14px] leading-relaxed text-slate-400"
+            className="mt-5 max-w-[360px] text-[14.5px] leading-relaxed text-slate-300"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: ease.out, delay: 0.9 * d }}
@@ -371,35 +373,22 @@ export function WorldHub() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: ease.out, delay: 1.05 * d }}
           >
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              transition={spring.snap}
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                enterWorld(EXPLORER, EXPLORER.entry!.href, [r.left + r.width / 2, r.top + r.height / 2]);
-              }}
-              className="group inline-flex h-11 items-center gap-2 rounded-[10px] bg-medical px-5 text-[13px] font-medium text-[#0a1120] shadow-[0_10px_30px_-10px_rgba(127,196,221,0.6)] transition-[filter] hover:brightness-105"
+            <Button
+              variant="primary"
+              size="lg"
+              magnetic
+              iconEnd={ArrowRight}
+              onClick={(e) => enterWorld(EXPLORER, EXPLORER.entry!.href, centerOf(e.currentTarget))}
             >
               Enter Body Explorer
-              <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5" />
-            </motion.button>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.96 }}
-              transition={spring.snap}
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                enterWorld(EXPLORER, "/tour", [r.left + r.width / 2, r.top + r.height / 2]);
-              }}
-              className="inline-flex h-11 items-center gap-2 rounded-[10px] border border-white/12 px-4 text-[13px] text-slate-200 transition-colors hover:border-white/25 hover:bg-white/[0.03]"
-            >
-              <Compass size={14} /> Guided journey
-            </motion.button>
+            </Button>
+            <Button size="lg" icon={Compass} onClick={(e) => enterWorld(EXPLORER, "/tour", centerOf(e.currentTarget))}>
+              Guided journey
+            </Button>
           </motion.div>
 
           {placeholder && (
-            <p className="mt-6 flex max-w-[360px] items-start gap-2 rounded-[8px] border border-amber-300/20 bg-[#17130c]/80 px-3 py-2 text-[11px] leading-snug text-amber-100/80">
+            <p className="mt-6 flex max-w-[360px] items-start gap-2 rounded-card border border-amber-300/20 bg-warning-surface/80 px-3 py-2 text-[11px] leading-snug text-amber-100/80">
               <AlertTriangle size={14} className="mt-px shrink-0" />
               <span>
                 <b className="font-semibold">Placeholder geometry.</b> The anatomical model could not be loaded, so simplified shapes are shown. They are
@@ -409,13 +398,16 @@ export function WorldHub() {
           )}
         </div>
 
-        <div className="w-full lg:pointer-events-auto lg:max-h-[calc(100vh-9rem)] lg:w-[360px] lg:overflow-y-auto lg:pr-1 xl:w-[400px] thin-scroll">
+        <div className="lg:hidden">
+          <WorldCarousel onEnter={enterWorld} />
+        </div>
+        <div className="hidden w-full lg:block lg:pointer-events-auto lg:max-h-[calc(100vh-9rem)] lg:w-[360px] lg:overflow-y-auto lg:pr-1 xl:w-[400px] thin-scroll">
           <WorldIndex onEnter={enterWorld} reveal={revealWorlds} />
         </div>
       </div>
 
       {attribution && (
-        <p className="relative z-10 px-5 pb-6 font-mono text-[9px] leading-relaxed text-slate-600 sm:px-8 lg:absolute lg:bottom-3 lg:left-10 lg:max-w-[440px] lg:p-0">
+        <p className="relative z-10 px-5 pb-6 font-mono text-[10px] leading-relaxed text-slate-600 sm:px-8 lg:absolute lg:bottom-3 lg:left-10 lg:max-w-[440px] lg:p-0">
           Model: {attribution}.{" "}
           <Link className="underline hover:text-slate-400" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
             License

@@ -47,7 +47,7 @@ const MOUSE_FALLBACK = "Mouse and touch still work: drag to rotate, scroll to zo
 function GestureGlyph({ icons, active }: { icons: LucideIcon[]; active?: boolean }) {
   return (
     <span
-      className={`grid h-9 w-11 shrink-0 place-items-center rounded-[4px] border ${active ? "border-accent/60 bg-accent-soft text-cyan-100" : "border-line bg-ink-950 text-slate-400"}`}
+      className={`grid h-9 w-11 shrink-0 place-items-center rounded-control border ${active ? "border-accent/60 bg-accent-soft text-cyan-100" : "border-line bg-ink-950 text-slate-400"}`}
     >
       <span className="flex items-center">
         {icons.map((Icon, i) => (
@@ -162,12 +162,12 @@ export function GestureControl() {
 
       {/* Privacy indicator: shown whenever a stream exists or is being requested, even with the panel closed. */}
       {!panelOpen && (cameraOn || status === "requesting") && (
-        <div className="glass pointer-events-auto absolute left-4 top-[68px] flex items-center gap-2 rounded-[4px] py-1 pl-2.5 pr-1 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-300">
+        <div className="glass pointer-events-auto absolute left-4 top-[68px] flex items-center gap-2 rounded-control py-1 pl-2.5 pr-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-300">
           <span className={`h-1.5 w-1.5 rounded-full ${cameraOn ? "animate-pulse bg-red-400" : "bg-amber-300"}`} />
           <button type="button" onClick={() => setPanelOpen(true)} className="hover:text-white">
             {cameraOn ? `Camera on · ${GESTURE_LABEL[gesture]}` : "Waiting for camera permission"}
           </button>
-          <button type="button" onClick={disable} className="ml-1 rounded-[3px] border border-line px-1.5 py-0.5 text-slate-300 hover:border-line-strong hover:text-white">
+          <button type="button" onClick={disable} className="ml-1 rounded-xs border border-line px-1.5 py-0.5 text-slate-300 hover:border-line-strong hover:text-white">
             Turn off
           </button>
         </div>
@@ -178,7 +178,7 @@ export function GestureControl() {
         aria-label="Hand tracking"
         aria-hidden={!panelOpen}
         inert={!panelOpen}
-        className={`glass thin-scroll absolute left-4 top-[68px] z-10 max-h-[calc(100%-150px)] w-[300px] overflow-y-auto rounded-[6px] shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-150 ${
+        className={`glass thin-scroll absolute left-4 top-[68px] z-10 max-h-[calc(100%-150px)] w-[300px] overflow-y-auto rounded-control shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-[opacity,transform] duration-150 ${
           panelOpen ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-1.5 opacity-0"
         }`}
       >
@@ -190,7 +190,7 @@ export function GestureControl() {
             {/* Privacy pill reflects the real stream state only. */}
             <span
               role="status"
-              className={`flex items-center gap-1.5 rounded-[3px] border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] ${
+              className={`flex items-center gap-1.5 rounded-xs border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${
                 cameraOn ? "border-red-400/40 text-red-200" : "border-line text-slate-500"
               }`}
             >
@@ -212,7 +212,7 @@ export function GestureControl() {
             <dt className="text-slate-500">Tracking</dt>
             <dd className="text-slate-300">
               {trackingText}
-              {status === "running" && <span className="ml-1.5 font-mono text-[10px] text-slate-500">{fps} fps</span>}
+              {status === "running" && <span className="ml-1.5 font-mono text-[10.5px] text-slate-500">{fps} fps</span>}
             </dd>
             {status === "running" && (
               <>
@@ -246,7 +246,7 @@ export function GestureControl() {
                 type="button"
                 onClick={enable}
                 disabled={status === "requesting"}
-                className="mt-3 flex h-8 w-full items-center justify-center gap-2 rounded-[4px] border border-accent/45 bg-accent-soft text-[12px] text-slate-100 hover:border-accent disabled:opacity-60"
+                className="mt-3 flex h-8 w-full items-center justify-center gap-2 rounded-control border border-accent/45 bg-accent-soft text-[12px] text-slate-100 hover:border-accent disabled:opacity-60"
               >
                 <Camera size={14} /> {status === "requesting" ? "Waiting for browser permission…" : "Enable hand tracking"}
               </button>
@@ -265,7 +265,7 @@ export function GestureControl() {
                 <li>Set Camera to “Allow” for this site.</li>
                 <li>Return here and choose “Check again”.</li>
               </ol>
-              <button type="button" onClick={recheckPermission} className="mt-2 rounded-[4px] border border-line px-2.5 py-1 text-[11px] text-slate-300 hover:border-line-strong">
+              <button type="button" onClick={recheckPermission} className="mt-2 rounded-control border border-line px-2.5 py-1 text-[11px] text-slate-300 hover:border-line-strong">
                 Check again
               </button>
               <p className="mt-2.5 text-[10.5px] text-slate-500">{MOUSE_FALLBACK}</p>
@@ -276,7 +276,7 @@ export function GestureControl() {
               <p className="text-amber-200/90">{error}</p>
               {status === "in-use" && <p className="mt-1 text-slate-400">Close other apps or tabs using the camera, then try again.</p>}
               {status !== "unsupported" && (
-                <button type="button" onClick={enable} className="mt-2 rounded-[4px] border border-line px-2.5 py-1 text-[11px] text-slate-300 hover:border-line-strong">
+                <button type="button" onClick={enable} className="mt-2 rounded-control border border-line px-2.5 py-1 text-[11px] text-slate-300 hover:border-line-strong">
                   Try again
                 </button>
               )}
@@ -289,7 +289,7 @@ export function GestureControl() {
               <button
                 type="button"
                 onClick={disable}
-                className="flex h-8 w-full items-center justify-center gap-2 rounded-[4px] border border-red-400/35 bg-red-500/10 text-[12px] text-red-100 hover:border-red-400/60"
+                className="flex h-8 w-full items-center justify-center gap-2 rounded-control border border-red-400/35 bg-red-500/10 text-[12px] text-red-100 hover:border-red-400/60"
               >
                 <CameraOff size={14} /> Disable camera
               </button>
@@ -301,7 +301,7 @@ export function GestureControl() {
           )}
 
           {/* The tracker's video source: visible only when the user asks for a preview. */}
-          <div className={cameraOn && showPreview ? "relative mt-2.5 overflow-hidden rounded-[4px] border border-line bg-black" : "pointer-events-none absolute h-px w-px overflow-hidden opacity-0"}>
+          <div className={cameraOn && showPreview ? "relative mt-2.5 overflow-hidden rounded-control border border-line bg-black" : "pointer-events-none absolute h-px w-px overflow-hidden opacity-0"}>
             <video ref={videoRef} className="aspect-[4/3] w-full -scale-x-100 object-cover" muted playsInline aria-label="Camera preview (mirrored)" />
           </div>
 
@@ -358,9 +358,9 @@ export function GestureControl() {
                     step={s.step}
                     value={settings[s.key]}
                     onChange={(e) => updateSettings({ [s.key]: Number(e.target.value) } as Partial<GestureSettings>)}
-                    className="h-1 flex-1 accent-[#3aa6c9]"
+                    className="h-1 flex-1 accent-[#65d6e8]"
                   />
-                  <span className="w-8 text-right font-mono text-[10px] tabular-nums text-slate-500">{settings[s.key].toFixed(s.step < 0.1 ? 2 : 1)}</span>
+                  <span className="w-8 text-right font-mono text-[10.5px] tabular-nums text-slate-500">{settings[s.key].toFixed(s.step < 0.1 ? 2 : 1)}</span>
                 </label>
               ))}
               <button type="button" onClick={() => updateSettings({ ...DEFAULT_SETTINGS, enabled: settings.enabled })} className="mt-1 text-[10.5px] text-slate-500 hover:text-slate-200">
@@ -369,7 +369,7 @@ export function GestureControl() {
             </div>
           )}
 
-          <p className="mt-3 flex items-start gap-1.5 border-t border-line pt-2.5 text-[10px] leading-relaxed text-slate-600">
+          <p className="mt-3 flex items-start gap-1.5 border-t border-line pt-2.5 text-[10.5px] leading-relaxed text-slate-600">
             <MousePointer2 size={11} className="mt-px shrink-0" />
             Hand and mouse controls work together; the mouse always stays available.
           </p>

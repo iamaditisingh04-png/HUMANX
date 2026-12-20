@@ -1,21 +1,9 @@
 "use client";
 
-import { ArrowUpRight, RotateCw } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { ErrorNotice, SkeletonHandoff } from "@/components/ui/feedback";
 import { useMedicalData, type MedicalDataState } from "@/lib/medical/useMedicalData";
 import type { HealthTopic, ResearchArticle } from "@/lib/medical/types";
-
-function Skeleton({ rows }: { rows: number }) {
-  return (
-    <div className="flex flex-col gap-3" aria-hidden>
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex flex-col gap-1.5">
-          <div className="hx-skeleton h-2.5 w-3/4 rounded-[2px]" />
-          <div className="hx-skeleton h-2 w-full rounded-[2px]" />
-        </div>
-      ))}
-    </div>
-  );
-}
 
 /** Shared loading / error / empty handling for one external source. */
 export function SourceBlock<T>({
@@ -40,31 +28,27 @@ export function SourceBlock<T>({
             href={state.data.source.url}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-[9px] uppercase tracking-wider text-slate-600 hover:text-slate-300"
+            className="font-mono text-[10px] uppercase tracking-wider text-slate-600 hover:text-slate-300"
           >
             {state.data.source.name}
           </a>
         )}
       </h5>
       <div aria-live="polite" aria-busy={state.status === "loading"}>
-        {(state.status === "loading" || state.status === "idle") && <Skeleton rows={2} />}
-        {state.status === "error" && (
-          <div className="flex items-center justify-between gap-2 rounded-[3px] border border-line px-2.5 py-2 text-[11.5px] text-slate-500">
-            <span>{state.error}</span>
-            <button type="button" onClick={retry} className="flex shrink-0 items-center gap-1 text-slate-400 hover:text-slate-100">
-              <RotateCw size={11} /> Retry
-            </button>
-          </div>
-        )}
-        {state.status === "ready" &&
-          (state.data.items.length ? (
-            <>
-              {children(state.data.items)}
-              <p className="mt-2 text-[10px] leading-relaxed text-slate-600">Source: {state.data.source.attribution}.</p>
-            </>
-          ) : (
-            <p className="text-[11.5px] text-slate-500">{empty}</p>
-          ))}
+        <SkeletonHandoff loading={state.status === "loading" || state.status === "idle"} rows={2}>
+          {state.status === "error" && (
+            <ErrorNotice what={state.error} fix="Check your connection and try again. Everything stored in HUMANX still works without it." onRetry={retry} />
+          )}
+          {state.status === "ready" &&
+            (state.data.items.length ? (
+              <>
+                {children(state.data.items)}
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500">Source: {state.data.source.attribution}.</p>
+              </>
+            ) : (
+              <p className="text-[12.5px] leading-relaxed text-slate-400">{empty}</p>
+            ))}
+        </SkeletonHandoff>
       </div>
     </div>
   );
@@ -106,7 +90,7 @@ export function ExternalReferences({ organId }: { organId: string }) {
             {items.map((a) => (
               <li key={a.pmid}>
                 <ExternalLink href={a.url}>{a.title}</ExternalLink>
-                <p className="mt-0.5 font-mono text-[9.5px] tracking-wide text-slate-600">
+                <p className="mt-0.5 font-mono text-[10.5px] tracking-wide text-slate-600">
                   {[a.authors, a.journal, a.year].filter(Boolean).join(" · ")} · PMID {a.pmid}
                 </p>
               </li>

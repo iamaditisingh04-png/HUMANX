@@ -31,7 +31,7 @@ export interface TutorMessage {
 interface TutorState {
   open: boolean;
   level: TutorLevel;
-  /** Disease context set by the Disease Explorer (the organ context comes from the anatomy store). */
+  /** Disease context set by the Pathology Lab (the organ context comes from the anatomy store). */
   diseaseId: string | null;
   messages: TutorMessage[];
   setOpen: (open: boolean) => void;

@@ -27,7 +27,7 @@ interface MeshEntry {
   ghost: number;
 }
 
-const SELECT_COLOR = new THREE.Color("#3aa6c9");
+const SELECT_COLOR = new THREE.Color("#65d6e8");
 const HOVER_COLOR = new THREE.Color("#5f86ad");
 const BLACK = new THREE.Color("#000000");
 /** Skin opacity in the translucent (x-ray) layer. */
@@ -38,7 +38,7 @@ const GHOST_OPACITY = 0.18;
 const GHOST_TINT = new THREE.Color("#3a4862");
 const RIM_FOCUS = new THREE.Color("#7fd0ea");
 const RIM_GHOST = new THREE.Color("#8a8fd6");
-const RIM_SHELL = new THREE.Color("#6fa6c8");
+const RIM_SHELL = new THREE.Color("#65d6e8");
 /** Seconds for the selection scan sweep. */
 const SCAN_SECONDS = 1.1;
 

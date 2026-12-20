@@ -5,40 +5,98 @@
   --font-display: var(--nf-display), var(--nf-inter), ui-sans-serif, sans-serif;
   --font-mono: var(--nf-mono), ui-monospace, monospace;
 
-  /* Graphite / charcoal surfaces */
-  --color-ink-950: #0b0d10;
-  --color-ink-900: #0f1216;
-  --color-ink-850: #13171c;
-  --color-ink-800: #181d23;
-  --color-ink-700: #222831;
-  --color-line: rgba(226, 232, 240, 0.07);
-  --color-line-strong: rgba(226, 232, 240, 0.13);
+  /* ---- HUMANX design tokens. Change colours here, never in components. ---- */
 
-  /* Muted blue / cyan accents */
-  --color-accent: #6fa6c8;
-  --color-accent-strong: #3aa6c9;
-  --color-accent-soft: rgba(111, 166, 200, 0.12);
+  /* Base surfaces: obsidian page, graphite panels, navy cards, elevated controls */
+  --color-ink-950: #080d14;
+  --color-ink-900: #101923;
+  --color-ink-850: #142333;
+  --color-ink-800: #1b2a38;
+  --color-ink-700: #263847;
+  --color-line: rgba(214, 230, 240, 0.09);
+  --color-line-strong: rgba(214, 230, 240, 0.18);
+  --color-midnight-950: #070b12;
+  --color-midnight-900: #101923;
+  --color-midnight-800: #142333;
 
-  /* Depth: midnight blue planes, a restrained violet counter-accent, medical white */
-  --color-midnight-950: #070a12;
-  --color-midnight-900: #0b1020;
-  --color-midnight-800: #111a30;
-  --color-violet: #8f86c9;
-  --color-violet-soft: rgba(143, 134, 201, 0.14);
-  --color-medical: #eef3f7;
+  /* Cyan: primary actions and interactive anatomy. Teal: selected states and pathways. */
+  --color-accent: #65d6e8;
+  --color-accent-strong: #38bfc7;
+  --color-accent-soft: rgba(56, 191, 199, 0.14);
+  --color-teal: #38bfc7;
+  /* Violet: AI features and advanced learning only. */
+  --color-violet: #9386d8;
+  --color-violet-bright: #b9b0ea;
+  --color-violet-soft: rgba(147, 134, 216, 0.15);
+
+  /* Text: primary, secondary, muted. slate-600 is the dimmest step allowed for words. */
+  --color-medical: #edf4f7;
+  --color-slate-50: #f4f9fb;
+  --color-slate-100: #edf4f7;
+  --color-slate-200: #d4dfe6;
+  --color-slate-300: #bccad3;
+  --color-slate-400: #a4b4c0;
+  --color-slate-500: #8a9ba8;
+  --color-slate-600: #7a8c9a;
+  --color-slate-700: #4b5c6a;
+
+  --color-cyan-50: #e8fafc;
+  --color-cyan-100: #c5f0f7;
+  --color-cyan-200: #97e3f0;
+  --color-cyan-300: #65d6e8;
+
+  /* Semantic: status only, always paired with an icon or words */
+  --color-success: #65c99a;
+  --color-warning: #e8b86a;
+  --color-error: #e87979;
+  --color-warning-surface: #1a1710;
+  --color-emerald-50: #e6f7ef;
+  --color-emerald-100: #c9eedc;
+  --color-emerald-200: #9fdfc0;
+  --color-emerald-300: #65c99a;
+  --color-emerald-400: #65c99a;
+  --color-emerald-500: #4fb386;
+  --color-amber-100: #f7e0b9;
+  --color-amber-200: #f0cd94;
+  --color-amber-300: #e8b86a;
+  --color-amber-400: #e8b86a;
+  --color-rose-100: #fad4d4;
+  --color-rose-200: #f4b3b3;
+  --color-rose-300: #e87979;
+  --color-red-50: #fdecec;
+  --color-red-100: #fad4d4;
+  --color-red-200: #f4b3b3;
+  --color-red-300: #ee9494;
+  --color-red-400: #e87979;
+  --color-red-500: #dc6464;
+  --color-red-950: #2a1417;
+
+  /* Shape, depth and time */
+  --radius-xs: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-raised: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+  --shadow-overlay: 0 24px 60px -16px rgba(0, 0, 0, 0.75);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinematic: cubic-bezier(0.76, 0, 0.24, 1);
 }
 
 html,
 body {
   height: 100%;
   background: var(--color-ink-950);
-  color: #d7dde4;
+  color: var(--color-slate-200);
   overflow: hidden;
+}
+
+/* Comfortable measure for running text. */
+.measure {
+  max-width: 68ch;
 }
 
 /* Layered glass: graphite tinted towards midnight, hairline border with a lit top edge. */
 .glass {
-  background: linear-gradient(180deg, rgba(20, 27, 42, 0.78), rgba(11, 14, 22, 0.84));
+  background: linear-gradient(180deg, rgba(20, 35, 51, 0.82), rgba(10, 16, 24, 0.88));
   border: 1px solid var(--color-line);
   box-shadow: inset 0 1px 0 rgba(226, 238, 248, 0.06);
   backdrop-filter: blur(14px) saturate(1.15);
@@ -46,7 +104,7 @@ body {
 }
 
 .panel {
-  background: linear-gradient(180deg, #10141c 0%, var(--color-ink-900) 40%);
+  background: linear-gradient(180deg, #0c141d 0%, var(--color-ink-900) 40%);
 }
 
 .thin-scroll {
@@ -56,15 +114,15 @@ body {
 
 .section-label {
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.18em;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgb(100 116 139);
+  color: var(--color-slate-500);
 }
 
 :focus-visible {
-  outline: 1px solid var(--color-accent);
-  outline-offset: 1px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -90,7 +148,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow: 0 0 0 1px rgba(125, 205, 230, 0.75);
+  box-shadow: 0 0 0 1px rgba(101, 214, 232, 0.75);
   animation: hx-pulse 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 @keyframes hx-pulse {
@@ -109,7 +167,7 @@ body {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(160, 210, 230, 0.08), transparent);
+  background: linear-gradient(90deg, transparent, rgba(101, 214, 232, 0.08), transparent);
   animation: hx-sweep 1.4s ease-in-out infinite;
 }
 @keyframes hx-sweep {
@@ -188,7 +246,7 @@ body {
   width: 14px;
   border-radius: 999px;
   background: var(--color-medical);
-  box-shadow: 0 0 0 4px rgba(127, 196, 221, 0.15);
+  box-shadow: 0 0 0 4px rgba(101, 214, 232, 0.15);
   transition: box-shadow 0.2s;
 }
 .hx-range::-moz-range-thumb {
@@ -197,12 +255,55 @@ body {
   border: 0;
   border-radius: 999px;
   background: var(--color-medical);
-  box-shadow: 0 0 0 4px rgba(127, 196, 221, 0.15);
+  box-shadow: 0 0 0 4px rgba(101, 214, 232, 0.15);
 }
 .hx-range:hover::-webkit-slider-thumb,
 .hx-range:focus-visible::-webkit-slider-thumb {
-  box-shadow: 0 0 0 6px rgba(127, 196, 221, 0.25);
+  box-shadow: 0 0 0 6px rgba(101, 214, 232, 0.25);
 }
 .hx-range:focus-visible {
   outline: none;
+}
+
+/* Indeterminate progress: used only when the real fraction is unknown. */
+.hx-indeterminate {
+  width: 35%;
+  animation: hx-indeterminate 1.2s ease-in-out infinite;
+}
+@keyframes hx-indeterminate {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(320%); }
+}
+
+/* Checkmark that draws itself. */
+.hx-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: hx-draw 0.45s var(--ease-out-soft) 0.05s forwards;
+}
+@keyframes hx-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Confirmation dialogs (native <dialog>: focus trap, Escape and inert background for free). */
+dialog.hx-dialog {
+  margin: auto;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-card);
+  background: var(--color-ink-900);
+  color: var(--color-slate-200);
+  box-shadow: var(--shadow-overlay);
+}
+dialog.hx-dialog[open] {
+  animation: hx-dialog-in 0.28s var(--ease-out-soft);
+}
+dialog.hx-dialog::backdrop {
+  background: rgba(5, 9, 14, 0.72);
+}
+@keyframes hx-dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-indeterminate { animation: none; width: 100%; opacity: 0.4; }
+  .hx-check path { animation: none; stroke-dashoffset: 0; }
 }

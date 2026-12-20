@@ -138,11 +138,11 @@ export function DiseaseSchematic({ kind, affected, diseaseName }: { kind: Schema
   const Draw = DRAW[kind];
   const label = `${TITLE[kind]} — ${affected ? `with ${diseaseName}` : "healthy"}`;
   return (
-    <figure className="rounded-[4px] border border-line bg-ink-950 p-2">
+    <figure className="rounded-control border border-line bg-ink-950 p-2">
       <svg viewBox="0 0 250 120" role="img" aria-label={`Schematic: ${label}`} className="h-auto w-full">
         <Draw affected={affected} />
       </svg>
-      <figcaption className="mt-1.5 flex flex-col gap-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-slate-500">
+      <figcaption className="mt-1.5 flex flex-col gap-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-slate-500">
         <span>{label}</span>
         <span className="text-amber-200/70">Schematic illustration · not to scale</span>
       </figcaption>

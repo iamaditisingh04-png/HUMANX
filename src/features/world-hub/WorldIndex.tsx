@@ -9,14 +9,14 @@ import { ease, spring } from "@/lib/motion";
 import { useHubStore } from "./hubStore";
 
 /** Works for mouse and keyboard activation alike. */
-const centerOf = (el: Element): [number, number] => {
+export const centerOf = (el: Element): [number, number] => {
   const r = el.getBoundingClientRect();
   return [r.left + r.width / 2, r.top + r.height / 2];
 };
 
 const STATUS_ICON = { available: Sparkles, partial: Clock, planned: Lock } as const;
 
-function StatusTag({ world }: { world: World }) {
+export function StatusTag({ world }: { world: World }) {
   const Icon = STATUS_ICON[world.status];
   const tone =
     world.status === "available"
@@ -25,7 +25,7 @@ function StatusTag({ world }: { world: World }) {
         ? "border-amber-200/20 text-amber-100/75"
         : "border-white/10 text-slate-500";
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-[3px] font-mono text-[9px] uppercase tracking-[0.14em] ${tone}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-[3px] font-mono text-[10px] uppercase tracking-[0.14em] ${tone}`}>
       <Icon size={10} strokeWidth={1.8} />
       {STATUS_LABEL[world.status]}
     </span>
@@ -62,7 +62,7 @@ export function WorldIndex({
 
   return (
     <nav aria-label="HUMANX worlds" onMouseLeave={() => activate(null)}>
-      <p className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+      <p className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
         <span>Seven worlds</span>
         <span className="text-slate-600">{WORLDS.filter((w) => w.status !== "planned").length} open</span>
       </p>
@@ -78,7 +78,7 @@ export function WorldIndex({
               animate={reveal ? { opacity: 1, x: 0, clipPath: "inset(0 0 0 0%)" } : undefined}
               transition={{ duration: 0.7, ease: ease.out, delay: 0.06 * i, layout: spring.soft }}
               onMouseEnter={() => hoverIntent(w.id)}
-              className={`group relative overflow-hidden rounded-[10px] border transition-colors duration-300 ${
+              className={`group relative overflow-hidden rounded-card border transition-colors duration-300 ${
                 isOpen ? "border-white/10 bg-[rgba(16,22,36,0.82)] backdrop-blur-md" : "border-transparent hover:bg-white/[0.02]"
               }`}
               style={{ ["--w" as string]: w.accent }}
@@ -100,10 +100,11 @@ export function WorldIndex({
                 aria-expanded={isOpen}
                 aria-controls={`world-${w.id}`}
                 onFocus={() => activate(w.id)}
-                onClick={() => activate(isOpen ? null : w.id)}
+                // Hover or focus has already opened the row, so a click must not close it again.
+                onClick={() => activate(w.id)}
                 className="relative flex w-full items-center gap-3 px-4 py-3 text-left"
               >
-                <span className="font-mono text-[10px] tabular-nums tracking-[0.14em] text-slate-500">{w.index}</span>
+                <span className="font-mono text-[10.5px] tabular-nums tracking-[0.14em] text-slate-500">{w.index}</span>
                 <span
                   className={`flex-1 font-display text-[17px] font-light tracking-[-0.01em] transition-colors duration-300 ${
                     planned ? "text-slate-400" : "text-slate-100"
@@ -135,7 +136,7 @@ export function WorldIndex({
                             whileTap={{ scale: 0.95 }}
                             transition={spring.snap}
                             onClick={(e) => onEnter(w, w.entry!.href, centerOf(e.currentTarget))}
-                            className="group/btn inline-flex h-10 items-center gap-2 rounded-[8px] px-4 text-[12.5px] font-medium text-[#071019] transition-[filter] hover:brightness-110"
+                            className="group/btn inline-flex h-10 items-center gap-2 rounded-card px-4 text-[12.5px] font-medium text-[#071019] transition-[filter] hover:brightness-110"
                             style={{ background: w.accent }}
                           >
                             {w.entry.label}
@@ -145,14 +146,14 @@ export function WorldIndex({
                             <button
                               type="button"
                               onClick={(e) => onEnter(w, w.secondary!.href, centerOf(e.currentTarget))}
-                              className="inline-flex h-10 items-center gap-1 rounded-[8px] border border-white/10 px-3 text-[12px] text-slate-300 transition-colors hover:border-white/20 hover:text-white"
+                              className="inline-flex h-10 items-center gap-1 rounded-card border border-white/10 px-3 text-[12px] text-slate-300 transition-colors hover:border-white/20 hover:text-white"
                             >
                               {w.secondary.label} <ArrowUpRight size={12} />
                             </button>
                           )}
                         </div>
                       ) : (
-                        <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                        <p className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-500">
                           <Lock size={11} /> Not yet available — no entry
                         </p>
                       )}

@@ -11,7 +11,9 @@ export async function GET(request: Request) {
   const profile = getProfile(new URL(request.url).searchParams.get("disease"));
   if (!profile) return json({ error: "Unknown condition." }, 400);
   try {
-    return json(await getMedlinePlusTopic(profile.medlinePlus.term, profile.medlinePlus.url), 200, 3600);
+    const pages = await Promise.all([profile.medlinePlus, ...(profile.alsoMedlinePlus ?? [])].map((p) => getMedlinePlusTopic(p.term, p.url)));
+    const items = pages.flatMap((p) => p.items);
+    return json({ ...pages[0], items, total: items.length }, 200, 3600);
   } catch (err) {
     return upstreamError("MedlinePlus", err);
   }

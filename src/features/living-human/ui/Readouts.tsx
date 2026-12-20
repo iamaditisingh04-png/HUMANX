@@ -22,11 +22,11 @@ export function useRaf(cb: () => void) {
   }, []);
 }
 
-const label = "font-mono text-[9px] uppercase tracking-[0.18em] text-slate-500";
+const label = "font-mono text-[10px] uppercase tracking-[0.18em] text-slate-500";
 
 function SimTag() {
   return (
-    <span className="rounded-[3px] border border-amber-200/20 px-1.5 py-px font-mono text-[8.5px] uppercase tracking-[0.16em] text-amber-100/70">
+    <span className="rounded-xs border border-amber-200/20 px-1.5 py-px font-mono text-[10px] uppercase tracking-[0.16em] text-amber-100/70">
       Simulated
     </span>
   );
@@ -130,12 +130,12 @@ export function HeartReadout({ compact = false }: { compact?: boolean }) {
         <span className="font-display text-[34px] font-light leading-none tabular-nums text-slate-50" ref={bpm}>
           {heartRate}
         </span>
-        <span className="pb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">bpm</span>
+        <span className="pb-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500">bpm</span>
         <span className="ml-auto flex flex-col items-end gap-0.5 pb-0.5 text-right">
           <span
             ref={group}
             data-state="diastole"
-            className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-slate-400 data-[state=systole]:text-[#f0b0a8]"
+            className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-400 data-[state=systole]:text-[#f0b0a8]"
           />
           <span ref={phase} className="text-[12px] text-slate-200" />
         </span>
@@ -152,7 +152,7 @@ export function HeartReadout({ compact = false }: { compact?: boolean }) {
           ))}
         </div>
         <span ref={marker} className="absolute -top-1 h-3.5 w-px bg-slate-100 shadow-[0_0_6px_white]" />
-        <div className="mt-1 flex justify-between font-mono text-[8.5px] uppercase tracking-[0.14em] text-slate-600">
+        <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-slate-600">
           <span>Atrial</span>
           <span>Ventricular systole</span>
           <span>Diastole · filling</span>
@@ -182,14 +182,14 @@ export function BreathReadout() {
       </div>
       <div className="flex items-end gap-2">
         <span className="font-display text-[34px] font-light leading-none tabular-nums text-slate-50">{mode === "manual" ? "—" : rate}</span>
-        <span className="pb-1 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-500">{mode === "manual" ? "manual control" : "breaths / min"}</span>
+        <span className="pb-1 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500">{mode === "manual" ? "manual control" : "breaths / min"}</span>
       </div>
       <span ref={phase} className="text-[12px] text-slate-200" aria-live="off" />
       <div>
         <div className="h-1.5 overflow-hidden rounded-full bg-slate-700/40">
-          <span ref={bar} className="block h-full origin-left rounded-full bg-[#7fc4dd]" />
+          <span ref={bar} className="block h-full origin-left rounded-full bg-[#65d6e8]" />
         </div>
-        <div className="mt-1 flex justify-between font-mono text-[8.5px] uppercase tracking-[0.14em] text-slate-600">
+        <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-slate-600">
           <span>End of exhalation</span>
           <span>Relative lung volume</span>
           <span>+ tidal volume</span>
@@ -221,9 +221,9 @@ export function NeuralReadout() {
       <span className="text-[15px] text-slate-50">{p.title}</span>
       <span ref={stage} className="text-[12px] text-[#b9c2f2]" />
       <div className="h-1 overflow-hidden rounded-full bg-slate-700/40">
-        <span ref={bar} className="block h-full origin-left bg-[#8fd3ea]" />
+        <span ref={bar} className="block h-full origin-left bg-[#97e3f0]" />
       </div>
-      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600">Slowed for viewing · real signals take milliseconds</span>
+      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-600">Slowed for viewing · real signals take milliseconds</span>
       {pathway === "vagal" && <HeartMini />}
     </div>
   );

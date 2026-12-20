@@ -68,7 +68,8 @@ interface LabState {
   revealAll: () => void;
   undo: () => void;
   redo: () => void;
-  resetDissection: () => void;
+  /** Back to the intact body. Returns a function that restores what was there. */
+  resetDissection: () => () => void;
   examine: (id: string) => void;
   startGuide: (id: string) => void;
   goStep: (step: number, total: number) => void;
@@ -163,7 +164,11 @@ export const useLabStore = create<LabState>((set, get) => {
     undo: () =>
       set((s) => (s.past.length ? { dissection: s.past[s.past.length - 1], past: s.past.slice(0, -1), future: [s.dissection, ...s.future] } : s)),
     redo: () => set((s) => (s.future.length ? { dissection: s.future[0], future: s.future.slice(1), past: [...s.past, s.dissection] } : s)),
-    resetDissection: () => set({ dissection: INTACT, past: [], future: [], mode: "dissect", separation: 0.7, flip: false }),
+    resetDissection: () => {
+      const { dissection, past, future, mode, separation, flip } = get();
+      set({ dissection: INTACT, past: [], future: [], mode: "dissect", separation: 0.7, flip: false });
+      return () => set({ dissection, past, future, mode, separation, flip });
+    },
 
     examine: (id) =>
       set((s) => (s.progress.examined.includes(id) ? s : { progress: save({ ...s.progress, examined: [...s.progress.examined, id] }) })),

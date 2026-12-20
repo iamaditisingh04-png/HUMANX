@@ -3,6 +3,7 @@ import { json } from "@/lib/medical/route-utils";
 import { getOrgan, ORGANS } from "@/data/organs";
 import { SYSTEM_BY_ID } from "@/data/systems";
 import { getProfile } from "@/data/diseaseProfiles";
+import { bookshelfUrl, PATHOLOGY } from "@/data/pathology";
 import { getMedlinePlusTopic } from "@/lib/medical/medlineplus";
 import type { TutorAnswer } from "@/features/ai-tutor/tutorStore";
 
@@ -107,13 +108,18 @@ export async function POST(request: Request) {
     );
   }
   if (disease) {
+    const p = PATHOLOGY[disease.id];
     context.push(
       `Current disease: ${disease.name}.`,
       `Healthy anatomy: ${disease.healthy}`,
       `Anatomical changes: ${disease.changes.join(" ")}`,
+      `Overview: ${p.overview}`,
+      `Causes and risk factors: ${p.causes.join(" ")}`,
+      `How it develops: ${p.stages.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join(" ")}`,
+      `Link to other systems: ${p.connection}`,
       `Affected structures: ${disease.affected.map((a) => `${ORGANS[a.id]?.name ?? a.id} (${a.role}): ${a.note}`).join("; ")}`,
     );
-    sources.push({ label: `MedlinePlus — ${disease.name}`, url: disease.medlinePlus.url }, { label: disease.nih.label, url: disease.nih.url });
+    sources.push({ label: `MedlinePlus — ${disease.name}`, url: disease.medlinePlus.url }, { label: disease.nih.label, url: disease.nih.url }, { label: `StatPearls: ${p.bookshelf.title}`, url: bookshelfUrl(p.bookshelf.id) });
     try {
       const topic = (await getMedlinePlusTopic(disease.medlinePlus.term, disease.medlinePlus.url)).items[0];
       if (topic) {

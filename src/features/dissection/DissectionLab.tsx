@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
+import { ModelCredit } from "@/components/anatomy/ModelCredit";
 import { TopNav } from "@/components/layout/TopNav";
 import { MaskReveal } from "@/components/ui/motion/MaskReveal";
 import { ModelStatusOverlay } from "@/features/body-explorer/ModelStatusOverlay";
@@ -24,7 +25,7 @@ const DissectionCanvas = dynamic(() => import("./scene/DissectionCanvas"), {
   ssr: false,
   loading: () => (
     <div className="grid h-full place-items-center">
-      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+      <div className="flex w-56 flex-col items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500">
         Preparing the lab
         <div className="hx-skeleton h-px w-full" />
       </div>
@@ -211,13 +212,13 @@ function LabLabel({ id, strong }: { id: string; strong: boolean }) {
   return (
     <>
       <svg className="absolute inset-0 h-full w-full">
-        <line ref={line} stroke={strong ? "rgba(125,208,234,0.85)" : "rgba(190,204,220,0.32)"} strokeWidth="1" style={{ opacity: 0 }} />
+        <line ref={line} stroke={strong ? "rgba(101,214,232,0.85)" : "rgba(190,204,220,0.32)"} strokeWidth="1" style={{ opacity: 0 }} />
         <circle ref={dot} r={strong ? 3 : 2} fill={strong ? "#8fdcf2" : "rgba(220,230,240,0.75)"} style={{ opacity: 0 }} />
       </svg>
       <span
         ref={text}
         style={{ opacity: 0 }}
-        className={`absolute left-0 top-0 whitespace-nowrap rounded-[3px] bg-ink-950/75 px-1.5 text-[11.5px] leading-[18px] ${strong ? "text-cyan-50" : "text-slate-300"}`}
+        className={`absolute left-0 top-0 whitespace-nowrap rounded-xs bg-ink-950/75 px-1.5 text-[11.5px] leading-[18px] ${strong ? "text-cyan-50" : "text-slate-300"}`}
       >
         {ORGANS[id].name}
       </span>
@@ -230,7 +231,7 @@ function Notices() {
   const count = useAnatomyStore((s) => s.loadedIds.length);
   if (model.active.isPlaceholder)
     return (
-      <p className="pointer-events-auto mt-2 flex max-w-sm items-start gap-2 rounded-[6px] border border-amber-300/20 bg-[#17130c]/90 px-3 py-2 text-[11.5px] leading-snug text-amber-100/80">
+      <p className="pointer-events-auto mt-2 flex max-w-sm items-start gap-2 rounded-control border border-amber-300/20 bg-warning-surface/90 px-3 py-2 text-[11.5px] leading-snug text-amber-100/80">
         <AlertTriangle size={14} className="mt-px shrink-0" />
         Placeholder geometry: the anatomical model did not load. These simplified shapes are not accurate anatomy.
       </p>
@@ -250,7 +251,6 @@ export function DissectionLab() {
   useModeCamera();
   useShortcuts();
   const mode = useLabStore((s) => s.mode);
-  const attribution = useAnatomyStore((s) => s.model.active.attribution);
 
   return (
     // The body doesn't scroll (the viewers are full-screen), so this page scrolls itself on small screens.
@@ -288,14 +288,7 @@ export function DissectionLab() {
           <LayerPanel />
           <ProgressPanel />
           <p className="px-1 text-[11px] leading-relaxed text-slate-500 lg:hidden">Simplified educational model. Many real tissues are not included.</p>
-          {attribution && (
-            <p className="px-1 text-[10px] leading-relaxed text-slate-600">
-              Model: {attribution}.{" "}
-              <a className="underline hover:text-slate-400" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">
-                License
-              </a>
-            </p>
-          )}
+          <ModelCredit className="px-1" />
         </aside>
 
         <aside className="thin-scroll shrink-0 border-t border-line lg:order-3 lg:w-[350px] lg:overflow-y-auto lg:border-l lg:border-t-0" aria-label="Learning">

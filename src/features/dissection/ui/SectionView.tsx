@@ -46,10 +46,10 @@ export function SectionView() {
     // The image is stored bottom row first and flipped by CSS.
     return structureAtPixel(section, Math.floor(((ev.clientX - r.left) / r.width) * section.width), Math.floor((1 - (ev.clientY - r.top) / r.height) * section.height));
   };
-  const edge = "absolute font-mono text-[10px] text-slate-400";
+  const edge = "absolute font-mono text-[10.5px] text-slate-400";
 
   return (
-    <figure className="pointer-events-auto rounded-[8px] border border-line bg-ink-950/90 p-3 backdrop-blur-md">
+    <figure className="pointer-events-auto rounded-card border border-line bg-ink-950/90 p-3 backdrop-blur-md">
       <div className="relative mx-auto w-fit px-4 py-3.5">
         <canvas
           ref={canvas}
@@ -77,7 +77,7 @@ export function SectionView() {
               <button
                 type="button"
                 onClick={() => useAnatomyStore.getState().select(id)}
-                className={`flex items-center gap-1.5 rounded-[4px] border px-1.5 py-0.5 text-[10.5px] ${selectedId === id ? "border-accent/60 text-cyan-50" : "border-line text-slate-400 hover:text-slate-100"}`}
+                className={`flex items-center gap-1.5 rounded-control border px-1.5 py-0.5 text-[10.5px] ${selectedId === id ? "border-accent/60 text-cyan-50" : "border-line text-slate-400 hover:text-slate-100"}`}
               >
                 <span className="h-1.5 w-1.5 rounded-full" style={{ background: SYSTEM_BY_ID[ORGANS[id]?.system]?.color }} />
                 {ORGANS[id]?.name ?? id}

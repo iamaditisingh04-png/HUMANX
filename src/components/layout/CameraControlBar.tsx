@@ -46,7 +46,7 @@ function Segmented<T extends string>({
             onClick={() => onChange(it.key)}
             whileTap={{ scale: 0.92 }}
             transition={spring.snap}
-            className={`relative h-9 shrink-0 whitespace-nowrap rounded-[6px] px-2.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors duration-200 ${
+            className={`relative h-9 shrink-0 whitespace-nowrap rounded-control px-2.5 font-mono text-[10.5px] uppercase tracking-[0.1em] transition-colors duration-200 ${
               active ? "text-cyan-50" : "text-slate-500 hover:bg-white/[0.06] hover:text-slate-200"
             }`}
           >
@@ -55,7 +55,7 @@ function Segmented<T extends string>({
               <motion.span
                 layoutId={`hx-seg-${label}`}
                 transition={spring.soft}
-                className="absolute inset-0 rounded-[6px] bg-accent-soft shadow-[inset_0_0_0_1px_rgba(125,200,225,0.28)]"
+                className="absolute inset-0 rounded-control bg-accent-soft shadow-[inset_0_0_0_1px_rgba(101,214,232,0.28)]"
               />
             )}
             <span className="relative">{it.label}</span>
@@ -93,7 +93,7 @@ export function CameraControlBar({
   };
 
   return (
-    <div className="glass thin-scroll pointer-events-auto flex max-w-[calc(100%-2rem)] items-center overflow-x-auto rounded-[10px] px-1.5 py-1 shadow-[0_18px_40px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(111,166,200,0.04)] [&>*]:shrink-0" role="toolbar" aria-label="Viewport controls">
+    <div className="glass thin-scroll pointer-events-auto flex max-w-[calc(100%-2rem)] items-center overflow-x-auto rounded-card px-1.5 py-1 shadow-[0_18px_40px_-8px_rgba(0,0,0,0.6),0_0_0_1px_rgba(101,214,232,0.04)] [&>*]:shrink-0" role="toolbar" aria-label="Viewport controls">
       <IconButton icon={Rotate3d} label="Turntable rotate" active={autoRotate} onClick={toggleAutoRotate} />
       <IconButton icon={ZoomIn} label="Zoom in" onClick={() => sendCamera({ type: "zoom", factor: 0.7 })} />
       <IconButton icon={ZoomOut} label="Zoom out" onClick={() => sendCamera({ type: "zoom", factor: 1.4 })} />
