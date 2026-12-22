@@ -7,6 +7,14 @@ One real anatomical model (Z-Anatomy) is shared by every world: explore structur
 layer by layer, investigate conditions, ask a source-grounded tutor, test yourself, read research, and follow your
 progress, all in one experience.
 
+## Live Demo
+
+**🌐 Live website: [humanx-as.vercel.app](https://humanx-as.vercel.app)**
+
+**📦 GitHub repository: [iamaditisingh04-png/HUMANX](https://github.com/iamaditisingh04-png/HUMANX)**
+
+Every world can be explored without signing in; your progress is saved in your browser until you sign in.
+
 **Version 1.0.0-rc.1.**
 
 | Document | For |
