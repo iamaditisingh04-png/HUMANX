@@ -7,16 +7,20 @@ import { CrossfadeIcon } from "@/components/ui/motion/CrossfadeIcon";
 import { PulseRing, usePulseKey } from "@/components/ui/motion/Pulse";
 import { useRubberBand } from "@/components/ui/motion/useRubberBand";
 import { ease, revealItem, spring, stagger } from "@/lib/motion";
-import { ChevronDown, Crosshair, Eye, EyeOff, Focus, MousePointerClick, X } from "lucide-react";
+import { Bookmark, BookmarkCheck, ChevronDown, Crosshair, Eye, EyeOff, Focus, MousePointerClick, Sparkles, X } from "lucide-react";
 import { getOrgan, ORGANS } from "@/data/organs";
 import { SYSTEM_BY_ID } from "@/data/systems";
 import { diseasesFor } from "@/data/diseases";
 import { getProfile } from "@/data/diseaseProfiles";
 import Link from "next/link";
+import { baseOf } from "@/data/topics";
+import { useTutorStore } from "@/features/ai-tutor/tutorStore";
+import { useLearningStore } from "@/features/learning/learningStore";
 import { useAnatomyStore } from "@/lib/store";
 import { useScrollMemory } from "@/lib/useScrollMemory";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/feedback";
+import { AcrossHumanx } from "@/components/anatomy/AcrossHumanx";
 import { ExternalReferences } from "./ExternalReferences";
 
 function Action({ icon, label, onClick, active }: { icon: typeof Eye; label: string; onClick: () => void; active?: boolean }) {
@@ -111,6 +115,7 @@ export function OrganInfoPanel() {
   const { select, isolate, toggleHidden, sendCamera } = useAnatomyStore.getState();
 
   const organ = getOrgan(selectedId);
+  const bookmarked = useLearningStore((s) => !!selectedId && s.bookmarks.includes(baseOf(selectedId)));
   const system = organ ? SYSTEM_BY_ID[organ.system] : null;
   const isHidden = selectedId ? hiddenIds.has(selectedId) : false;
   const isIsolated = !!selectedId && isolatedId === selectedId;
@@ -127,7 +132,7 @@ export function OrganInfoPanel() {
   useScrollMemory(scrollRef, `inspector-${selectedId ?? "none"}`);
 
   return (
-    <aside ref={scrollRef} className="panel thin-scroll relative z-10 flex w-[312px] shrink-0 flex-col overflow-y-auto border-l border-line" aria-label="Structure inspector">
+    <aside ref={scrollRef} className="panel thin-scroll relative z-10 flex w-full shrink-0 flex-col border-line max-lg:order-2 max-lg:border-t lg:w-[312px] lg:overflow-y-auto lg:border-l" aria-label="Structure inspector">
       {/* Layered light: the selected system's colour glows faintly behind the header. */}
       <motion.div
         aria-hidden
@@ -205,6 +210,12 @@ export function OrganInfoPanel() {
                 <Action icon={Crosshair} label={isIsolated ? "Exit" : "Isolate"} active={isIsolated} onClick={() => isolate(isIsolated ? null : selectedId)} />
                 <Action icon={isHidden ? Eye : EyeOff} label={isHidden ? "Show" : "Hide"} active={isHidden} onClick={() => toggleHidden(selectedId)} />
               </motion.div>
+              {organ && (
+                <motion.div variants={revealItem} className="mt-1.5 flex gap-1.5">
+                  <Action icon={Sparkles} label="Ask about it" onClick={() => useTutorStore.getState().setOpen(true)} />
+                  <Action icon={bookmarked ? BookmarkCheck : Bookmark} label={bookmarked ? "Bookmarked" : "Bookmark"} active={bookmarked} onClick={() => useLearningStore.getState().toggleBookmark(baseOf(selectedId))} />
+                </motion.div>
+              )}
             </div>
 
             {organ ? (
@@ -233,6 +244,10 @@ export function OrganInfoPanel() {
                       </li>
                     ))}
                   </ul>
+                </Section>
+
+                <Section title="Study it across HUMANX">
+                  <AcrossHumanx organId={organ.id} world="explorer" path="/explorer" query={`focus=${organ.id}`} />
                 </Section>
 
                 {related.length > 0 && (

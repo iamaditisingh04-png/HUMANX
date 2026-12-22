@@ -286,7 +286,9 @@ export function buildNeural(scene: THREE.Object3D): Partial<Record<PathwayId, Ne
   const motorCortexR = lerpBox(brain, 0.28, 0.93, 0.5);
   const sensoryCortexR = lerpBox(brain, 0.3, 0.9, 0.4);
   const thalamus = lerpBox(brain, 0.47, 0.55, 0.5);
-  const medulla = v3(brain.getCenter(new THREE.Vector3()).x, brain.min.y + bs.y * 0.08, THREE.MathUtils.lerp(brain.min.z, brain.max.z, 0.42));
+  // The medulla is the lowest part of the brain: the centre of its bottom slice.
+  const low = worldVertices(scene, "brain", 4).filter((v) => v.y < brain.min.y + bs.y * 0.05);
+  const medulla = low.length ? low.reduce((a, v) => a.add(v), new THREE.Vector3()).divideScalar(low.length).add(v3(0, bs.y * 0.03, 0)) : lerpBox(brain, 0.5, 0.08, 0.42);
   const pt = (name: string, p: THREE.Vector3): PathPoint => ({ name, p });
   const out: Partial<Record<PathwayId, NeuralModel>> = {};
 

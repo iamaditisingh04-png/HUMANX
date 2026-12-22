@@ -1,4 +1,6 @@
 import "server-only";
+import { logEvent } from "@/lib/server/log";
+import { clientKey, windowLimiter } from "@/lib/server/limits";
 import { getOrgan } from "@/data/organs";
 import { medicalQueryFor } from "@/data/medicalQueries";
 import { getProfile, type DiseaseProfile } from "@/data/diseaseProfiles";
@@ -41,6 +43,13 @@ export function json(body: unknown, status = 200, maxAge = 0) {
 
 export function upstreamError(source: string, err: unknown) {
   const timeout = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
-  console.warn(`[HUMANX] ${source} request failed:`, err instanceof Error ? err.message : err);
+  logEvent("warn", "upstream_failed", { source, timeout, error: err instanceof Error ? err.message : String(err) });
   return json({ error: timeout ? `${source} did not respond in time.` : `${source} is unavailable right now.` }, timeout ? 504 : 502);
+}
+
+// Medical lookups call NLM services; 40 a minute per visitor keeps HUMANX well inside NLM's limits.
+const perMinute = windowLimiter(60_000);
+export function medicalLimit(request: Request, max = 40): Response | null {
+  const wait = perMinute(clientKey(request), max);
+  return wait ? json({ error: `Too many lookups in one minute. Try again in ${wait} seconds.` }, 429) : null;
 }

@@ -5,12 +5,31 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Check, ExternalLink, FlaskConical, X } from "lucide-react";
 import { ease } from "@/lib/motion";
 import { SIM_BY_ID, type Quiz } from "../content";
-import { useSimStore, type Level } from "../simStore";
+import { useSimStore, type Level, type SimId } from "../simStore";
+import { track } from "@/features/progress/recorder";
 import { AlveolusSchematic, SarcomereSchematic, SynapseSchematic } from "./Schematics";
+
+/** The lesson's questions. Answering all of them is what completes the simulation in your progress. */
+function KnowledgeCheck({ sim, level, quiz }: { sim: SimId; level: Level; quiz: Quiz[] }) {
+  const [results, setResults] = useState<(boolean | undefined)[]>([]);
+  const pick = (i: number) => (correct: boolean) => {
+    track({ kind: "answered", ref: `living:${sim}:${level}:${i}`, correct, world: "living" });
+    const next = Object.assign([...results], { [i]: correct });
+    setResults(next);
+    if (quiz.every((_, j) => next[j] !== undefined)) track({ kind: "simulation_completed", ref: sim, score: next.filter(Boolean).length / quiz.length, world: "living" });
+  };
+  return (
+    <ol className="flex flex-col gap-2">
+      {quiz.map((q, i) => (
+        <QuizItem key={q.q} quiz={q} n={i + 1} onPick={pick(i)} />
+      ))}
+    </ol>
+  );
+}
 
 const h = "mb-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-slate-500";
 
-function QuizItem({ quiz, n }: { quiz: Quiz; n: number }) {
+function QuizItem({ quiz, n, onPick }: { quiz: Quiz; n: number; onPick: (correct: boolean) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const done = picked !== null;
   return (
@@ -30,7 +49,11 @@ function QuizItem({ quiz, n }: { quiz: Quiz; n: number }) {
               role="radio"
               aria-checked={picked === i}
               disabled={done}
-              onClick={() => setPicked(i)}
+              onClick={() => {
+                if (done) return;
+                setPicked(i);
+                onPick(i === quiz.answer);
+              }}
               className={`flex items-center gap-2 rounded-control border px-2.5 py-1.5 text-left text-[12px] transition-colors ${
                 state === "correct"
                   ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-100"
@@ -166,11 +189,7 @@ export function LearningPanel() {
 
           <section>
             <h3 className={h}>Knowledge check</h3>
-            <ol className="flex flex-col gap-2">
-              {lesson.quiz.map((q, i) => (
-                <QuizItem key={q.q} quiz={q} n={i + 1} />
-              ))}
-            </ol>
+            <KnowledgeCheck key={`${sim}-${level}`} sim={sim} level={level} quiz={lesson.quiz} />
           </section>
         </motion.div>
       </AnimatePresence>

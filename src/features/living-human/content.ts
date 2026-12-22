@@ -333,7 +333,7 @@ export const SIMS: SimContent[] = [
     highlight: ["brain", "vertebral_column"],
     frame: { organIds: ["brain", "vertebral_column"], direction: [0.55, 0.1, 1] },
     structures: [
-      { name: "Brain", role: "Motor and sensory cortex, thalamus and brainstem.", inModel: true },
+      { name: "Brain", role: "Motor and sensory cortex, thalamus and brainstem. The model shows the cortex surface, so the cortex points sit on it; the thalamus is not modelled and its point is placed by proportion.", inModel: true },
       { name: "Spinal cord", role: "Carries ascending and descending tracts inside the vertebral canal.", inModel: false },
       { name: "Vertebral column", role: "Protects the cord; shown to locate spinal segments.", inModel: true },
       { name: "Peripheral nerves", role: "Connect the cord and brainstem to muscles, skin and organs.", inModel: false },

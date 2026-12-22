@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTouch } from "@/lib/useMedia";
 import dynamic from "next/dynamic";
 import { AlertTriangle } from "lucide-react";
 import { ModelCredit } from "@/components/anatomy/ModelCredit";
@@ -17,6 +18,10 @@ import { GestureBridge } from "@/features/gesture-control/GestureBridge";
 import { TourGuide } from "@/features/tour-guide/TourGuide";
 import { useGestureStore } from "@/features/gesture-control/gestureStore";
 import { useTutorStore } from "@/features/ai-tutor/tutorStore";
+import { tourLevel } from "@/features/ai-tutor/runAction";
+import { setTutorHighlight, watchTutorHighlight } from "@/features/ai-tutor/tutorHighlight";
+import { useGuideStore } from "@/features/tour-guide/guideStore";
+import { TOURS, type TourId } from "@/features/tour-guide/tourSteps";
 import { ORGANS } from "@/data/organs";
 import type { LayerMode } from "@/types/anatomy";
 
@@ -25,13 +30,16 @@ const LAYERS: LayerMode[] = ["skin", "translucent", "dissected", "skeletal"];
 /**
  * Deep links from the World Hub and the Library:
  * ?focus=<organ> selects and frames a structure once the model has loaded,
+ * ?highlight=<organ>,<organ> highlights and frames several, ?tour=<id> starts a guided tour,
  * ?layer=<mode> sets the anatomical layer, ?tutor=1 opens the tutor,
- * ?gestures=1 opens the (consent-first) hand-tracking panel — it never starts the camera.
+ * ?gestures=1 opens the (consent-first) hand-tracking panel — it never starts the camera,
+ * ?back=<HUMANX page> shows a way back (in the top bar) to where the student came from.
  * Read once from the URL, so no Suspense boundary is needed for useSearchParams.
  */
 function useExplorerDeepLinks() {
   const loadedIds = useAnatomyStore((s) => s.loadedIds);
   const pendingFocus = useRef<string | null>(null);
+  const pendingHighlight = useRef<string[]>([]);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -40,8 +48,28 @@ function useExplorerDeepLinks() {
     if (q.get("tutor") === "1") useTutorStore.getState().setOpen(true);
     if (q.get("gestures") === "1") useGestureStore.getState().setPanelOpen(true);
     const focus = q.get("focus");
-    if (focus && ORGANS[focus]) pendingFocus.current = focus;
+    if (focus && Object.hasOwn(ORGANS, focus)) pendingFocus.current = focus;
+    pendingHighlight.current = (q.get("highlight") ?? "").split(",").filter((id) => Object.hasOwn(ORGANS, id));
+    const tour = q.get("tour");
+    if (tour && Object.hasOwn(TOURS, tour)) useGuideStore.getState().request({ tourId: tour as TourId, level: tourLevel(), step: Math.max(0, Number(q.get("step")) || 0) });
+    const unwatch = watchTutorHighlight();
+    return () => {
+      unwatch();
+      useGuideStore.getState().request(null); // left before it could start
+    };
   }, []);
+
+  useEffect(() => {
+    const ids = pendingHighlight.current.filter((id) => loadedIds.includes(id));
+    if (!ids.length) return;
+    pendingHighlight.current = [];
+    const s = useAnatomyStore.getState();
+    s.resetVisibility();
+    s.setLayerMode("dissected");
+    s.select(null);
+    setTutorHighlight(ids);
+    requestAnimationFrame(() => s.sendCamera({ type: "frame", organIds: ids, direction: [0.25, 0.08, 1] }));
+  }, [loadedIds]);
 
   useEffect(() => {
     const id = pendingFocus.current;
@@ -86,6 +114,16 @@ function ModelNotice() {
   );
 }
 
+/** How to move the model, for the pointer the student actually has. */
+function ControlsHint() {
+  const touch = useTouch();
+  return (
+    <p className="font-mono text-[10px] uppercase leading-[1.7] tracking-[0.14em] text-slate-400">
+      {touch ? "Drag rotate · Pinch zoom · Two fingers pan · Tap select" : "Drag rotate · Right-drag pan · Scroll zoom · Click select · Esc clear"}
+    </p>
+  );
+}
+
 export function BodyExplorer() {
   useExplorerDeepLinks();
   const viewportRef = useRef<HTMLElement>(null);
@@ -110,12 +148,13 @@ export function BodyExplorer() {
   }, []);
 
   return (
-    <div className="flex h-screen flex-col bg-ink-950">
+    // Small screens: the body first, then the inspector and the systems list below it; the page scrolls.
+    <div className="flex h-screen flex-col overflow-y-auto overflow-x-hidden bg-ink-950 lg:overflow-hidden">
       <TopNav />
-      <div className="flex min-h-0 flex-1">
+      <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
         <SystemsSidebar />
 
-        <main ref={viewportRef} className="relative min-w-0 flex-1 bg-ink-950" aria-label="3D anatomy viewport">
+        <main ref={viewportRef} className="relative h-[60vh] min-h-[380px] shrink-0 bg-ink-950 max-lg:order-1 lg:h-auto lg:min-w-0 lg:flex-1" aria-label="3D anatomy viewport">
           <AnatomyCanvas>
             <GestureBridge />
           </AnatomyCanvas>
@@ -127,24 +166,25 @@ export function BodyExplorer() {
           <div className="pointer-events-none absolute inset-0">
             <FocusTitle />
             <TourGuide />
-            <div className="absolute right-4 top-14">
+            <div className="absolute right-4 top-14 max-sm:left-4 max-sm:top-auto max-sm:bottom-16">
               <ModelNotice />
             </div>
             <GestureControl />
             <div className="absolute inset-x-0 bottom-4 flex justify-center">
               <CameraControlBar isFullscreen={isFullscreen} onToggleFullscreen={toggleFullscreen} />
             </div>
-            <div className="absolute left-4 top-3.5 flex flex-col gap-1.5">
-              <p className="font-mono text-[10px] uppercase leading-[1.7] tracking-[0.14em] text-slate-400">
-                Drag rotate · Right-drag pan · Scroll zoom · Click select · Esc clear
-              </p>
-              <ModelCredit className="pointer-events-auto max-w-[460px]" />
+            <div className="absolute left-4 top-3.5 flex max-w-[calc(100%-11rem)] flex-col gap-1.5 lg:max-w-none">
+              <ControlsHint />
+              <ModelCredit className="pointer-events-auto max-w-[460px] max-sm:hidden" />
             </div>
           </div>
         </main>
 
         <OrganInfoPanel />
+        {/* The model's licence credit, shown below the panels on phones (the viewport is too small for it). */}
+        <ModelCredit className="order-4 px-4 pb-6 pt-2 sm:hidden" />
       </div>
     </div>
   );
 }
+

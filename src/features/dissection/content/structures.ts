@@ -250,7 +250,7 @@ const NOTES: Record<string, StructureNotes> = {
       { term: "Brain stem", def: "Midbrain, pons and medulla; connects brain and spinal cord." },
     ],
     source: OS.cns,
-    modelNote: "Shows the cerebral cortex, cerebellum and brain stem. Deep nuclei, ventricles and meninges are not modelled.",
+    modelNote: "Shows the outer surface of the cerebral cortex, the cerebellum and the brain stem as one structure. Deep parts (thalamus, basal ganglia, ventricles) and the meninges are not included.",
   },
   spinal_cord: {
     beginner: "The spinal cord carries signals between the brain and the rest of the body.",

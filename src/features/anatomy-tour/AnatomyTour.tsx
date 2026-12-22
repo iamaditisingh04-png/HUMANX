@@ -125,7 +125,7 @@ export function AnatomyTour() {
           className="panel thin-scroll relative min-h-0 flex-1 overflow-y-auto border-line md:w-[420px] md:flex-none md:border-l"
           aria-label="Tour narrative"
         >
-          <div className="h-[30vh]" aria-hidden />
+          <div className="h-[6vh] md:h-[30vh]" aria-hidden />
           {TOUR_CHAPTERS.map((ch, i) => {
             const structures = ch.focus.filter((id) => loadedIds.includes(id));
             const active = i === chapter;
@@ -136,7 +136,7 @@ export function AnatomyTour() {
                   if (el) sectionRefs.current[i] = el;
                 }}
                 aria-labelledby={`tour-${ch.id}`}
-                className={`flex min-h-[70vh] flex-col justify-center px-8 transition-opacity duration-500 ${active ? "opacity-100" : "opacity-35"}`}
+                className={`flex min-h-[48vh] flex-col justify-center px-5 py-6 transition-opacity md:min-h-[70vh] md:px-8 md:py-0 duration-500 ${active ? "opacity-100" : "opacity-35"}`}
               >
                 <p className="section-label mb-3 flex items-center gap-2">
                   <span className="tabular-nums text-slate-600">{String(i + 1).padStart(2, "0")}</span>
@@ -179,7 +179,7 @@ export function AnatomyTour() {
               </section>
             );
           })}
-          <div className="h-[30vh]" aria-hidden />
+          <div className="h-[20vh] md:h-[30vh]" aria-hidden />
         </div>
       </div>
     </div>

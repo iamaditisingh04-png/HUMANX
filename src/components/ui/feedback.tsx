@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { AlertTriangle, RotateCw, type LucideIcon } from "lucide-react";
 import { ease } from "@/lib/motion";
 import { Button } from "./Button";
@@ -118,5 +119,31 @@ export function SkeletonHandoff({ loading, rows, children }: { loading: boolean;
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/**
+ * A feature that needs accounts, on a HUMANX site where accounts are not switched on. Says what still
+ * works without one, and keeps the operator's setup hint separate from the student's message.
+ */
+export function AccountsOff({ icon, title, why }: { icon?: LucideIcon; title: string; why: string }) {
+  return (
+    <EmptyState
+      icon={icon}
+      title={title}
+      action={
+        <>
+          <Link href="/explorer" className="inline-flex h-9 items-center rounded-control border border-line-strong px-3 text-[12.5px] text-slate-200 hover:border-accent/50">
+            Open the Body Explorer
+          </Link>
+          <Link href="/arena" className="inline-flex h-9 items-center rounded-control border border-line-strong px-3 text-[12.5px] text-slate-200 hover:border-accent/50">
+            Try the Challenge Arena
+          </Link>
+        </>
+      }
+    >
+      <p>{why} Accounts aren&apos;t switched on for this HUMANX site, so this part is unavailable. Everything else works without an account, and your progress is kept in this browser.</p>
+      <p className="mt-2 text-[12px] text-slate-500">Running HUMANX yourself? &ldquo;Setting up accounts&rdquo; in the README explains how to connect them.</p>
+    </EmptyState>
   );
 }

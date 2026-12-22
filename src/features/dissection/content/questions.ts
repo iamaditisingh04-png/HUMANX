@@ -33,7 +33,7 @@ const shuffle = <T>(a: readonly T[]) => {
 };
 
 /** What has to come off before a structure can be seen from the front. */
-function covering(id: string): string[] {
+export function covering(id: string): string[] {
   const { region } = ORGANS[id];
   const base = baseId(id);
   const out = ["skin"];
@@ -48,14 +48,14 @@ function covering(id: string): string[] {
 }
 
 /** Visible from the front once their covering is removed: fair targets for clicking. */
-const FINDABLE = [
+export const FINDABLE = [
   "skull", "brain", "clavicle_left", "clavicle_right", "humerus_left", "humerus_right", "biceps_brachii_left", "biceps_brachii_right",
   "lung_left", "lung_right", "heart", "liver", "stomach", "small_intestine", "large_intestine", "kidney_left", "kidney_right",
   "pelvis", "femur_left", "femur_right", "patella_left", "patella_right", "quadriceps_left", "quadriceps_right",
 ];
 
 /** Torso organs are shown in the context of the whole trunk; everything else fills the view. */
-const frameFor = (id: string) => (["Thorax", "Abdomen", "Trunk"].includes(ORGANS[id].region) ? ["rib_cage", "pelvis"] : [id]);
+export const frameFor = (id: string) => (["Thorax", "Abdomen", "Trunk"].includes(ORGANS[id].region) ? ["rib_cage", "pelvis"] : [id]);
 
 /** Name without the side, for questions where the side doesn't matter. */
 const plain = (id: string) => ORGANS[id].name.replace(/ \((Left|Right)\)$/, "");

@@ -21,7 +21,8 @@ import { useAnatomyStore } from "@/lib/store";
 import { useMedicalData } from "@/lib/medical/useMedicalData";
 import type { ConditionDetail, ResearchArticle } from "@/lib/medical/types";
 import type { SectionKey, SummaryBlock } from "@/lib/medical/summarySections";
-import { ExternalLink, SourceBlock } from "@/features/organ-inspector/ExternalReferences";
+import { ExternalLink, ResearchLabLink, SourceBlock } from "@/features/organ-inspector/ExternalReferences";
+import { topicForDisease } from "@/lib/research/anatomy";
 import { DiseaseSchematic } from "./DiseaseSchematic";
 
 export type DetailTab = "overview" | "compare" | "sources";
@@ -363,12 +364,15 @@ function SourcesTab({ profile }: { profile: DiseaseProfile }) {
           </li>
         ))}
       </ul>
+      <ResearchLabLink href={topicForDisease(profile.id) ? `/research?topic=${topicForDisease(profile.id)!.id}` : null} />
       <SourceBlock title="Recent PubMed reviews" state={research.state} retry={research.retry} empty="No PubMed reviews matched.">
         {(items) => (
           <ul className="flex flex-col gap-2.5">
             {items.map((a) => (
               <li key={a.pmid}>
-                <ExternalLink href={a.url}>{a.title}</ExternalLink>
+                <Link href={`/research/paper/pmid-${a.pmid}`} className="text-[12.5px] leading-snug text-slate-200 hover:text-accent">
+                  {a.title}
+                </Link>
                 <p className="mt-0.5 font-mono text-[10.5px] tracking-wide text-slate-600">
                   {[a.authors, a.journal, a.year].filter(Boolean).join(" · ")} · PMID {a.pmid}
                 </p>
@@ -382,7 +386,7 @@ function SourcesTab({ profile }: { profile: DiseaseProfile }) {
         <li>• The full MedlinePlus text is fetched live and shown unchanged, with attribution. Responses are cached for up to a day.</li>
         <li>• Summaries, mechanism stages and the organ mapping are written by HUMANX from these pages. For NCBI Bookshelf, the chapter abstract was used.</li>
         <li>• Simulations are HUMANX drawings with idealised values. They are not taken from these sources and show no patient data.</li>
-        <li>• Research reviews are listed for further reading; HUMANX does not summarise them.</li>
+        <li>• Research reviews are listed for further reading and open in the Research Lab, where the record is shown as the source gives it.</li>
       </ul>
     </div>
   );

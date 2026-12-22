@@ -9,7 +9,8 @@ interface MedicalQuery {
   mesh: string;
 }
 
-const Q: Record<string, MedicalQuery> = {
+/** Exported for the Research Lab, which maps MeSH headings back to structures. */
+export const MEDICAL_QUERIES: Readonly<Record<string, MedicalQuery>> = {
   skin: { topic: "skin conditions", mesh: '"Skin"[majr]' },
   skull: { topic: "head injuries", mesh: '"Skull"[majr]' },
   teeth: { topic: "tooth disorders", mesh: '"Tooth"[majr]' },
@@ -52,8 +53,8 @@ function baseId(id: string) {
 
 export function medicalQueryFor(organId: string, fallbackName: string): MedicalQuery {
   return (
-    Q[organId] ??
-    Q[baseId(organId)] ?? {
+    MEDICAL_QUERIES[organId] ??
+    MEDICAL_QUERIES[baseId(organId)] ?? {
       topic: fallbackName.replace(/\b(left|right)\b|\(.*?\)/gi, "").trim(),
       mesh: `"${fallbackName.replace(/["()]/g, "")}"[tiab]`,
     }

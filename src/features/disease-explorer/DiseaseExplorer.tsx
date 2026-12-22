@@ -234,6 +234,16 @@ export function DiseaseExplorer() {
 
   useEffect(() => {
     useLabStore.getState().loadProgress();
+    // Deep links from learning paths and courses: ?panel=<learn|investigate|tour|challenge>, ?compare=1
+    // (healthy beside affected, only for conditions with a mechanism view).
+    const q = new URLSearchParams(window.location.search);
+    const p = q.get("panel");
+    if (p === "learn" || p === "investigate" || p === "tour" || p === "challenge") useLabStore.getState().setPanel(p);
+    const id = getProfile(q.get("id"))?.id;
+    if (q.get("compare") === "1" && id && PATHOLOGY[id].simulation) {
+      useLabStore.getState().setView("mechanism");
+      useLabStore.getState().setMode("compare");
+    }
     return () => {
       const lab = useLabStore.getState();
       lab.openCondition();

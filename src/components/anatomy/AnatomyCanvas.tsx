@@ -58,8 +58,10 @@ export function ModelWithFallback() {
  * Self-contained 3D viewport. Knows nothing about the page layout — only the store.
  * `children` lets a feature add scene-level behaviour (e.g. the tour's scroll camera rig).
  * `paused` stops rendering (the scene stays loaded) while another view covers it.
+ * `immersive` drops the reference grid, travels the camera cinematically and allows closer views.
+ * `xr` is for an AR session on this same renderer: no background, fog, floor or post-processing, so the room shows through.
  */
-export default function AnatomyCanvas({ children, paused = false }: { children?: ReactNode; paused?: boolean }) {
+export default function AnatomyCanvas({ children, paused = false, immersive = false, xr = false }: { children?: ReactNode; paused?: boolean; immersive?: boolean; xr?: boolean }) {
   const autoRotate = useAnatomyStore((s) => s.autoRotate);
 
   return (
@@ -75,10 +77,14 @@ export default function AnatomyCanvas({ children, paused = false }: { children?:
       }}
     >
       {/* Graphite tinted towards midnight blue; the halo behind the model adds depth. */}
-      <color attach="background" args={["#090c13"]} />
-      <fog attach="fog" args={["#090c13", 6, 13]} />
-      <StageBackdrop />
-      <CursorLight />
+      {!xr && (
+        <>
+          <color attach="background" args={["#090c13"]} />
+          <fog attach="fog" args={["#090c13", 6, 13]} />
+          <StageBackdrop />
+          <CursorLight />
+        </>
+      )}
 
       {/* Studio lighting: soft neutral key, cool fill, subdued rim. */}
       <hemisphereLight args={["#e6ecf2", "#1a1612", 0.55]} />
@@ -107,11 +113,11 @@ export default function AnatomyCanvas({ children, paused = false }: { children?:
 
       <ModelWithFallback />
 
-      <mesh rotation-x={-Math.PI / 2} receiveShadow position-y={-0.001}>
+      {!xr && <mesh rotation-x={-Math.PI / 2} receiveShadow position-y={-0.001}>
         <circleGeometry args={[1.6, 64]} />
         <shadowMaterial opacity={0.5} />
-      </mesh>
-      <Grid
+      </mesh>}
+      {!immersive && !xr && <Grid
         infiniteGrid
         cellSize={0.1}
         sectionSize={0.5}
@@ -121,29 +127,30 @@ export default function AnatomyCanvas({ children, paused = false }: { children?:
         sectionColor="#22304a"
         fadeDistance={7}
         fadeStrength={2.5}
-      />
+      />}
       <LabelTracker />
 
       <OrbitControls
         makeDefault
+        enabled={!xr}
         target={HOME_TARGET.toArray()}
         enableDamping
         dampingFactor={0.08}
-        minDistance={0.25}
+        minDistance={immersive ? 0.14 : 0.25}
         maxDistance={6}
         maxPolarAngle={Math.PI * 0.92}
         autoRotate={autoRotate}
         autoRotateSpeed={0.8}
       />
-      <CameraController />
+      <CameraController cinematic={immersive} />
       {children}
 
-      <EffectComposer multisampling={0} enableNormalPass={false}>
+      {!xr && <EffectComposer multisampling={0} enableNormalPass={false}>
         <N8AO aoRadius={0.12} distanceFalloff={0.6} intensity={2.2} quality="medium" halfRes />
         <SMAA />
         <Vignette offset={0.32} darkness={0.55} />
         <ToneMapping mode={ToneMappingMode.AGX} />
-      </EffectComposer>
+      </EffectComposer>}
     </Canvas>
   );
 }

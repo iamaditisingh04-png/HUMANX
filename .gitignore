@@ -37,3 +37,6 @@ desktop.ini
 .claude/settings.local.json
 .tmp-*
 .vercel
+# The example file has placeholders only and is meant to be committed.
+!.env.example
+/.next-verify/

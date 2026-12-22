@@ -81,7 +81,7 @@ export function SystemsSidebar() {
     <aside
       ref={scrollRef}
       data-receded={!!selectedId}
-      className="panel thin-scroll hx-recede z-10 flex w-[264px] shrink-0 flex-col overflow-y-auto border-r border-line"
+      className="panel thin-scroll hx-recede z-10 flex w-full shrink-0 flex-col border-line max-lg:order-3 max-lg:border-t lg:w-[264px] lg:overflow-y-auto lg:border-r"
       aria-label="Anatomical systems"
     >
       <div className="sticky top-0 z-10 border-b border-line bg-ink-900 px-3 pb-3 pt-3.5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/features/progress/recorder";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Compass } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -132,6 +133,7 @@ export function PathologyTour({ profile, onChoose }: { profile: DiseaseProfile |
           onExit={leave}
           onFinish={() => {
             useLabStore.getState().finishTour(profile.id);
+            track({ kind: "pathology_tour_completed", ref: profile.id, world: "pathology" });
             toast(`Tour complete: ${profile.name}`);
             leave();
           }}

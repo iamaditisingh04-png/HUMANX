@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import type { HandSample } from "./calibration";
 import type { Gesture } from "./handGestures";
 
 /**
@@ -56,6 +57,8 @@ interface GestureState {
   fps: number;
   showPreview: boolean;
   settings: GestureSettings;
+  calibrating: boolean;
+  setCalibrating: (on: boolean) => void;
   setPanelOpen: (open: boolean) => void;
   setStatus: (status: CameraStatus, error?: string | null) => void;
   setPermission: (permission: CameraPermission) => void;
@@ -65,6 +68,17 @@ interface GestureState {
   updateSettings: (patch: Partial<GestureSettings>) => void;
   toggleGesture: (key: keyof GestureToggles) => void;
 }
+
+/** Measurements for calibration only: numbers, never images, and thrown away when it ends. */
+export const gestureSample = {
+  list: [] as HandSample[],
+  push(s: HandSample | null) {
+    if (s) this.list.push(s);
+  },
+  clear() {
+    this.list = [];
+  },
+};
 
 export const useGestureStore = create<GestureState>((set) => ({
   panelOpen: false,
@@ -77,6 +91,11 @@ export const useGestureStore = create<GestureState>((set) => ({
   fps: 0,
   showPreview: false,
   settings: DEFAULT_SETTINGS,
+  calibrating: false,
+  setCalibrating: (calibrating) => {
+    gestureSample.clear();
+    set({ calibrating });
+  },
   setPanelOpen: (panelOpen) => set({ panelOpen }),
   setStatus: (status, error = null) => set({ status, error }),
   setPermission: (permission) => set((s) => (s.permission === permission ? s : { permission })),

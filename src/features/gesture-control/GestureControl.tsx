@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, ChevronDown, Grab, Hand, HandFist, MousePointer2, ShieldCheck, X, type LucideIcon } from "lucide-react";
-import { HandTracker } from "./handTracker";
+import { CalibrationPanel } from "./CalibrationPanel";
+import { HandTracker, releaseLandmarker } from "./handTracker";
 import {
   CAMERA_ACTIVE,
   DEFAULT_SETTINGS,
@@ -91,16 +92,20 @@ function GestureCursor() {
           pinch ? "h-4 w-4 border-cyan-200 bg-accent-strong/60" : paused ? "h-6 w-6 border-dashed border-slate-500" : "h-7 w-7 border-slate-300/70 bg-white/5"
         }`}
       />
+      {/* The recognised gesture, in words, beside the hand. */}
+      {gesture !== "neutral" && gesture !== "none" && (
+        <span className="absolute left-full top-1/2 ml-2 -translate-y-1/2 whitespace-nowrap rounded-xs bg-ink-950/85 px-2 py-1 text-[12px] text-slate-100">{GESTURE_LABEL[gesture]}</span>
+      )}
     </div>
   );
 }
 
 /**
- * Hand-tracking control panel for the explorer.
+ * Hand-tracking control panel, shared by the Body Explorer and Immersive Mode.
  * Privacy rules enforced here and in HandTracker:
  * - the camera is requested only from the "Enable hand tracking" click, after the explanation;
  * - after a denial it is never requested again until the browser setting changes;
- * - every track stops on "Disable", on page hide, and when the explorer unmounts;
+ * - every track stops on "Disable", on page hide, and when the page is left;
  * - frames stay in memory for on-device inference only — nothing is recorded, stored or uploaded.
  */
 export function GestureControl() {
@@ -131,7 +136,9 @@ export function GestureControl() {
     return () => {
       window.removeEventListener("pagehide", onPageHide);
       unwatch();
-      tracker.stop(); // leaving the explorer always releases the camera
+      tracker.stop(); // leaving the page always releases the camera
+      releaseLandmarker();
+      useGestureStore.getState().setCalibrating(false);
       trackerRef.current = null;
     };
   }, []);
@@ -197,7 +204,7 @@ export function GestureControl() {
               <span className={`h-1.5 w-1.5 rounded-full ${cameraOn ? "animate-pulse bg-red-400" : "bg-slate-600"}`} />
               {cameraOn ? "Camera on" : "Camera off"}
             </span>
-            <button type="button" onClick={() => setPanelOpen(false)} aria-label="Close hand tracking panel" className="text-slate-500 hover:text-slate-200">
+            <button type="button" onClick={() => setPanelOpen(false)} aria-label="Close hand tracking panel" className="-mr-1.5 grid h-7 w-7 place-items-center rounded-control text-slate-500 hover:bg-white/[0.06] hover:text-slate-200">
               <X size={13} />
             </button>
           </div>
@@ -239,7 +246,7 @@ export function GestureControl() {
                   <ShieldCheck size={13} className="mt-px shrink-0 text-emerald-300/80" /> Nothing is recorded, stored or uploaded.
                 </li>
                 <li className="flex gap-2">
-                  <ShieldCheck size={13} className="mt-px shrink-0 text-emerald-300/80" /> The camera turns off when you disable it or leave the explorer.
+                  <ShieldCheck size={13} className="mt-px shrink-0 text-emerald-300/80" /> The camera turns off when you disable it or leave this page.
                 </li>
               </ul>
               <button
@@ -342,6 +349,8 @@ export function GestureControl() {
               </ul>
             )}
           </div>
+
+          {status === "running" && <CalibrationPanel />}
 
           {cameraOn && (
             <div role="group" aria-labelledby="gesture-sensitivity" className="mt-3 border-t border-line pt-2.5">

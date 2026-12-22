@@ -1,5 +1,9 @@
 import type { CheckQuestion } from "@/components/ui/QuestionCard";
-import type { LayerMode } from "@/types/anatomy";
+import { SYSTEM_BY_ID } from "@/data/systems";
+import { notesFor } from "@/features/dissection/content/structures";
+import { SIM_BY_ID } from "@/features/living-human/content";
+import type { SimId } from "@/features/living-human/simStore";
+import type { LayerMode, SystemId } from "@/types/anatomy";
 
 /**
  * Guided-tour script. Each step frames `focus`, highlights it and selects `select`
@@ -15,6 +19,8 @@ export interface TourStep {
   layer: LayerMode;
   direction?: [number, number, number];
   zoom?: number;
+  /** Structures taken away for this step, so the camera can look past them. */
+  hide?: string[];
   beginner: string;
   advanced: string;
   /** A knowledge check instead of text; the tour waits for an answer. */
@@ -205,3 +211,261 @@ export const TOUR_STEPS: TourStep[] = [
     },
   },
 ];
+
+// ── Tours of one system, built from the steps above plus the pathways that join them.
+
+export type TourId = "full" | "cardiovascular" | "respiratory" | "nervous" | "digestive" | "urinary" | "skeletal" | "muscular" | "inside";
+
+export interface Tour {
+  id: TourId;
+  title: string;
+  steps: TourStep[];
+}
+
+const chapter = (name: string) => TOUR_STEPS.filter((s) => s.chapter === name);
+const check = (title: string) => TOUR_STEPS.filter((s) => s.title === title && s.question);
+/** A multiple-choice check taken from a Living Human lesson, so its wording and answer have one source. */
+const lesson = (sim: SimId, i: number, title: string): TourStep => ({
+  chapter: "Knowledge check",
+  title,
+  focus: [],
+  select: null,
+  layer: "dissected",
+  direction: [0, 0.05, 1],
+  beginner: "",
+  advanced: "",
+  question: { kind: "choice", ...SIM_BY_ID[sim].beginner.quiz[i] },
+});
+/** A stop whose text is the structure's dissection note. */
+const stop = (part: string, title: string, focus: string[], layer: LayerMode, direction: [number, number, number]): TourStep => {
+  const n = notesFor(focus[0])!;
+  return { chapter: part, title, focus, layer, direction, beginner: n.beginner, advanced: n.advanced };
+};
+const intro = (system: SystemId, focus: string[], beginner: string, advanced: string, layer: LayerMode = "dissected"): TourStep => ({
+  chapter: "Introduction",
+  title: `The ${SYSTEM_BY_ID[system].name.toLowerCase()} system`,
+  focus,
+  select: null,
+  layer,
+  direction: [0.2, 0.05, 1],
+  beginner,
+  advanced,
+});
+
+/** A stop seen from close by, with what is in the way taken out. Text is the structure's note, plus where it sits. */
+const inside = (part: string, title: string, focus: string[], hide: string[], direction: [number, number, number], zoom: number): TourStep => {
+  const n = notesFor(focus[0])!;
+  return { chapter: part, title, focus, hide, layer: "dissected", direction, zoom, beginner: `${n.beginner} ${n.relations}`, advanced: `${n.advanced} ${n.relations}` };
+};
+
+export const TOURS: Record<TourId, Tour> = {
+  full: { id: "full", title: "The human body", steps: TOUR_STEPS },
+  cardiovascular: {
+    id: "cardiovascular",
+    title: "The cardiovascular system",
+    steps: [
+      intro(
+        "cardiovascular",
+        ["heart", "aorta"],
+        "Your heart and blood vessels are a delivery service. Blood carries oxygen and nutrients to every part of the body, and carries waste away.",
+        "The cardiovascular system is a pump and two circuits in series. This model contains the heart and the aorta. Veins and smaller arteries are not modelled.",
+      ),
+      ...chapter("Heart & circulatory system").filter((s) => s.title === "Heart"),
+      {
+        chapter: "The circulation pathway",
+        title: "To the lungs and back",
+        focus: ["heart", "lung_left", "lung_right"],
+        select: null,
+        layer: "dissected",
+        direction: [0.15, 0.08, 1],
+        beginner: "Blood that has given up its oxygen returns to the right side of the heart. The right ventricle pumps it to the lungs, where it picks up oxygen. It then returns to the left side of the heart.",
+        advanced: "Right atrium → right ventricle → pulmonary arteries → alveolar capillaries → pulmonary veins → left atrium. Gases cross by diffusion. The pulmonary vessels are not in this model.",
+      },
+      ...chapter("Heart & circulatory system").filter((s) => s.title === "Aorta"),
+      {
+        chapter: "The circulation pathway",
+        title: "Around the body",
+        focus: ["heart", "aorta", "kidney_left", "kidney_right", "liver"],
+        select: null,
+        layer: "dissected",
+        direction: [0.3, 0.05, 1],
+        beginner: "From the aorta, smaller arteries take blood to every organ. Oxygen moves into the tissues, and veins bring the blood back to the heart to start again.",
+        advanced: "Aorta → arteries → arterioles → capillaries → venules → veins → venae cavae → right atrium. The kidneys and liver are shown here as two of the many organs the aorta supplies.",
+      },
+      lesson("circulation", 0, "Where does oxygen enter?"),
+      lesson("circulation", 1, "Which chamber?"),
+    ],
+  },
+  respiratory: {
+    id: "respiratory",
+    title: "The respiratory system",
+    steps: [
+      intro(
+        "respiratory",
+        ["trachea", "lung_left", "lung_right"],
+        "The respiratory system brings air in, passes oxygen to the blood and gets rid of carbon dioxide.",
+        "Conducting airways deliver air to the alveoli, where gas exchange takes place. This model contains the trachea and lungs. The larynx, bronchi and diaphragm are not modelled.",
+      ),
+      ...chapter("Lungs & respiratory system"),
+      {
+        chapter: "How breathing works",
+        title: "Moving air",
+        focus: ["rib_cage", "lung_left", "lung_right"],
+        select: null,
+        layer: "dissected",
+        direction: [0.3, 0.05, 1],
+        beginner: "When you breathe in, the diaphragm moves down and the ribs lift. The chest gets bigger, so air flows in. When the muscles relax, air flows out.",
+        advanced: "Enlarging the thoracic cavity lowers intrapulmonary pressure below atmospheric pressure, so air flows in (Boyle's law). Quiet expiration is passive elastic recoil.",
+      },
+      lesson("breathing", 0, "Breathing in"),
+      lesson("breathing", 1, "Breathing out"),
+    ],
+  },
+  nervous: {
+    id: "nervous",
+    title: "The nervous system",
+    steps: [
+      intro(
+        "nervous",
+        ["brain", "vertebral_column"],
+        "The nervous system is how your body senses, decides and reacts. Signals travel between the brain and the rest of the body.",
+        "The central nervous system is the brain and spinal cord. This model contains the brain only. The spinal cord and nerves are not modelled.",
+        "translucent",
+      ),
+      ...chapter("Brain & nervous system"),
+      {
+        chapter: "The signal pathway",
+        title: "Where the spinal cord runs",
+        focus: ["vertebral_column", "brain"],
+        select: "vertebral_column",
+        layer: "translucent",
+        direction: [0.9, 0.1, -0.5],
+        beginner: "The spinal cord runs from the brain down through a canal in the spine. You cannot see it here because it is not in this model, but the bones show its route.",
+        advanced: "The cord leaves the skull through the foramen magnum and runs in the vertebral canal to about L1–L2. It is shorter than the vertebral column; below it, the nerve roots continue as the cauda equina. The cord itself is not in this model.",
+      },
+      {
+        chapter: "The signal pathway",
+        title: "From thought to movement",
+        focus: ["brain", "biceps_brachii_left"],
+        select: null,
+        layer: "dissected",
+        direction: [0.5, 0.1, 1],
+        beginner: "To bend your elbow, the brain sends a signal down the spinal cord and along a nerve to the biceps. The muscle pulls, and your arm moves.",
+        advanced: "Upper motor neurons from the primary motor cortex descend in the corticospinal tract. Most cross in the medulla, then synapse on lower motor neurons in the ventral horn, which reach the muscle.",
+      },
+      lesson("neural", 0, "Crossing a synapse"),
+      lesson("neural", 1, "A quick reflex"),
+    ],
+  },
+  digestive: {
+    id: "digestive",
+    title: "The digestive system",
+    steps: [
+      intro(
+        "digestive",
+        ["esophagus", "stomach", "liver", "pancreas", "small_intestine", "large_intestine"],
+        "The digestive system breaks food into pieces small enough for your blood to carry, and gets rid of what is left.",
+        "The alimentary canal runs from mouth to anus, with accessory organs that release bile and enzymes into it. The gallbladder, ileum and rectum are not in this model.",
+      ),
+      ...chapter("Digestive system"),
+      ...check("Follow the food"),
+    ],
+  },
+  urinary: {
+    id: "urinary",
+    title: "The urinary system",
+    steps: [
+      intro(
+        "urinary",
+        ["kidney_left", "kidney_right", "urinary_bladder"],
+        "The urinary system cleans the blood and removes waste and extra water as urine.",
+        "The kidneys filter plasma and adjust its water, salts and pH. Ureters carry urine to the bladder. The ureters and urethra are not in this model.",
+      ),
+      ...chapter("Kidneys & urinary system"),
+      {
+        chapter: "Beyond urine",
+        title: "Kidneys and blood pressure",
+        focus: ["kidney_left", "kidney_right", "aorta", "heart"],
+        select: null,
+        layer: "dissected",
+        direction: [0.3, 0.05, 1],
+        beginner: "The kidneys also help control blood pressure. By keeping or releasing water and salt, they change how much fluid is in the blood.",
+        advanced: "When blood pressure falls, the kidneys release renin, which leads to angiotensin II (vasoconstriction) and aldosterone (more Na⁺ reabsorption). Both raise blood pressure.",
+      },
+      ...check("Find the filter"),
+    ],
+  },
+  skeletal: {
+    id: "skeletal",
+    title: "The skeleton",
+    steps: [
+      intro(
+        "skeletal",
+        ["skull", "vertebral_column", "rib_cage", "pelvis"],
+        "Your skeleton holds you up, protects soft organs and gives your muscles something to pull on.",
+        "Bones support the body, protect organs, act as levers for muscles, store minerals and hold the red marrow that makes blood cells.",
+        "skeletal",
+      ),
+      stop("Head and trunk", "Skull", ["skull"], "skeletal", [0.8, 0.1, 1]),
+      stop("Head and trunk", "Vertebral column", ["vertebral_column"], "skeletal", [0.9, 0.05, -0.6]),
+      stop("Head and trunk", "Rib cage", ["rib_cage"], "skeletal", [0.4, 0.05, 1]),
+      stop("Arms", "Clavicle", ["clavicle_left", "clavicle_right"], "skeletal", [0.2, 0.3, 1]),
+      stop("Arms", "Humerus", ["humerus_left"], "skeletal", [0.6, 0.05, 1]),
+      stop("Legs", "Pelvis", ["pelvis"], "skeletal", [0.3, 0.15, 1]),
+      stop("Legs", "Femur", ["femur_left"], "skeletal", [0.5, 0.05, 1]),
+      {
+        chapter: "Knowledge check",
+        title: "Find the longest bone",
+        focus: [],
+        select: null,
+        layer: "skeletal",
+        direction: [0, 0.05, 1],
+        beginner: "",
+        advanced: "",
+        question: { kind: "find", q: "Find the longest and strongest bone in the body.", target: ["femur_left", "femur_right"], explain: "The femur, or thigh bone, runs from the hip to the knee." },
+      },
+    ],
+  },
+  muscular: {
+    id: "muscular",
+    title: "Muscles and movement",
+    steps: [
+      intro(
+        "muscular",
+        ["biceps_brachii_left", "biceps_brachii_right", "quadriceps_left", "quadriceps_right"],
+        "Skeletal muscles move your body by pulling on bones. This model has two of them on each side: the biceps and the quadriceps.",
+        "Skeletal muscles cross joints and act on bones as levers. Only biceps brachii and quadriceps femoris are in this model, so the muscles that oppose them are missing.",
+      ),
+      stop("The arm", "Biceps brachii", ["biceps_brachii_left"], "dissected", [0.6, 0.05, 1]),
+      stop("The leg", "Quadriceps femoris", ["quadriceps_left"], "dissected", [0.4, 0.05, 1]),
+      stop("The leg", "Patella", ["patella_left", "quadriceps_left"], "dissected", [0.4, 0.05, 1]),
+      lesson("muscle", 0, "How muscles work"),
+    ],
+  },
+  inside: {
+    id: "inside",
+    title: "A journey inside the body",
+    steps: [
+      {
+        chapter: "Going in",
+        title: "The surface",
+        focus: ["skin"],
+        select: null,
+        layer: "skin",
+        direction: [0.15, 0.04, 1],
+        beginner: notesFor("skin")!.beginner,
+        advanced: notesFor("skin")!.advanced,
+      },
+      inside("Inside the chest", "Through the ribs", ["rib_cage"], [], [0.35, 0.1, 1], 0.62),
+      inside("Inside the chest", "Between the lungs", ["lung_left", "lung_right"], ["rib_cage"], [0, 0.12, 1], 0.6),
+      inside("Inside the chest", "Face to face with the heart", ["heart"], ["rib_cage", "lung_left", "lung_right"], [0.35, 0.2, 1], 0.72),
+      inside("Inside the chest", "Along the aorta", ["aorta"], ["rib_cage", "lung_left", "lung_right"], [0.9, 0.15, 0.6], 0.7),
+      inside("Inside the abdomen", "Under the liver", ["liver"], ["rib_cage"], [-0.5, -0.35, 1], 0.7),
+      inside("Inside the abdomen", "Around the stomach", ["stomach"], ["rib_cage", "liver"], [0.55, 0.1, 1], 0.75),
+      inside("Inside the abdomen", "The small intestine", ["small_intestine"], ["rib_cage"], [0.2, 0.15, 1], 0.7),
+      inside("Out through the back", "The kidneys from behind", ["kidney_left", "kidney_right"], ["rib_cage"], [0.35, 0.1, -1], 0.85),
+      inside("Out through the back", "Along the spine", ["vertebral_column"], [], [0.7, 0.08, -1], 0.7),
+      { ...check("Find the filter")[0], title: "Find the filter" },
+    ],
+  },
+};

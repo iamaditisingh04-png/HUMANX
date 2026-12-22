@@ -10,6 +10,8 @@ interface Request {
   /** Names the action, e.g. "Clear progress" (never just "OK"). */
   confirm: string;
   cancel?: string;
+  /** "go" for moving on; the default "danger" is for losing or deleting something. */
+  tone?: "danger" | "go";
   resolve: (ok: boolean) => void;
 }
 const useConfirm = create<{ request: Request | null }>(() => ({ request: null }));
@@ -56,7 +58,7 @@ export function ConfirmHost() {
           {/* The safe choice comes first and takes focus; the destructive one sits apart. */}
           <div className="mt-5 flex items-center justify-between gap-3">
             <Button onClick={() => answer(false)}>{request.cancel ?? "Keep it"}</Button>
-            <Button variant="danger" onClick={() => answer(true)}>
+            <Button variant={request.tone === "go" ? "primary" : "danger"} onClick={() => answer(true)}>
               {request.confirm}
             </Button>
           </div>

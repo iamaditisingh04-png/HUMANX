@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/features/progress/recorder";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Microscope, RotateCcw, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -174,11 +175,13 @@ export function Investigate({ profile, onChoose }: { profile: DiseaseProfile | n
   const answer = (ok: boolean) => {
     useLabStore.getState().setQuiz(false); // names and numbers come back with the explanation
     setAnswers((a) => [...a, ok]);
+    track({ kind: "answered", ref: `pathology:investigate:${profile.id}:${at}`, correct: ok, world: "pathology" });
   };
   const next = () => {
     if (at + 1 >= quiz.length) {
       useLabStore.getState().setQuiz(false);
       useLabStore.getState().finishInvestigation(profile.id, score / quiz.length);
+      track({ kind: "investigation_completed", ref: profile.id, score: score / quiz.length, world: "pathology" });
       toast(`Investigation complete: ${profile.name}`);
     }
     setAt(at + 1);

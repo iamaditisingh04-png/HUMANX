@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Clock, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock, KeyRound, Lock, Sparkles } from "lucide-react";
 import { STATUS_LABEL, WORLDS, type World } from "@/data/worlds";
 import { CrossfadeIcon } from "@/components/ui/motion/CrossfadeIcon";
 import { ease, spring } from "@/lib/motion";
@@ -14,14 +14,14 @@ export const centerOf = (el: Element): [number, number] => {
   return [r.left + r.width / 2, r.top + r.height / 2];
 };
 
-const STATUS_ICON = { available: Sparkles, partial: Clock, planned: Lock } as const;
+const STATUS_ICON = { available: Sparkles, setup: KeyRound, partial: Clock, planned: Lock } as const;
 
 export function StatusTag({ world }: { world: World }) {
   const Icon = STATUS_ICON[world.status];
   const tone =
     world.status === "available"
       ? "border-cyan-200/25 text-cyan-100/90"
-      : world.status === "partial"
+      : world.status === "partial" || world.status === "setup"
         ? "border-amber-200/20 text-amber-100/75"
         : "border-white/10 text-slate-500";
   return (
@@ -63,8 +63,8 @@ export function WorldIndex({
   return (
     <nav aria-label="HUMANX worlds" onMouseLeave={() => activate(null)}>
       <p className="mb-3 flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.24em] text-slate-500">
-        <span>Seven worlds</span>
-        <span className="text-slate-600">{WORLDS.filter((w) => w.status !== "planned").length} open</span>
+        <span>{WORLDS.length} worlds</span>
+        <span className="text-slate-600">{WORLDS.filter((w) => w.status === "available").length} open here</span>
       </p>
       <ul className="flex flex-col gap-1">
         {WORLDS.map((w, i) => {

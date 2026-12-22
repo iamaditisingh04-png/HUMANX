@@ -13,7 +13,11 @@ export const tissueGlow = new Map<string, { color: THREE.Color; intensity: numbe
  * highlighted structures (1 = default); Living Human lowers it so tissue keeps its colour
  * while it moves. Callers restore the default on unmount.
  */
-export const tissueStyle = { highlightEmissive: 1 };
+export const tissueStyle: {
+  highlightEmissive: number;
+  /** A band of light at one height across the whole body (the opening sequence). Null = off. */
+  scan: { y: number; min: number; max: number } | null;
+} = { highlightEmissive: 1, scan: null };
 
 /**
  * Dissection Lab overrides. While `active`, each structure's opacity is multiplied by its entry

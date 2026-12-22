@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/features/progress/recorder";
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight, RotateCcw, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -103,6 +104,7 @@ export function Challenges({ profile, onShow }: { profile: DiseaseProfile | null
   };
   const record = (kind: ChallengeKind) => (ok: boolean) => {
     useLabStore.getState().recordAnswer(kind, ok);
+    if (question) track({ kind: "answered", ref: `pathology:${kind}:${question.diseaseId}`, correct: ok, world: "pathology" });
     useLabStore.getState().setQuiz(false);
     setResults((r) => [...r, ok]);
   };

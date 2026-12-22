@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import { prefersReducedMotion } from "@/lib/motion";
 import { useAnatomyStore } from "@/lib/store";
 
 export const HOME_POSITION = new THREE.Vector3(0, 1.0, 3.6);
@@ -15,12 +16,18 @@ let handledNonce = 0;
 /**
  * Turns store camera commands into smooth OrbitControls transitions.
  * Any user drag cancels an in-flight transition.
+ * `cinematic` travels around the body instead of straight through it, and eases in as well as out.
  */
-export function CameraController() {
+export function CameraController({ cinematic = false }: { cinematic?: boolean }) {
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const goal = useRef<{ pos: THREE.Vector3; target: THREE.Vector3 } | null>(null);
+  /** Seconds since the current move began, and whether it answers a key or button directly. */
+  const move = useRef({ age: 0, direct: false });
+  const reduced = useMemo(() => prefersReducedMotion(), []);
+
+  const { from, to, offset } = useMemo(() => ({ from: new THREE.Spherical(), to: new THREE.Spherical(), offset: new THREE.Vector3() }), []);
 
   useEffect(() => {
     if (!controls) return;
@@ -33,6 +40,7 @@ export function CameraController() {
     if (!controls) return;
     const run = (cmd: NonNullable<ReturnType<typeof useAnatomyStore.getState>["cameraCommand"]>) => {
         handledNonce = Math.max(handledNonce, cmd.nonce);
+        move.current = { age: 0, direct: cmd.type === "orbit" || cmd.type === "zoom" };
         const target = controls.target.clone();
         const offset = camera.position.clone().sub(target);
         const dist = offset.length();
@@ -102,9 +110,22 @@ export function CameraController() {
   useFrame((_, delta) => {
     const g = goal.current;
     if (!g || !controls) return;
-    const t = 1 - Math.exp(-delta * 6);
-    camera.position.lerp(g.pos, t);
-    controls.target.lerp(g.target, t);
+    if (!cinematic) {
+      const t = 1 - Math.exp(-delta * 6);
+      camera.position.lerp(g.pos, t);
+      controls.target.lerp(g.target, t);
+    } else {
+      const m = move.current;
+      m.age += delta;
+      const rate = m.direct ? 7 : 3 * THREE.MathUtils.smoothstep(m.age, 0, 0.9);
+      const t = reduced ? 1 : 1 - Math.exp(-Math.min(delta, 0.1) * rate);
+      from.setFromVector3(offset.copy(camera.position).sub(controls.target));
+      to.setFromVector3(offset.copy(g.pos).sub(g.target));
+      const turn = THREE.MathUtils.euclideanModulo(to.theta - from.theta + Math.PI, Math.PI * 2) - Math.PI;
+      from.set(from.radius + (to.radius - from.radius) * t, from.phi + (to.phi - from.phi) * t, from.theta + turn * t);
+      controls.target.lerp(g.target, t);
+      camera.position.setFromSpherical(from).add(controls.target);
+    }
     controls.update();
     if (camera.position.distanceTo(g.pos) < 0.002 && controls.target.distanceTo(g.target) < 0.002) {
       goal.current = null;

@@ -274,7 +274,7 @@ export const SEQUENCES: Sequence[] = [
       },
       {
         title: "Inside: the brain",
-        text: "Fading the skull shows the brain almost completely filling the cranial cavity.",
+        text: "The brain almost completely fills the cranial cavity. Its largest part, the cerebrum, is folded into ridges (gyri) and grooves (sulci), and a deep fissure divides it into left and right hemispheres.",
         relation: "The cerebrum sits on top, with the cerebellum below it at the back.",
         hide: ["skin", "teeth"],
         highlight: ["brain"],
@@ -283,8 +283,8 @@ export const SEQUENCES: Sequence[] = [
         zoom: 1.5,
       },
       {
-        title: "The brain exposed",
-        text: "The folded cerebral cortex covers the two hemispheres. Below, the brain stem points down towards the spine.",
+        title: "Cerebellum and brain stem",
+        text: "Seen from behind and below, the finely folded cerebellum sits under the back of the cerebrum, behind the brain stem, which points down towards the spine.",
         relation: "The brain stem connects to the spinal cord, which leaves the skull through the foramen magnum.",
         hide: ["skin", "skull", "teeth"],
         highlight: ["brain"],

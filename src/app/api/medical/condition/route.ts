@@ -1,6 +1,6 @@
 import { getMedlinePlusTopic } from "@/lib/medical/medlineplus";
 import { getProfile } from "@/data/diseaseProfiles";
-import { json, upstreamError } from "@/lib/medical/route-utils";
+import { json, medicalLimit, upstreamError } from "@/lib/medical/route-utils";
 
 /**
  * GET /api/medical/condition?disease=<id> → the condition's MedlinePlus health-topic page,
@@ -8,6 +8,8 @@ import { json, upstreamError } from "@/lib/medical/route-utils";
  * means MedlinePlus did not return that page; nothing is substituted.
  */
 export async function GET(request: Request) {
+  const limited = medicalLimit(request);
+  if (limited) return limited;
   const profile = getProfile(new URL(request.url).searchParams.get("disease"));
   if (!profile) return json({ error: "Unknown condition." }, 400);
   try {

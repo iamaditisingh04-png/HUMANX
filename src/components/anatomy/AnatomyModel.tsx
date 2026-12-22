@@ -221,6 +221,9 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
       if (!reduced && focused(e) && since < SCAN_SECONDS) {
         const [lo, hi] = rangeOf(e.id);
         u.uHxScan.value.set(since / SCAN_SECONDS, lo, hi);
+      } else if (tissueStyle.scan) {
+        const { y, min, max } = tissueStyle.scan;
+        u.uHxScan.value.set((max - y) / (max - min), min, max);
       } else if (u.uHxScan.value.x !== -1) {
         u.uHxScan.value.x = -1;
       }

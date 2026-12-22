@@ -275,6 +275,16 @@ body {
   to { transform: translateX(320%); }
 }
 
+/* A bar that fills over the time set on the element. */
+.hx-fill {
+  width: 100%;
+  transform-origin: left;
+  animation: hx-fill linear both;
+}
+@keyframes hx-fill {
+  from { transform: scaleX(0); }
+}
+
 /* Checkmark that draws itself. */
 .hx-check path {
   stroke-dasharray: 24;
@@ -306,4 +316,25 @@ dialog.hx-dialog::backdrop {
 @media (prefers-reduced-motion: reduce) {
   .hx-indeterminate { animation: none; width: 100%; opacity: 0.4; }
   .hx-check path { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Opening sequence title: brushed metal with a single light sweep (position set per frame).
+   Each letter carries its own fill: a letter animates on its own layer, which a clip on the
+   word would not reach. */
+.hx-intro-letter {
+  --sweep: -40%;
+  background-image:
+    linear-gradient(100deg, transparent calc(var(--sweep) - 12%), rgba(255, 255, 255, 0.95) var(--sweep), transparent calc(var(--sweep) + 12%)),
+    linear-gradient(180deg, #f3f8fa 0%, #c9d6de 38%, #7f939f 62%, #dfe9ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* A lesson or step coming into view (CSS only, so it never waits on script animation frames). */
+.hx-enter {
+  animation: hx-enter 0.24s ease-out both;
+}
+@keyframes hx-enter {
+  from { opacity: 0; transform: translateY(8px); }
 }

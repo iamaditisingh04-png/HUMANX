@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, ArrowRight, Compass } from "lucide-react";
+import { AlertTriangle, ArrowRight, Clapperboard, Compass } from "lucide-react";
 import { useAnatomyStore } from "@/lib/store";
 import { getOrgan, ORGANS } from "@/data/organs";
 import { SYSTEM_BY_ID } from "@/data/systems";
@@ -17,7 +17,11 @@ import { Button } from "@/components/ui/Button";
 import { consumeIntro, hotspotElements, SYSTEM_HOTSPOTS, useHubStore, type HubExit } from "./hubStore";
 import type { SystemId } from "@/types/anatomy";
 import { centerOf, WorldIndex } from "./WorldIndex";
+import { IntroOverlay } from "./intro/IntroOverlay";
+import { claimIntro, useIntroStore } from "./intro/introStore";
+import { prefersReducedMotion } from "@/lib/motion";
 import { WorldCarousel } from "./WorldCarousel";
+import { useTouch } from "@/lib/useMedia";
 
 const HubScene = dynamic(() => import("./HubScene"), {
   ssr: false,
@@ -137,14 +141,16 @@ function PreviewCaption() {
   const hoveredSystem = useHubStore((s) => s.hoveredSystem);
   const organ = getOrgan(hoveredId);
   const world = WORLDS.find((w) => w.id === hoveredWorld);
+  const touch = useTouch();
+  const act = touch ? "tap" : "click";
 
-  let key = "idle";
-  let line: React.ReactNode = <>Move across the figure · click any structure to explore it</>;
+  let key = touch ? "idle-touch" : "idle";
+  let line: React.ReactNode = touch ? <>Tap any structure to explore it</> : <>Move across the figure · click any structure to explore it</>;
   if (organ) {
     key = `o-${organ.id}`;
     line = (
       <>
-        <span className="text-slate-100">{organ.name}</span> · {SYSTEM_BY_ID[organ.system].name} — click to open
+        <span className="text-slate-100">{organ.name}</span> · {SYSTEM_BY_ID[organ.system].name} — {act} to open
       </>
     );
   } else if (hoveredSystem) {
@@ -164,7 +170,7 @@ function PreviewCaption() {
   }
 
   return (
-    <div aria-live="polite" className="pointer-events-none h-5 overflow-hidden text-center font-mono text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+    <div aria-live="polite" className="pointer-events-none h-5 overflow-hidden px-3 text-center font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-500 sm:tracking-[0.18em] [&_p]:truncate">
       <AnimatePresence mode="wait" initial={false}>
         <motion.p
           key={key}
@@ -233,7 +239,18 @@ export function WorldHub() {
   const modelStatus = useAnatomyStore((s) => s.model.status);
   const placeholder = useAnatomyStore((s) => s.model.active.isPlaceholder);
   const attribution = useAnatomyStore((s) => s.model.active.attribution);
+  // The interface arrives once the opening sequence (first visit of a session) has finished.
+  const ui = useIntroStore((s) => s.phase === "off");
   usePreview();
+
+  // Decided before the first paint, so a returning visitor never sees the cover.
+  useLayoutEffect(() => {
+    const intro = useIntroStore.getState();
+    if (claimIntro()) intro.play(prefersReducedMotion() ? "still" : "full");
+    else intro.finish();
+    // Left mid-sequence: the next visit decides again (and still owes the intro).
+    return () => useIntroStore.setState({ phase: "pending" });
+  }, []);
 
   const enter = useCallback(
     (target: { href: string; title: string; index: string; accent: string }, origin: [number, number]) => {
@@ -294,19 +311,24 @@ export function WorldHub() {
 
   // Choreography: worlds slide in during the camera dolly; system markers appear once it settles.
   useEffect(() => {
+    if (!ui) return setRevealWorlds(false);
     const t = window.setTimeout(() => setRevealWorlds(true), reduced ? 0 : intro === "full" ? 900 : 200);
     return () => window.clearTimeout(t);
-  }, [intro, reduced]);
+  }, [intro, reduced, ui]);
   useEffect(() => {
+    if (!ui) return setShowHotspots(false);
     if (modelStatus === "loading") return;
     const t = window.setTimeout(() => setShowHotspots(true), reduced ? 0 : intro === "full" ? 2600 : 700);
     return () => window.clearTimeout(t);
-  }, [modelStatus, intro, reduced]);
+  }, [modelStatus, intro, reduced, ui]);
 
   const d = useMemo(() => (intro === "full" ? 1 : 0.35), [intro]);
 
   return (
     <div className="relative h-screen overflow-y-auto overflow-x-hidden bg-midnight-950 lg:overflow-hidden">
+      <IntroOverlay />
+      {ui && (
+      <>
       {/* Header: identity on the left, honest status on the right. */}
       <header className="absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-between px-5 sm:px-8">
         <div className="flex items-baseline gap-3">
@@ -331,18 +353,44 @@ export function WorldHub() {
             <span className={`h-1.5 w-1.5 rounded-full ${modelStatus === "loading" ? "animate-pulse bg-slate-400" : placeholder ? "bg-amber-400" : "bg-emerald-400/80"}`} />
             {modelStatus === "loading" ? "Loading model" : placeholder ? "Placeholder model" : "Anatomy model ready"}
           </span>
+          <button
+            type="button"
+            title="Replay the introduction"
+            onClick={() => {
+              useHubStore.getState().setHoveredWorld(null);
+              useHubStore.getState().setHoveredSystem(null);
+              useIntroStore.getState().play(prefersReducedMotion() ? "still" : "full");
+            }}
+            className="flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-1 transition-colors hover:border-cyan-300/40 hover:text-slate-200"
+          >
+            <Clapperboard size={11} strokeWidth={1.75} />
+            <span className="hidden sm:inline">Replay intro</span>
+          </button>
         </motion.div>
       </header>
+      </>
+      )}
 
       {/* The specimen: full-bleed behind the interface on desktop, a hero band on mobile. */}
-      <section aria-label="Interactive 3D anatomy model" className="relative h-[62vh] min-h-[420px] lg:absolute lg:inset-0 lg:h-auto">
+      <section
+        aria-label="Interactive 3D anatomy model"
+        // On small screens the opening fills the screen, then settles into the hero band.
+        className={`relative min-h-[420px] transition-[height] duration-1000 ease-out lg:absolute lg:inset-0 lg:h-auto ${ui ? "h-[62vh]" : "h-[100svh]"}`}
+      >
         <HubScene intro={intro} />
-        <HotspotLayer visible={showHotspots} onOpen={openStructure} />
-        <ModelStatusOverlay />
-        <div className="pointer-events-none absolute inset-x-0 bottom-4 lg:bottom-8">
-          <PreviewCaption />
-        </div>
+        {ui && (
+          <>
+            <HotspotLayer visible={showHotspots} onOpen={openStructure} />
+            <ModelStatusOverlay />
+            <div className="pointer-events-none absolute inset-x-0 bottom-4 lg:bottom-8">
+              <PreviewCaption />
+            </div>
+          </>
+        )}
       </section>
+
+      {ui && (
+      <>
 
       {/* Interface layer */}
       <div className="relative z-10 flex flex-col gap-10 px-5 pb-10 pt-6 sm:px-8 lg:pointer-events-none lg:absolute lg:inset-0 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-10 lg:pb-16 lg:pt-14 xl:px-14">
@@ -365,7 +413,7 @@ export function WorldHub() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: ease.out, delay: 0.9 * d }}
           >
-            Seven connected worlds for students and medical learners, built around one real anatomical model. Start with the body itself.
+            Connected worlds for students, educators and medical learners, built around one real anatomical model. Start with the body itself.
           </motion.p>
           <motion.div
             className="mt-7 flex flex-wrap items-center gap-2.5"
@@ -413,6 +461,9 @@ export function WorldHub() {
             License
           </Link>
         </p>
+      )}
+
+      </>
       )}
 
       <AnimatePresence>{exit && <ExitVeil key="veil" exit={exit} />}</AnimatePresence>

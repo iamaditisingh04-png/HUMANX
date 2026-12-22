@@ -7,11 +7,14 @@ import { EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/
 import { ToneMappingMode } from "postprocessing";
 import * as THREE from "three";
 import { ModelWithFallback } from "@/components/anatomy/AnatomyCanvas";
+import { ParticleField } from "@/components/anatomy/ParticleField";
 import { CursorLight, StageBackdrop } from "@/components/anatomy/StageEffects";
 import { useAnatomyStore } from "@/lib/store";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { SystemId } from "@/types/anatomy";
 import { hotspotElements, SYSTEM_HOTSPOTS, useHubStore } from "./hubStore";
+import { IntroDirector, introLook } from "./intro/IntroDirector";
+import { useIntroStore } from "./intro/introStore";
 
 /** Camera framing: full body, slightly low so the figure feels monumental. */
 const REST_POS = new THREE.Vector3(0, 0.98, 4.5);
@@ -33,6 +36,8 @@ function HubRig({ intro, children }: { intro: "full" | "short"; children: ReactN
   const startedAt = useRef<number | null>(null);
   const exitAt = useRef<number | null>(null);
   const parallax = useRef({ x: 0, y: 0 });
+  // After the opening sequence the camera is already at rest and the sway eases in from still.
+  const sway = useRef(1);
 
   useEffect(() => {
     // Track the cursor over the whole hub, not just the canvas (UI columns sit above it).
@@ -50,6 +55,22 @@ function HubRig({ intro, children }: { intro: "full" | "short"; children: ReactN
     if (!g) return;
     const ready = useAnatomyStore.getState().model.status !== "loading";
     const exit = useHubStore.getState().exit;
+    const seq = useIntroStore.getState();
+
+    // The opening sequence directs the camera; the figure stands square and still meanwhile.
+    if (seq.phase !== "off" && seq.mode === "full") {
+      g.rotation.set(0, 0, 0);
+      g.position.y = 0;
+      startedAt.current = -Infinity;
+      sway.current = 0;
+      return;
+    }
+    if (seq.phase !== "off") {
+      // Words-only versions play over a cover: hold the hub at its starting point.
+      startedAt.current = null;
+      return;
+    }
+    sway.current = Math.min(1, sway.current + 1 / 150);
 
     // Intro: start the dolly once the model is ready.
     if (ready && startedAt.current === null) startedAt.current = t;
@@ -70,73 +91,13 @@ function HubRig({ intro, children }: { intro: "full" | "short"; children: ReactN
     // Restrained parallax towards the cursor, plus a slow breathing sway.
     parallax.current.x += (pointer.current.x - parallax.current.x) * 0.04;
     parallax.current.y += (pointer.current.y - parallax.current.y) * 0.04;
-    g.rotation.y = Math.sin(t * 0.13) * 0.32 + parallax.current.x * 0.22;
-    g.rotation.x = -parallax.current.y * 0.035;
-    g.position.y = Math.sin(t * 0.6) * 0.006;
+    const s = sway.current * sway.current * (3 - 2 * sway.current);
+    g.rotation.y = (Math.sin(t * 0.13) * 0.32 + parallax.current.x * 0.22) * s;
+    g.rotation.x = -parallax.current.y * 0.035 * s;
+    g.position.y = Math.sin(t * 0.6) * 0.006 * s;
   });
 
   return <group ref={group}>{children}</group>;
-}
-
-/** Slow drifting particles: soft points, additive, around and behind the figure. */
-function ParticleField({ count = 420 }: { count?: number }) {
-  const reduced = useMemo(() => prefersReducedMotion(), []);
-  const { geometry, material } = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    const seed = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      const r = 0.6 + Math.random() * 3.2;
-      const a = Math.random() * Math.PI * 2;
-      pos[i * 3] = Math.cos(a) * r;
-      pos[i * 3 + 1] = Math.random() * 3.2 - 0.3;
-      pos[i * 3 + 2] = Math.sin(a) * r - 0.6;
-      seed[i] = Math.random();
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    geometry.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-    const material = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms: { uTime: { value: 0 }, uPixel: { value: 1 } },
-      vertexShader: /* glsl */ `
-        attribute float aSeed;
-        uniform float uTime;
-        uniform float uPixel;
-        varying float vAlpha;
-        void main() {
-          vec3 p = position;
-          p.y += mod(uTime * (0.015 + aSeed * 0.025) + aSeed * 3.2, 3.2) - 1.6 + 1.3;
-          p.x += sin(uTime * 0.2 + aSeed * 40.0) * 0.06;
-          vec4 mv = modelViewMatrix * vec4(p, 1.0);
-          gl_Position = projectionMatrix * mv;
-          gl_PointSize = (1.4 + aSeed * 2.6) * uPixel * (3.0 / -mv.z);
-          // Fade near the top/bottom of the volume and with distance.
-          float edge = smoothstep(-0.3, 0.3, p.y) * smoothstep(3.0, 2.2, p.y);
-          vAlpha = edge * (0.25 + aSeed * 0.45) * smoothstep(9.0, 3.0, -mv.z);
-        }`,
-      fragmentShader: /* glsl */ `
-        varying float vAlpha;
-        void main() {
-          float d = length(gl_PointCoord - 0.5);
-          float a = smoothstep(0.5, 0.0, d);
-          gl_FragColor = vec4(vec3(0.62, 0.84, 0.95) * a * vAlpha, 1.0);
-        }`,
-    });
-    return { geometry, material };
-  }, [count]);
-
-  useFrame(({ clock, gl }) => {
-    material.uniforms.uTime.value = reduced ? 12 : clock.elapsedTime;
-    material.uniforms.uPixel.value = gl.getPixelRatio();
-  });
-  useEffect(() => () => {
-    geometry.dispose();
-    material.dispose();
-  }, [geometry, material]);
-
-  return <points geometry={geometry} material={material} frustumCulled={false} />;
 }
 
 /**
@@ -180,6 +141,35 @@ function HotspotTracker() {
   return <group ref={groupRef} />;
 }
 
+/**
+ * The hub's lights. The opening sequence dims the front (key) lights to show the figure as a
+ * rim-lit silhouette, then brings them up; at rest both factors are 1.
+ */
+function HubLights() {
+  const key = useRef<(THREE.Light | null)[]>([]);
+  const rim = useRef<(THREE.Light | null)[]>([]);
+  const base = useRef(new Map<THREE.Light, number>());
+  useFrame(() => {
+    for (const [list, k] of [[key.current, introLook.key], [rim.current, introLook.rim]] as const) {
+      for (const l of list) {
+        if (!l) continue;
+        if (!base.current.has(l)) base.current.set(l, l.intensity);
+        l.intensity = base.current.get(l)! * k;
+      }
+    }
+  });
+  return (
+    <>
+      <hemisphereLight ref={(l) => void (key.current[0] = l)} args={["#e6ecf2", "#1a1612", 0.5]} />
+      <directionalLight ref={(l) => void (key.current[1] = l)} position={[1.6, 3.6, 2.8]} intensity={2.0} color="#fff6ec" />
+      <directionalLight ref={(l) => void (key.current[2] = l)} position={[-2.4, 1.8, 1.6]} intensity={0.5} color="#c9d8ea" />
+      {/* Cool cyan and violet rims separate the figure from the dark. */}
+      <spotLight ref={(l) => void (rim.current[0] = l)} position={[1.8, 2.4, -2.4]} angle={0.8} penumbra={1} intensity={18} color="#8fc8e0" />
+      <spotLight ref={(l) => void (rim.current[1] = l)} position={[-1.8, 2.0, -2.2]} angle={0.8} penumbra={1} intensity={10} color="#9a8fd8" />
+    </>
+  );
+}
+
 /** A faint pool of light under the feet that fades to nothing (no hard-edged pedestal). */
 function FloorGlow() {
   const material = useMemo(
@@ -201,6 +191,12 @@ function FloorGlow() {
   );
 }
 
+/** The opening sequence's 3D part, mounted only while it plays. */
+function IntroStage() {
+  const on = useIntroStore((s) => (s.phase === "playing" || s.phase === "leaving") && s.mode === "full");
+  return on ? <IntroDirector /> : null;
+}
+
 export default function HubScene({ intro }: { intro: "full" | "short" }) {
   const [small] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
   return (
@@ -212,26 +208,23 @@ export default function HubScene({ intro }: { intro: "full" | "short" }) {
       <color attach="background" args={["#070a12"]} />
       <fog attach="fog" args={["#070a12", 6, 14]} />
 
-      <hemisphereLight args={["#e6ecf2", "#1a1612", 0.5]} />
-      <directionalLight position={[1.6, 3.6, 2.8]} intensity={2.0} color="#fff6ec" />
-      <directionalLight position={[-2.4, 1.8, 1.6]} intensity={0.5} color="#c9d8ea" />
-      {/* Cool cyan and violet rims separate the figure from the dark. */}
-      <spotLight position={[1.8, 2.4, -2.4]} angle={0.8} penumbra={1} intensity={18} color="#8fc8e0" />
-      <spotLight position={[-1.8, 2.0, -2.2]} angle={0.8} penumbra={1} intensity={10} color="#9a8fd8" />
+      <HubLights />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={1.5} position={[0, 4, 2.5]} scale={[5, 2, 1]} color="#f4f1ec" />
         <Lightformer form="rect" intensity={0.6} position={[-4, 1.2, 0.5]} rotation-y={Math.PI / 2} scale={[4, 3, 1]} color="#b8cbe0" />
         <Lightformer form="ring" intensity={0.4} position={[0, 1, -4]} scale={3} color="#8fb6cc" />
       </Environment>
 
-      <StageBackdrop />
-      <ParticleField count={small ? 220 : 420} />
+      <StageBackdrop strength={() => 0.2 + 0.8 * Math.min(1, introLook.key)} />
+      <ParticleField count={small ? 220 : 420} strength={() => introLook.particles} />
       <CursorLight />
 
       <HubRig intro={intro}>
         <ModelWithFallback />
         <HotspotTracker />
       </HubRig>
+
+      <IntroStage />
 
       {/* Soft floor glow under the figure. */}
       <FloorGlow />

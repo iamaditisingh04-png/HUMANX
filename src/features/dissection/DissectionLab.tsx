@@ -11,7 +11,7 @@ import { ModelStatusOverlay } from "@/features/body-explorer/ModelStatusOverlay"
 import { ORGANS } from "@/data/organs";
 import { useAnatomyStore } from "@/lib/store";
 import { SEQUENCE_BY_ID } from "./content/sequences";
-import { labelledInExplodedView } from "./layers";
+import { LAYERS, labelledInExplodedView, type LayerId } from "./layers";
 import { homeCamera, stageAlpha, useLabStore } from "./labStore";
 import { labelNodes } from "./scene/labels";
 import { useSectionStore } from "./scene/sectionStore";
@@ -67,6 +67,27 @@ function useLabSession() {
       }),
     [],
   );
+}
+
+/**
+ * Deep links from learning paths and courses: ?guide=<sequence> starts a guided dissection,
+ * ?layer=<layer> shows one layer on its own. Read once, after the model has loaded.
+ */
+function useDissectionDeepLinks() {
+  const loaded = useAnatomyStore((s) => s.loadedIds.length > 0);
+  const done = useRef(false);
+  useEffect(() => {
+    if (!loaded || done.current) return;
+    done.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const guide = q.get("guide");
+    const layer = q.get("layer");
+    const lab = useLabStore.getState();
+    if (guide && Object.hasOwn(SEQUENCE_BY_ID, guide)) {
+      lab.startGuide(guide);
+      lab.set({ panel: "guide" });
+    } else if (layer && LAYERS.some((l) => l.id === layer)) lab.soloLayer(layer as LayerId);
+  }, [loaded]);
 }
 
 /** Sets the view for the current guided step, and frames it. */
@@ -248,6 +269,7 @@ const MODE_TITLE = { dissect: "Dissection Lab", explode: "Exploded view", sectio
 export function DissectionLab() {
   useLabSession();
   useGuideStaging();
+  useDissectionDeepLinks();
   useModeCamera();
   useShortcuts();
   const mode = useLabStore((s) => s.mode);

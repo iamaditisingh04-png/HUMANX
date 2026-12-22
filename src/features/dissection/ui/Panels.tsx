@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Check, ExternalLink, MousePointerClick } from "lucide-react";
 import Link from "next/link";
 import { QuestionCard } from "@/components/ui/QuestionCard";
+import { track } from "@/features/progress/recorder";
 import { toast } from "@/components/ui/toast";
 import { TourPanel } from "@/components/ui/TourPanel";
 import { ORGANS } from "@/data/organs";
@@ -244,6 +245,7 @@ function ActiveGuide() {
         onPause={(p) => (p ? pauseGuide(staging) : resumeGuide())}
         onExit={exitGuide}
         onFinish={() => {
+          track({ kind: "guide_completed", ref: seq.id, world: "dissection" });
           exitGuide();
           toast(`Finished: ${seq.title}`);
         }}
@@ -251,7 +253,15 @@ function ActiveGuide() {
         {guide.step === 0 && <p className="text-slate-300">Objective: {seq.objective}</p>}
         <p>{step.text}</p>
         <p className="text-[13px] text-slate-300">{step.relation}</p>
-        {step.question && !guide.paused && <QuestionCard question={step.question} onAnswer={recordAnswer} />}
+        {step.question && !guide.paused && (
+          <QuestionCard
+            question={step.question}
+            onAnswer={(ok) => {
+              recordAnswer(ok);
+              track({ kind: "answered", ref: `dissection:guide:${guide.id}:${guide.step}`, correct: ok, world: "dissection" });
+            }}
+          />
+        )}
       </TourPanel>
       <p className="text-[12px] leading-snug text-slate-500">Not shown: {seq.gaps}</p>
       <Sources items={seq.sources} />
@@ -301,7 +311,16 @@ function CheckPanel() {
           </button>
         ))}
       </div>
-      {question && topic && <QuestionCard key={n} question={question} onAnswer={useLabStore.getState().recordAnswer} onNext={() => ask(topic)} />}
+      {question && topic && <QuestionCard
+          key={n}
+          question={question}
+          onAnswer={(ok) => {
+            useLabStore.getState().recordAnswer(ok);
+            const about = question.kind === "find" ? question.target : question.stage?.highlight[0];
+            if (about) track({ kind: "answered", ref: `dissection:${topic}:${about}`, correct: ok, world: "dissection" });
+          }}
+          onNext={() => ask(topic)}
+        />}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import type { HandLandmarker } from "@mediapipe/tasks-vision";
 import { readHand, type Gesture } from "./handGestures";
-import { gestureActions, useGestureStore, type CameraStatus } from "./gestureStore";
+import { gestureActions, gestureSample, useGestureStore, type CameraStatus } from "./gestureStore";
 
 const WASM_PATH = "/mediapipe/wasm";
 const MODEL_PATH = "/mediapipe/hand_landmarker.task";
@@ -35,6 +35,13 @@ function getLandmarker(): Promise<HandLandmarker> {
   })();
   landmarkerPromise.catch(() => (landmarkerPromise = null));
   return landmarkerPromise;
+}
+
+/** Frees the hand model and its graphics memory. The files stay in the browser cache, so it loads again quickly. */
+export function releaseLandmarker() {
+  const p = landmarkerPromise;
+  landmarkerPromise = null;
+  p?.then((l) => l.close()).catch(() => {});
 }
 
 /**
@@ -209,6 +216,14 @@ export class HandTracker {
 
   private handle(hands: { x: number; y: number }[][], now: number) {
     const store = useGestureStore.getState();
+    // While calibrating, the hand is measured and moves nothing.
+    if (store.calibrating) {
+      const r = hands.length ? readHand(hands[0], 0.01, false) : null;
+      gestureSample.push(r ? { pinch: r.pinchRatio, x: r.palm.x, open: r.gesture === "open_palm" } : null);
+      this.reset();
+      store.setReading(r ? "neutral" : "none", r?.pointer ?? null, hands.length);
+      return;
+    }
     const { settings } = store;
 
     if (!hands.length) {

@@ -134,6 +134,8 @@ function SimLabelsOverlay() {
             <line x1="0" y1="0" x2={l.dx ?? 10} y2={l.dy ?? 0} stroke="rgba(203,213,225,0.45)" strokeWidth="1" />
           </svg>
           <span
+            data-label-text
+            data-dx={l.dx ?? 10}
             className="absolute whitespace-nowrap rounded-xs bg-ink-950/70 px-1.5 py-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-200 backdrop-blur-sm"
             style={{
               left: l.dx ?? 10,

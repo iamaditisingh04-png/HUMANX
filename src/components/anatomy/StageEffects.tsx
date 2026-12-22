@@ -13,7 +13,7 @@ const tmp = new THREE.Vector3();
  * model from every camera angle (it sits on the far side of the orbit target and faces the
  * camera). Gives the viewport depth without adding geometry to the scene's lighting.
  */
-export function StageBackdrop() {
+export function StageBackdrop({ strength }: { /** Read every frame: scales the halo (1 = normal). */ strength?: () => number } = {}) {
   const ref = useRef<THREE.Mesh>(null);
   const controls = useThree((s) => s.controls) as unknown as { target?: THREE.Vector3 } | null;
   const material = useMemo(
@@ -22,11 +22,12 @@ export function StageBackdrop() {
         transparent: true,
         depthWrite: false,
         fog: false,
-        uniforms: { uFocus: { value: 0 } },
+        uniforms: { uFocus: { value: 0 }, uStrength: { value: 1 } },
         vertexShader: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
         fragmentShader: /* glsl */ `
           varying vec2 vUv;
           uniform float uFocus;
+          uniform float uStrength;
           void main(){
             vec2 p = vUv - 0.5;
             float r = length(p * vec2(1.0, 0.8));
@@ -35,7 +36,7 @@ export function StageBackdrop() {
             float halo = pow(smoothstep(0.5, 0.0, r), 1.8);
             float ring = smoothstep(0.32, 0.4, r) * smoothstep(0.5, 0.4, r);
             vec3 col = core * halo * (1.0 - uFocus * 0.4) + edge * ring * 0.5;
-            gl_FragColor = vec4(col, 1.0) * max(halo, ring * 0.5);
+            gl_FragColor = vec4(col * uStrength, 1.0) * max(halo, ring * 0.5);
           }`,
       }),
     [],
@@ -52,6 +53,7 @@ export function StageBackdrop() {
     const s = useAnatomyStore.getState();
     const focus = s.selectedId || s.highlightIds.length ? 1 : 0;
     material.uniforms.uFocus.value += (focus - material.uniforms.uFocus.value) * 0.05;
+    if (strength) material.uniforms.uStrength.value = strength();
   });
 
   return (

@@ -1,12 +1,16 @@
 {
   "name": "humanx",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit --incremental false",
+    "test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\"",
     "generate:model": "node scripts/generate-placeholder-model.mjs",
     "setup:mediapipe": "node scripts/setup-mediapipe.mjs"
   },
@@ -16,6 +20,8 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.92.0",
     "next": "^16.5.1",
@@ -26,6 +32,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",

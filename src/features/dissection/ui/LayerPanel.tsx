@@ -63,9 +63,9 @@ function LayerRow({ layer, members, loading }: { layer: LayerDef; members: strin
 
   return (
     <li className={`rounded-control border transition-colors ${open ? "border-line-strong bg-white/[0.02]" : "border-line"}`}>
-      <div className="flex items-center gap-2 px-2 py-1.5">
+      <div className="flex items-center gap-2 px-2 py-0.5">
         <span className="h-6 w-[3px] shrink-0 rounded-full transition-opacity" style={{ background: layer.color, opacity: on ? 1 : 0.2 }} />
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-9 min-w-0 flex-1 items-center gap-2 text-left">
           <span className="font-mono text-[10.5px] tabular-nums text-slate-600">{layer.index}</span>
           <span className={`min-w-0 flex-1 truncate text-[12.5px] ${on ? "text-slate-100" : "text-slate-500"}`}>{layer.name}</span>
           <span className="font-mono text-[10.5px] tabular-nums text-slate-500">{available ? `${shown}/${members.length}` : loading ? "loading" : "not modelled"}</span>
@@ -79,7 +79,7 @@ function LayerRow({ layer, members, loading }: { layer: LayerDef; members: strin
             aria-label={on ? `Hide layer: ${layer.name}` : `Show layer: ${layer.name}`}
             title={on ? "Hide layer" : "Show layer"}
             onClick={() => (on ? lab.hide(members) : lab.reveal(members))}
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-control text-slate-400 hover:bg-white/[0.06] hover:text-slate-100"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-slate-400 hover:bg-white/[0.06] hover:text-slate-100"
           >
             {on ? <Eye size={13} /> : <EyeOff size={13} />}
           </button>
