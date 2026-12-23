@@ -12,7 +12,7 @@ import { useTutorStore } from "@/features/ai-tutor/tutorStore";
 import { SEQUENCE_BY_ID } from "@/features/dissection/content/sequences";
 import { SIM_BY_ID } from "@/features/living-human/content";
 import { track } from "@/features/progress/recorder";
-import { useAnatomyStore } from "@/lib/store";
+import { openBody, openBodyWith, useAnatomyStore } from "@/lib/store";
 import { BLOCK_LABEL, blockHref, blockTitle, courseMinutes, courseState, lessonsOf, questionExplain, questionOptions, questionText, type Block, type Course, type Lesson, type ProgressRow } from "../model";
 
 const AnatomyCanvas = dynamic(() => import("@/components/anatomy/AnatomyCanvas"), {
@@ -123,10 +123,14 @@ function LessonView({ lesson, state, mode, add }: { lesson: Lesson; state: Retur
   const [shown, setShown] = useState<string | null>(firstExplorer?.id ?? null);
   const hasExplorer = !!firstExplorer;
   const loaded = useAnatomyStore((st) => st.loadedIds.length > 0);
+  const body = useAnatomyStore((st) => st.variant);
 
   useEffect(() => {
     const b = lesson.blocks.find((x) => x.id === shown);
-    if (!b || b.type !== "explorer" || !loaded) return;
+    if (!b || b.type !== "explorer") return;
+    if (b.variant) openBody(b.variant);
+    else openBodyWith([b.structure]);
+    if (!loaded || !useAnatomyStore.getState().loadedIds.length) return;
     const a = useAnatomyStore.getState();
     const ids = [b.structure, ...b.highlight].filter((id) => a.loadedIds.includes(id));
     a.resetVisibility();
@@ -134,7 +138,7 @@ function LessonView({ lesson, state, mode, add }: { lesson: Lesson; state: Retur
     a.select(a.loadedIds.includes(b.structure) ? b.structure : null);
     a.setHighlight(b.highlight.filter((id) => a.loadedIds.includes(id)));
     if (ids.length) requestAnimationFrame(() => a.sendCamera({ type: "frame", organIds: [...new Set(ids)], direction: [0.2, 0.08, 1], zoom: 1.1 }));
-  }, [shown, lesson, loaded]);
+  }, [shown, lesson, loaded, body]);
 
   return (
     <>

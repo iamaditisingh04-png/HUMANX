@@ -1,4 +1,4 @@
-import type { SystemId } from "@/types/anatomy";
+import type { AnatomyVariant, SystemId } from "@/types/anatomy";
 import type { SimId } from "@/features/living-human/simStore";
 import type { TopicKey } from "@/data/topics";
 import type { Given } from "@/features/challenge-arena/engine";
@@ -23,6 +23,8 @@ export interface TutorContext {
   simId: SimId | null;
   tour: { id: string; step: number } | null;
   level: TutorLevel;
+  /** Which body model is open. */
+  variant?: AnatomyVariant;
   /** A Challenge Arena question the student has already answered, and what they answered. */
   challenge?: { id: string; given: Given } | null;
 }

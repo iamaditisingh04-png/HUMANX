@@ -20,7 +20,8 @@ import { LAYERS as DISSECTION_LAYERS, type LayerId } from "@/features/dissection
 import { SIM_BY_ID } from "@/features/living-human/content";
 import type { SimId } from "@/features/living-human/simStore";
 import { PATHS } from "@/features/progress/paths";
-import type { LayerMode, SystemId } from "@/types/anatomy";
+import { isVariant, variantsWith } from "@/lib/modelConfig";
+import type { AnatomyVariant, LayerMode, SystemId } from "@/types/anatomy";
 
 // ---------------------------------------------------------------- types
 
@@ -44,7 +45,7 @@ export interface ResearchRef {
 }
 
 export type Block =
-  | { id: string; type: "explorer"; structure: string; highlight: string[]; layer: LayerMode; text: string; refs: Reference[] }
+  | { id: string; type: "explorer"; structure: string; highlight: string[]; variant?: AnatomyVariant; layer: LayerMode; text: string; refs: Reference[] }
   | { id: string; type: "living"; sim: SimId; level: "beginner" | "advanced"; objective: string; interaction: string }
   | { id: string; type: "dissection"; guide: string | null; layer: LayerId | null; text: string }
   | { id: string; type: "pathology"; disease: string; objective: string; compare: boolean; text: string }
@@ -170,7 +171,8 @@ function readBlock(raw: unknown, seen: Set<string>, objectives: number, keys: An
         .filter((x): x is Reference => !!x.label && !!x.url)
         .slice(0, LIMITS.refs);
       const highlight = [...new Set(arr(r.highlight).map(organ).filter((x): x is string => !!x))].slice(0, 12);
-      return { id: bid, type: "explorer", structure, highlight, layer: pick(r.layer, LAYERS, "translucent"), text: text(r.text, 1200), refs };
+      const variant = isVariant(r.variant) && variantsWith([structure]).includes(r.variant) ? { variant: r.variant } : {};
+      return { id: bid, type: "explorer", structure, highlight, ...variant, layer: pick(r.layer, LAYERS, "translucent"), text: text(r.text, 1200), refs };
     }
     case "living":
       if (typeof r.sim !== "string" || !Object.hasOwn(SIM_BY_ID, r.sim)) return null;
@@ -480,7 +482,7 @@ export function analyticsOf(c: Course, rows: AnalyticsRow[]): CourseAnalytics {
 export function blockHref(b: Block): string | null {
   switch (b.type) {
     case "explorer":
-      return b.highlight.length ? `/explorer?highlight=${b.highlight.join(",")}` : `/explorer?focus=${b.structure}&layer=${b.layer}`;
+      return `${b.highlight.length ? `/explorer?highlight=${b.highlight.join(",")}` : `/explorer?focus=${b.structure}&layer=${b.layer}`}${b.variant ? `&body=${b.variant}` : ""}`;
     case "living":
       return `/living?sim=${b.sim}`;
     case "dissection":

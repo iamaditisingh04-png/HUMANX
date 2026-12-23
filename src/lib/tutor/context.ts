@@ -14,6 +14,7 @@ import { understand } from "@/features/ai-tutor/understand";
 import { notesFor } from "@/features/dissection/content/structures";
 import { SIM_BY_ID } from "@/features/living-human/content";
 import { TOURS } from "@/features/tour-guide/tourSteps";
+import { AVAILABLE_VARIANTS, DEFAULT_VARIANT, inModel, modelOf } from "@/lib/modelConfig";
 import { getMedlinePlusTopic } from "@/lib/medical/medlineplus";
 
 /** Keeps only ids that exist in HUMANX. Free text from the browser never reaches the context. */
@@ -30,6 +31,7 @@ export function readContext(raw: unknown): TutorContext {
     simId: typeof c.simId === "string" && Object.hasOwn(SIM_BY_ID, c.simId) ? (c.simId as TutorContext["simId"]) : null,
     tour: describeTour(tourId, step) ? { id: tourId, step } : null,
     level: readLevel(c.level),
+    variant: AVAILABLE_VARIANTS.find((v) => v === c.variant) ?? DEFAULT_VARIANT,
     challenge: readChallenge(c.challenge),
   };
 }
@@ -60,10 +62,10 @@ class Passages {
 }
 const link = (s: { title: string; url: string }): SourceLink => ({ label: s.title, url: s.url });
 
-async function addTopic(p: Passages, t: Topic, level: TutorLevel) {
+async function addTopic(p: Passages, t: Topic, level: TutorLevel, variant = DEFAULT_VARIANT) {
   if (t.kind === "organ") {
     const o = ORGANS[membersOfBase(t.id)[0]];
-    const n = notesFor(o.id);
+    const n = notesFor(o.id, variant === "female");
     p.add(
       [
         `${baseName(t.id)}: ${SYSTEM_BY_ID[o.system].name} system. Functions: ${o.functions.join("; ")}.`,
@@ -76,8 +78,8 @@ async function addTopic(p: Passages, t: Topic, level: TutorLevel) {
     );
   } else if (t.kind === "system") {
     const s = SYSTEM_BY_ID[t.system];
-    const members = [...new Set(Object.values(ORGANS).filter((o) => o.system === t.system).map((o) => baseName(o.id)))];
-    p.add(`${s.name} system: ${s.summary} Structures in the 3D model: ${members.join(", ") || "none"}.`, ...(SYSTEM_SOURCE[t.system] ? [link(SYSTEM_SOURCE[t.system]!)] : []));
+    const members = [...new Set(Object.values(ORGANS).filter((o) => o.system === t.system && inModel(variant, o.id)).map((o) => baseName(o.id)))];
+    p.add(`${s.name} system: ${s.summary} Structures in the open 3D model (${variant}): ${members.join(", ") || "none"}.`, ...(SYSTEM_SOURCE[t.system] ? [link(SYSTEM_SOURCE[t.system]!)] : []));
   } else if (t.kind === "simulation") {
     const s = SIM_BY_ID[t.id as keyof typeof SIM_BY_ID];
     const l = level === "beginner" ? s.beginner : s.advanced;
@@ -115,7 +117,7 @@ export async function questionReference(question: string, ctx: TutorContext): Pr
   const keys = [u.topic, ...u.organs.slice(0, 2).map((o) => `organ:${o}`), ctx.diseaseId && `disease:${ctx.diseaseId}`, ctx.organId && `organ:${baseOf(ctx.organId)}`, u.sim && `simulation:${u.sim}`, u.system && `system:${u.system}`];
   for (const key of [...new Set(keys)].slice(0, 4)) {
     const t = getTopic(key);
-    if (t) await addTopic(p, t, ctx.level);
+    if (t) await addTopic(p, t, ctx.level, ctx.variant);
   }
   const asked = getQuestion(ctx.challenge?.id);
   if (asked) p.add(`Challenge question: ${asked.scene ? `(Fictional teaching case: ${asked.scene}) ` : ""}${asked.q} Right answer: ${answerText(asked)}. Explanation: ${asked.explain}`, asked.source);
@@ -124,8 +126,11 @@ export async function questionReference(question: string, ctx: TutorContext): Pr
 
   const organ = getOrgan(ctx.organId);
   const tour = ctx.tour && describeTour(ctx.tour.id, ctx.tour.step);
+  const variant = ctx.variant ?? DEFAULT_VARIANT;
+  const reproductive = Object.values(ORGANS).some((o) => o.system === "reproductive" && inModel(variant, o.id));
   const view = [
     `World: ${WORLDS.find((w) => w.id === ctx.world)?.title ?? "none"}`,
+    `3D body model: ${modelOf(variant)?.label ?? "none"}${reproductive ? "" : " (no reproductive organs modelled)"}`,
     `Selected structure: ${organ ? `${organ.name} (${SYSTEM_BY_ID[organ.system].name} system)` : "none"}`,
     ctx.systemId ? `System being studied: ${SYSTEM_BY_ID[ctx.systemId].name}` : "",
     `Open condition: ${getProfile(ctx.diseaseId)?.name ?? "none"}`,

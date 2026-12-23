@@ -9,6 +9,7 @@ import { returnLabel, safeReturn } from "@/lib/navigation";
 import { PulseRing, usePulseKey } from "@/components/ui/motion/Pulse";
 import { spring } from "@/lib/motion";
 import { useAnatomyStore } from "@/lib/store";
+import { BodyChip } from "@/components/anatomy/BodySwitch";
 import { useTutorStore } from "@/features/ai-tutor/tutorStore";
 import { TutorDock } from "@/features/ai-tutor/TutorDock";
 import { useActivity } from "@/features/learning/useActivity";
@@ -290,6 +291,7 @@ export function TopNav() {
       <div className="flex shrink-0 items-center gap-2">
         <GlobalSearch />
         <LearnerChip active={pathname === "/learning"} />
+        {(pathname === "/explorer" || pathname === "/tour" || pathname === "/living" || pathname === "/dissection" || pathname === "/diseases") && <BodyChip />}
         <ImmersiveLink pathname={pathname} />
         {pathname !== "/intelligence" && <ToggleChip active={tutorOpen} onClick={() => useTutorStore.getState().setOpen(!tutorOpen)} icon={Sparkles} label="Ask" ai />}
         {/* Labels would name the structures the arena asks about. */}

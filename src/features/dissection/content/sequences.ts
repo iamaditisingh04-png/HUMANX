@@ -25,6 +25,8 @@ export interface Sequence {
   title: string;
   objective: string;
   gaps: string;
+  /** The same for the female model, where it differs. */
+  femaleGaps?: string;
   /** Structures that must be in the loaded model for this sequence to be offered. */
   requires: string[];
   steps: GuideStep[];
@@ -32,7 +34,7 @@ export interface Sequence {
 }
 
 const ARMS = ["humerus", "forearm_bones", "hand_bones", "biceps_brachii"].flatMap((b) => [`${b}_left`, `${b}_right`]);
-const CHEST_WALL = ["skin", "rib_cage", "clavicle_left", "clavicle_right", "scapula_left", "scapula_right"];
+const CHEST_WALL = ["skin", "breast_left", "breast_right", "rib_cage", "clavicle_left", "clavicle_right", "scapula_left", "scapula_right"];
 const LUNGS = ["lung_left", "lung_right"];
 const OPEN = [...CHEST_WALL, ...ARMS];
 
@@ -42,6 +44,7 @@ export const SEQUENCES: Sequence[] = [
     title: "The thoracic cavity",
     objective: "Open the chest layer by layer, and explain how the rib cage, lungs and mediastinum fit together.",
     gaps: "The chest muscles, pleura, pericardium and diaphragm are not in the model, so they are skipped here.",
+    femaleGaps: "The chest muscles, costal cartilages, pleura, pericardium and diaphragm are not in the model, so they are skipped here.",
     requires: ["skin", "rib_cage", "lung_left", "lung_right", "heart", "trachea", "esophagus", "aorta"],
     sources: [OS.planes, OS.thorax, OS.lungs, OS.heart, OS.vessels],
     steps: [
@@ -174,6 +177,7 @@ export const SEQUENCES: Sequence[] = [
     title: "Explore the abdominal organs",
     objective: "Work from the front of the abdomen to the back, and explain which organs lie behind others.",
     gaps: "The abdominal wall, peritoneum, omentum, gallbladder and ileum are not in the model.",
+    femaleGaps: "The abdominal wall, peritoneum, omentum and gallbladder are not shown. The stomach is adapted from a male model.",
     requires: ["liver", "stomach", "spleen", "pancreas", "small_intestine", "large_intestine", "kidney_left", "kidney_right"],
     sources: [OS.accessory, OS.stomach, OS.intestines, OS.lymph, OS.kidney],
     steps: [
@@ -259,6 +263,7 @@ export const SEQUENCES: Sequence[] = [
     title: "The brain and the path of the spinal cord",
     objective: "Find the brain inside the skull, and trace the bony canal that carries the spinal cord.",
     gaps: "The spinal cord and nerves are not in the model. You follow the canal that houses the cord, not the cord itself.",
+    femaleGaps: "The spinal nerves are not in the model. This woman has 25 presacral vertebrae, one more than usual.",
     requires: ["skull", "brain", "vertebral_column", "pelvis"],
     sources: [OS.skull, OS.cns, OS.spine],
     steps: [
@@ -333,6 +338,7 @@ export const SEQUENCES: Sequence[] = [
     title: "The upper limb: biceps and bones",
     objective: "Follow one muscle from its origin to its insertion, and name the bones it acts on.",
     gaps: "Biceps brachii is the only arm muscle in the model, so the limb's other muscle layers can't be dissected.",
+    femaleGaps: "The other arm muscles are not in the model, and the elbow is incomplete because the CT scan did not capture it. The biceps is adapted from a male model.",
     requires: ["biceps_brachii_left", "humerus_left", "scapula_left", "forearm_bones_left", "hand_bones_left"],
     sources: [OS.armMuscles, OS.girdle, OS.upperLimb],
     steps: [
@@ -398,6 +404,140 @@ export const SEQUENCES: Sequence[] = [
         frame: ["hand_bones_left"],
         direction: [0.6, 0.1, 1],
         zoom: 1.2,
+      },
+    ],
+  },
+  {
+    id: "female-pelvis",
+    title: "The female pelvis",
+    objective: "Find the uterus, ovaries and tubes, and explain how they lie between the bladder and the rectum.",
+    gaps: "The pelvic floor muscles, peritoneum and urethra are not in the model. The vulva and the clitoris are not separate structures.",
+    requires: ["pelvis", "uterus", "cervix", "vagina", "ovary_left", "ovary_right", "uterine_tube_left", "uterine_tube_right", "uterine_ligaments", "urinary_bladder"],
+    sources: [OS.pelvis, OS.ovarian, OS.bladder],
+    steps: [
+      {
+        title: "The bony pelvis",
+        text: "Two hip bones and the sacrum form a ring. On average the female pelvis is broader, with a rounder brim and a wider angle below the pubic bones.",
+        relation: "The organs in this sequence lie inside this ring. Averages overlap: no single measurement fits every woman or every man.",
+        hide: OPEN,
+        highlight: ["pelvis"],
+        frame: ["pelvis"],
+        zoom: 1.3,
+      },
+      {
+        title: "First view from the front",
+        text: "The bladder comes first. Behind and above it, the uterus tips forwards.",
+        relation: "In this woman the uterus leans over the bladder. This is common, but the tilt differs between people.",
+        hide: [...OPEN, "pelvis", "small_intestine", "large_intestine"],
+        highlight: ["urinary_bladder", "uterus"],
+        frame: ["pelvis"],
+        direction: [0.3, 0.25, 1],
+        zoom: 0.8,
+      },
+      {
+        title: "From the side: bladder, uterus, rectum",
+        text: "Seen from the left, the order from front to back is bladder, uterus and vagina, rectum.",
+        relation: "The rectum is the last part of the large intestine, in front of the sacrum.",
+        hide: [...OPEN, "pelvis", "small_intestine", "uterine_ligaments", "femur_left", "quadriceps_left"],
+        highlight: ["urinary_bladder", "uterus", "cervix", "vagina", "large_intestine"],
+        frame: ["pelvis"],
+        direction: [1, 0.05, 0],
+        zoom: 0.8,
+        question: {
+          kind: "choice",
+          q: "What lies directly in front of the uterus?",
+          options: ["The rectum", "The urinary bladder", "The sacrum"],
+          answer: 1,
+          explain: "The bladder lies in front of the uterus, and the rectum behind it.",
+        },
+      },
+      {
+        title: "Ovaries and uterine tubes",
+        text: "Each tube leaves the upper corner of the uterus and ends in finger-like fimbriae near an ovary.",
+        relation: "The tube and the ovary are close but not directly connected.",
+        hide: [...OPEN, "pelvis", "small_intestine", "large_intestine", "urinary_bladder", "uterine_ligaments"],
+        highlight: ["uterus", "ovary_left", "ovary_right", "uterine_tube_left", "uterine_tube_right"],
+        frame: ["ovary_left", "ovary_right", "uterus"],
+        zoom: 1.1,
+        question: {
+          kind: "find",
+          q: "Click the uterus.",
+          target: "uterus",
+          explain: "The uterus lies in the midline, with a tube leaving each side.",
+        },
+      },
+      {
+        title: "What holds them in place",
+        text: "The broad ligament spreads from the sides of the uterus to the pelvic wall. The round and uterosacral ligaments run forwards and backwards.",
+        relation: "The ovarian ligament ties each ovary to the uterus.",
+        hide: [...OPEN, "small_intestine", "large_intestine", "urinary_bladder"],
+        highlight: ["uterine_ligaments"],
+        frame: ["pelvis"],
+        direction: [0.3, 0.5, 1],
+        zoom: 0.9,
+      },
+    ],
+  },
+  {
+    id: "male-pelvis",
+    title: "The male pelvis",
+    objective: "Find the prostate, seminal vesicles and testes, and follow the path of sperm between them.",
+    gaps: "The ductus deferens, urethra, rectum, scrotal layers and pelvic floor muscles are not in the model.",
+    requires: ["pelvis", "prostate", "seminal_vesicle_left", "seminal_vesicle_right", "testis_left", "testis_right", "epididymis_left", "epididymis_right", "penis", "urinary_bladder"],
+    sources: [OS.pelvis, OS.testicular, OS.bladder],
+    steps: [
+      {
+        title: "The bony pelvis",
+        text: "Two hip bones and the sacrum form a ring. On average the male pelvis has thicker, heavier bones and a narrower angle below the pubic bones.",
+        relation: "Averages overlap: no single measurement fits every man or every woman.",
+        hide: OPEN,
+        highlight: ["pelvis"],
+        frame: ["pelvis"],
+        zoom: 1.3,
+      },
+      {
+        title: "Bladder and prostate",
+        text: "The prostate sits at the base of the bladder and surrounds the first part of the urethra.",
+        relation: "The rectum lies just behind it, but this model has no rectum.",
+        hide: [...OPEN, "pelvis", "small_intestine", "large_intestine", "femur_left", "quadriceps_left"],
+        highlight: ["urinary_bladder", "prostate"],
+        frame: ["urinary_bladder", "prostate"],
+        direction: [1, 0.05, 0.3],
+        zoom: 1.2,
+        question: {
+          kind: "choice",
+          q: "Which tube passes through the prostate?",
+          options: ["The ureter", "The urethra", "The epididymis"],
+          answer: 1,
+          explain: "The first part of the urethra runs through the prostate.",
+        },
+      },
+      {
+        title: "Behind the bladder: seminal vesicles",
+        text: "From behind, two seminal vesicles lie against the bladder. They make about 60 percent of the volume of semen.",
+        relation: "They sit just above the prostate.",
+        hide: [...OPEN, "pelvis", "vertebral_column", "small_intestine", "large_intestine"],
+        highlight: ["seminal_vesicle_left", "seminal_vesicle_right", "prostate"],
+        frame: ["urinary_bladder", "prostate"],
+        direction: [0.2, 0.15, -1],
+        zoom: 1.1,
+      },
+      {
+        title: "Testes and epididymides",
+        text: "Sperm form in the testes and mature in the epididymis, a coiled tube attached to each one.",
+        relation: "They hang outside the pelvic cavity, where it is slightly cooler.",
+        hide: [...OPEN, "penis"],
+        highlight: ["testis_left", "testis_right", "epididymis_left", "epididymis_right"],
+        frame: ["testis_left", "testis_right"],
+        direction: [0.6, 0.1, 1],
+        zoom: 1.2,
+        question: {
+          kind: "choice",
+          q: "Where do sperm gain the ability to move?",
+          options: ["In the epididymis", "In the prostate", "In the bladder"],
+          answer: 0,
+          explain: "Sperm mature while they pass through the epididymis.",
+        },
       },
     ],
   },

@@ -16,7 +16,7 @@ COLORS = {  # linear-ish base colours per system
     "skeletal": (0.80, 0.75, 0.64), "muscular": (0.55, 0.12, 0.10), "nervous": (0.85, 0.66, 0.62),
     "cardiovascular": (0.55, 0.05, 0.07), "respiratory": (0.80, 0.45, 0.48), "digestive": (0.75, 0.42, 0.36),
     "endocrine": (0.60, 0.22, 0.35), "lymphatic": (0.40, 0.12, 0.20), "urinary": (0.50, 0.16, 0.14),
-    "integumentary": (0.72, 0.52, 0.42),
+    "integumentary": (0.72, 0.52, 0.42), "reproductive": (0.70, 0.45, 0.50),
 }
 ORGAN_COLORS = {"liver": (0.36, 0.10, 0.07), "aorta": (0.70, 0.08, 0.10), "spleen": (0.35, 0.08, 0.14),
                 "pancreas": (0.85, 0.65, 0.42), "brain": (0.86, 0.68, 0.64), "esophagus": (0.72, 0.42, 0.36)}

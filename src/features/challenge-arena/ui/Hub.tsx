@@ -191,7 +191,7 @@ export function Hub({ onStart, onResume, onPreview, onOpenAttempt }: { onStart: 
             )}
           </div>
           {mode === "mastery" && system === "nervous" && <p className="text-[12.5px] text-slate-400">The 3D model has only part of the brain, so this system uses written questions only.</p>}
-          {mode === "mastery" && system === "reproductive" && <p className="text-[12.5px] text-slate-400">The 3D model has no reproductive organs, so this system uses written questions only.</p>}
+          {mode === "mastery" && system === "reproductive" && <p className="text-[12.5px] text-slate-400">This system covers both bodies. HUMANX opens the female or the male model when a question needs it.</p>}
         </div>
       </motion.section>
 

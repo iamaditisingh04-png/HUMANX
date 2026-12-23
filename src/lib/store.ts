@@ -1,8 +1,9 @@
 "use client";
 
 import { create } from "zustand";
-import type { CameraCommand, LayerMode, SystemId } from "@/types/anatomy";
-import { PRIMARY_MODEL, type ModelSource } from "@/lib/modelConfig";
+import type { AnatomyVariant, CameraCommand, LayerMode, SystemId } from "@/types/anatomy";
+import { openVariant } from "@/lib/openVariant";
+import { DEFAULT_VARIANT, isVariant, modelOf, PRIMARY_MODEL, variantFor, type ModelSource } from "@/lib/modelConfig";
 
 export interface ModelLoadState {
   /** Model currently shown (switches to the placeholder if the primary fails). */
@@ -11,6 +12,8 @@ export interface ModelLoadState {
   loadedBytes: number;
   totalBytes: number;
   error: string | null;
+  /** Goes up each time the student asks to load a failed model again. */
+  attempt: number;
 }
 
 /**
@@ -34,6 +37,8 @@ interface AnatomyState {
   /** Structures emphasised by a guided experience (tour); others are ghosted. */
   highlightIds: string[];
   model: ModelLoadState;
+  /** Body being studied. Changes only through setVariant, and only to a variant that has a model. */
+  variant: AnatomyVariant;
   /** Latest camera request; `nonce` makes repeated identical commands fire. */
   cameraCommand: (CameraCommand & { nonce: number }) | null;
 
@@ -47,6 +52,10 @@ interface AnatomyState {
   toggleAutoRotate: () => void;
   sendCamera: (cmd: CameraCommand) => void;
   setModel: (patch: Partial<ModelLoadState>) => void;
+  /** Opens another variant. Everything tied to the old body is cleared; saved learning is not touched. */
+  setVariant: (variant: AnatomyVariant) => boolean;
+  /** Loads the chosen body again after it failed, without reloading the page. */
+  retryModel: () => void;
   setLayerMode: (mode: LayerMode) => void;
   toggleLabels: () => void;
   setHighlight: (ids: string[]) => void;
@@ -54,7 +63,7 @@ interface AnatomyState {
 
 let nonce = 0;
 
-export const useAnatomyStore = create<AnatomyState>((set) => ({
+export const useAnatomyStore = create<AnatomyState>((set, get) => ({
   selectedId: null,
   hoveredId: null,
   hiddenIds: new Set(),
@@ -65,7 +74,8 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   layerMode: "translucent",
   showLabels: true,
   highlightIds: [],
-  model: { active: PRIMARY_MODEL, status: "loading", loadedBytes: 0, totalBytes: 0, error: null },
+  model: { active: PRIMARY_MODEL, status: "loading", loadedBytes: 0, totalBytes: 0, error: null, attempt: 0 },
+  variant: DEFAULT_VARIANT,
   cameraCommand: null,
 
   select: (id) => set({ selectedId: id }),
@@ -90,11 +100,77 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   toggleAutoRotate: () => set((s) => ({ autoRotate: !s.autoRotate })),
   sendCamera: (cmd) => set({ cameraCommand: { ...cmd, nonce: ++nonce } }),
   setModel: (patch) => set((s) => ({ model: { ...s.model, ...patch } })),
+  setVariant: (variant) => {
+    const active = modelOf(variant);
+    if (!active) return false;
+    if (variant === get().variant) return true;
+    openVariant.current = variant;
+    set({
+      variant,
+      model: { active, status: "loading", loadedBytes: 0, totalBytes: 0, error: null, attempt: get().model.attempt },
+      loadedIds: [],
+      selectedId: null,
+      hoveredId: null,
+      hiddenIds: new Set(),
+      hiddenSystems: new Set(),
+      isolatedId: null,
+      highlightIds: [],
+      cameraCommand: null,
+    });
+    return true;
+  },
+  retryModel: () =>
+    set((s) => ({ loadedIds: [], model: { active: modelOf(s.variant) ?? PRIMARY_MODEL, status: "loading", loadedBytes: 0, totalBytes: 0, error: null, attempt: s.model.attempt + 1 } })),
   setLayerMode: (layerMode) => set({ layerMode }),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),
   setHighlight: (ids) =>
     set((s) => (ids.length === s.highlightIds.length && ids.every((id, i) => id === s.highlightIds[i]) ? s : { highlightIds: ids })),
 }));
+
+const BODY_KEY = "humanx-body";
+let decided = false;
+
+/** The student's own choice of body, remembered on this device. */
+export function chooseVariant(variant: AnatomyVariant) {
+  decided = true;
+  if (!useAnatomyStore.getState().setVariant(variant)) return;
+  try {
+    localStorage.setItem(BODY_KEY, variant);
+  } catch {
+    // Storage can be blocked; the choice then lasts for this visit only.
+  }
+}
+
+/** Opens the remembered body once per visit, unless a link or a lesson has already decided. */
+export function restoreVariant() {
+  if (decided) return;
+  decided = true;
+  try {
+    const saved = localStorage.getItem(BODY_KEY);
+    if (isVariant(saved)) useAnatomyStore.getState().setVariant(saved);
+  } catch {
+    // Nothing remembered.
+  }
+}
+
+/** The body that is or will be shown. Restores the remembered choice first, so nothing decides on the default by mistake. */
+export function currentBody(): AnatomyVariant {
+  restoreVariant();
+  return useAnatomyStore.getState().variant;
+}
+
+/**
+ * Opens a body that has these structures, if the open one has none of them. Used by links, tours,
+ * questions and lessons, so nobody is sent to a structure that is not there. The remembered choice stays.
+ */
+export function openBodyWith(ids: readonly string[]) {
+  useAnatomyStore.getState().setVariant(variantFor(ids, currentBody()));
+}
+/** Opens a given body for a lesson, tour or shared view, without changing the remembered choice. */
+export function openBody(variant: AnatomyVariant) {
+  decided = true;
+  useAnatomyStore.getState().setVariant(variant);
+}
 
 /** Single source of truth for whether a mesh should be rendered. */
 export function isMeshVisible(

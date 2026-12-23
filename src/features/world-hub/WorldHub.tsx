@@ -413,7 +413,7 @@ export function WorldHub() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: ease.out, delay: 0.9 * d }}
           >
-            Connected worlds for students, educators and medical learners, built around one real anatomical model. Start with the body itself.
+            Connected worlds for students, educators and medical learners, built around real anatomical models, female and male. Start with the body itself.
           </motion.p>
           <motion.div
             className="mt-7 flex flex-wrap items-center gap-2.5"

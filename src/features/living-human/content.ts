@@ -136,7 +136,7 @@ export const SIMS: SimContent[] = [
       ],
     },
     model: [
-      "The four chambers of the Z-Anatomy heart move separately: the atria contract in atrial systole, and the ventricles contract and shorten from apex to base in ventricular systole. This is a vertex deformation of the real mesh, not a scaled copy.",
+      "The four chambers of the model's heart move separately: the atria contract in atrial systole, and the ventricles contract and shorten from apex to base in ventricular systole. This is a vertex deformation of the real mesh, not a scaled copy.",
       "Phase timings follow textbook resting proportions (≈100 / 270 / 430 ms at 75 bpm) and scale with the rate. The ECG trace is stylised.",
       "Valves, coronary vessels and wall thickening are not modelled.",
     ],
@@ -407,7 +407,7 @@ export const SIMS: SimContent[] = [
       ],
     },
     model: [
-      "The brain, vertebral column, muscles and heart are real meshes. The spinal cord and peripheral nerves are not in the model, so the pathways are schematic curves through anatomical landmarks (the spinal canal and nerve routes).",
+      "The brain, vertebral column, muscles and heart are real meshes. Peripheral nerves are not modelled, and only the female body has a spinal cord, so the pathways are schematic curves through anatomical landmarks (the spinal canal and nerve routes).",
       "Signals are slowed enormously so you can follow them: real conduction covers these distances in milliseconds.",
       "In the vagal pathway, the simulated heart rate dips briefly when the signal arrives. This is a simplified effect, not a measured response.",
     ],
@@ -494,7 +494,7 @@ export const SIMS: SimContent[] = [
       ],
     },
     model: [
-      "The muscles are real Z-Anatomy meshes. The model has no skeleton rig, so joints cannot bend honestly. Activation is shown as tissue glow, like an isometric contraction, and the joint movement is described rather than animated.",
+      "The muscles are part of the anatomical model; in the female body they are adapted from a male one. The model has no skeleton rig, so joints cannot bend honestly. Activation is shown as tissue glow, like an isometric contraction, and the joint movement is described rather than animated.",
       "The sarcomere panel is a schematic, synchronised with the activation cycle.",
       "The antagonist muscles (triceps brachii, hamstrings) are not in the model.",
     ],

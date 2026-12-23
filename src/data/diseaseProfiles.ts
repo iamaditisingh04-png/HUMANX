@@ -237,7 +237,7 @@ export const DISEASE_PROFILES: DiseaseProfile[] = [
       "Messages between the brain and body slow down or are blocked.",
       "Scar tissue forms and nerve cells can be lost.",
     ],
-    modelNote: "Nerve fibres and myelin are microscopic, and the spinal cord is not in this model, so only the brain is highlighted.",
+    modelNote: "Nerve fibres and myelin are microscopic, so whole organs are highlighted. Only the female model has a spinal cord; in the male one, the brain alone is shown.",
     schematic: null,
   },
 

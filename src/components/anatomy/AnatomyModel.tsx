@@ -8,7 +8,8 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import type { ModelSource } from "@/lib/modelConfig";
 import { isMeshVisible, useAnatomyStore } from "@/lib/store";
 import { ORGANS } from "@/data/organs";
-import type { SystemId } from "@/types/anatomy";
+import type { AnatomyVariant, SystemId } from "@/types/anatomy";
+import { useCompareStore } from "@/features/compare/compareStore";
 import { createTissueMaterial, type TissueUniforms } from "./materials";
 import { prefersReducedMotion } from "@/lib/motion";
 import { dissectionStage, tissueGlow, tissueStyle } from "./tissueGlow";
@@ -63,13 +64,33 @@ const onProgress = (e: ProgressEvent) => {
   useAnatomyStore.getState().setModel({ loadedBytes: e.loaded, totalBytes: e.total });
 };
 
+/** Scenes in memory, by file. */
+const scenes = new Map<string, THREE.Object3D>();
+
+/** Frees a model: its geometry and materials on the graphics card, and the loader's copy (or its error). */
+export function releaseModel(url: string) {
+  scenes.get(url)?.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    o.geometry.dispose();
+    for (const m of [o.material].flat()) m.dispose();
+  });
+  scenes.delete(url);
+  useLoader.clear(GLTFLoader, url);
+}
+
+/** Keeps only this model. Called once the others have left the scene. */
+export function releaseOthers(url: string) {
+  for (const other of [...scenes.keys()]) if (other !== url) releaseModel(other);
+}
+
 /**
  * Loads the anatomy GLB and makes every named mesh selectable.
  * Visual state (visibility, layers, highlight) is applied imperatively each frame from
  * the store, so selection changes never re-render the React tree of the scene.
  */
-export function AnatomyModel({ source }: { source: ModelSource }) {
+export function AnatomyModel({ source, body }: { source: ModelSource; /** Set in the comparison, where two bodies share the view. */ body?: AnatomyVariant }) {
   const { scene } = useLoader(GLTFLoader, source.url, extendLoader, onProgress);
+  useEffect(() => void scenes.set(source.url, scene), [scene, source]);
   const select = useAnatomyStore((s) => s.select);
   const hover = useAnatomyStore((s) => s.hover);
   const setLoadedIds = useAnatomyStore((s) => s.setLoadedIds);
@@ -117,11 +138,16 @@ export function AnatomyModel({ source }: { source: ModelSource }) {
   const byMesh = useMemo(() => new Map<THREE.Object3D, MeshEntry>(entries.map((e) => [e.mesh, e])), [entries]);
 
   useEffect(() => {
-    setLoadedIds([...new Set(entries.map((e) => e.id))]);
+    const ids = [...new Set(entries.map((e) => e.id))];
+    if (body) {
+      useCompareStore.setState((s) => ({ ids: { ...s.ids, [body]: ids } }));
+      return;
+    }
+    setLoadedIds(ids);
     // "fallback" is set by the canvas error boundary and must stay visible.
     const { model, setModel } = useAnatomyStore.getState();
     if (model.status === "loading") setModel({ status: "ready" });
-  }, [entries, setLoadedIds, source]);
+  }, [entries, setLoadedIds, source, body]);
 
   // Focus staging state: when each structure was last brought into focus, and its height range.
   const reduced = useMemo(() => prefersReducedMotion(), []);

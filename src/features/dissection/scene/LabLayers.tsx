@@ -275,7 +275,8 @@ export function LabLayers() {
   // Frame the body once the model is really here; earlier there is nothing to measure.
   const ready = parts.length > 0;
   useEffect(() => {
-    if (ready) homeCamera();
+    // A guide opened by a link frames its own first step.
+    if (ready && !useLabStore.getState().guide) homeCamera();
   }, [ready]);
   // Development only: lets tests inspect transforms and visibility.
   useEffect(() => {

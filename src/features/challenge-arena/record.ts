@@ -1,4 +1,4 @@
-import type { SystemId } from "@/types/anatomy";
+import type { AnatomyVariant, SystemId } from "@/types/anatomy";
 import { SYSTEM_BY_ID } from "@/data/systems";
 import { BADGES, type BadgeId } from "./achievements";
 import { getQuestion } from "./bank/all";
@@ -69,12 +69,12 @@ export const answered = (r: Run) => r.answers.length > r.at;
 export const isOver = (r: Run) => (r.mode === "timed" && r.ms >= TIMED_MS) || (answered(r) && r.at + 1 >= r.ids.length);
 
 /** Starts a challenge, replacing any unfinished one. Returns null when there is nothing to ask. */
-export function startRun(rec: ArenaRecord, setup: Setup, id: string, now: Date): ArenaRecord | null {
+export function startRun(rec: ArenaRecord, setup: Setup, id: string, now: Date, body?: AnatomyVariant): ArenaRecord | null {
   const day = dayKey(now);
   const stage = setup.stage ?? 0;
   // A stage opens only when the ones before it have been passed.
   if (setup.mode === "mastery" && (!setup.system || stage > (rec.stages[setup.system] ?? 0))) return null;
-  const ids = roundFor(setup, id, rec.seen, day).map((q) => q.id);
+  const ids = roundFor(setup, id, rec.seen, day, body).map((q) => q.id);
   if (!ids.length) return null;
   const difficulty = setup.mode === "mastery" ? DIFFICULTIES[stage].key : setup.mode === "daily" || setup.mode === "review" || setup.mode === "focus" ? null : setup.difficulty;
   const run: Run = { id, mode: setup.mode, difficulty, category: setup.category ?? null, system: setup.system ?? null, stage, day, ids, at: 0, answers: [], ms: 0, xp: 0, badges: [] };

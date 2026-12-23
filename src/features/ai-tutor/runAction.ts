@@ -9,6 +9,7 @@ import { useLearningStore } from "@/features/learning/learningStore";
 import { useSimStore } from "@/features/living-human/simStore";
 import { useLabStore as usePathologyStore } from "@/features/pathology-lab/labStore";
 import { useGuideStore } from "@/features/tour-guide/guideStore";
+import { modelOf, variantFor } from "@/lib/modelConfig";
 import { isMeshVisible, useAnatomyStore } from "@/lib/store";
 import { validateAction, type TutorAction } from "./actions";
 import { clearTutorHighlight, setTutorHighlight } from "./tutorHighlight";
@@ -114,6 +115,7 @@ export async function runAction(raw: TutorAction, env: Env): Promise<Outcome> {
       if (!in3d || (env.path !== "/explorer" && a.type === "highlightStructure"))
         return go(a.type === "highlightStructure" ? `/explorer?highlight=${ids.join(",")}` : `/explorer?focus=${ids[0]}`, "the Body Explorer", env);
       if (!s.loadedIds.length) return fail("The 3D model is still loading. Try again in a moment.");
+      if (variantFor(ids, s.variant) !== s.variant) return go(a.type === "highlightStructure" ? `/explorer?highlight=${ids.join(",")}` : `/explorer?focus=${ids[0]}`, `the ${modelOf(variantFor(ids, s.variant))!.label.toLowerCase()} body`, env);
       const present = ids.filter((id) => s.loadedIds.includes(id));
       if (!present.length) return fail("That structure is not in the 3D model that loaded.");
 

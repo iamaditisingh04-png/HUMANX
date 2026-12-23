@@ -44,6 +44,18 @@ export const MEDICAL_QUERIES: Readonly<Record<string, MedicalQuery>> = {
   spleen: { topic: "spleen diseases", mesh: '"Spleen"[majr]' },
   kidney: { topic: "kidney diseases", mesh: '"Kidney"[majr]' },
   urinary_bladder: { topic: "bladder diseases", mesh: '"Urinary Bladder"[majr]' },
+  uterus: { topic: "uterine diseases", mesh: '"Uterus"[majr]' },
+  cervix: { topic: "cervix disorders", mesh: '"Cervix Uteri"[majr]' },
+  ovary: { topic: "ovarian disorders", mesh: '"Ovary"[majr]' },
+  uterine_tube: { topic: "female infertility", mesh: '"Fallopian Tubes"[majr]' },
+  vagina: { topic: "vaginal diseases", mesh: '"Vagina"[majr]' },
+  uterine_ligaments: { topic: "pelvic floor disorders", mesh: '"Broad Ligament"[majr]' },
+  breast: { topic: "breast diseases", mesh: '"Breast"[majr]' },
+  testis: { topic: "testicular disorders", mesh: '"Testis"[majr]' },
+  epididymis: { topic: "testicular disorders", mesh: '"Epididymis"[majr]' },
+  prostate: { topic: "prostate diseases", mesh: '"Prostate"[majr]' },
+  seminal_vesicle: { topic: "prostate diseases", mesh: '"Seminal Vesicles"[majr]' },
+  penis: { topic: "penis disorders", mesh: '"Penis"[majr]' },
 };
 
 /** `lung_left` → `lung`, `femur_r` → `femur`. */

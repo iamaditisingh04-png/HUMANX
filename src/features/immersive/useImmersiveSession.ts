@@ -6,7 +6,7 @@ import { useGestureStore } from "@/features/gesture-control/gestureStore";
 import { useGuideStore } from "@/features/tour-guide/guideStore";
 import { TOURS, type TourId } from "@/features/tour-guide/tourSteps";
 import { tourLevel } from "@/features/ai-tutor/runAction";
-import { useAnatomyStore } from "@/lib/store";
+import { openBodyWith, useAnatomyStore } from "@/lib/store";
 import { useImmersiveStore } from "./immersiveStore";
 import { HUB, readOrigin, type Origin } from "./routes";
 import { endAr } from "./ar/ar";
@@ -39,7 +39,10 @@ export function useImmersiveSession(): Origin {
     const q = new URLSearchParams(window.location.search);
     setOrigin(readOrigin(q.get("from")));
     const f = q.get("focus");
-    if (f && Object.hasOwn(ORGANS, f)) setFocus(f);
+    if (f && Object.hasOwn(ORGANS, f)) {
+      openBodyWith([f]);
+      setFocus(f);
+    }
     const tour = q.get("tour");
     if (tour && Object.hasOwn(TOURS, tour)) {
       const step = Math.max(0, Math.min(TOURS[tour as TourId].steps.length - 1, Number(q.get("step")) || 0));

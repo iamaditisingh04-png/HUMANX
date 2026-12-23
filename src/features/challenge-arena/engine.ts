@@ -1,6 +1,7 @@
 import type { TopicKey } from "@/data/topics";
-import type { SystemId } from "@/types/anatomy";
+import type { AnatomyVariant, SystemId } from "@/types/anatomy";
 import { ORGANS } from "@/data/organs";
+import { AVAILABLE_VARIANTS, variantsWith } from "@/lib/modelConfig";
 import { gradeShort } from "@/features/learning/quiz";
 import { BANK } from "./bank/all";
 import { seeded, shuffle } from "./bank/build";
@@ -31,6 +32,9 @@ export const MODES: Record<Mode, ModeInfo> = {
 export const STAGE_PASS = 4;
 
 export const is3D = (q: ArenaQuestion) => q.type === "identify" || q.type === "find";
+
+/** Bodies on which a question can be shown: a 3D question needs everything it points at and frames. */
+export const bodiesFor = (q: ArenaQuestion): AnatomyVariant[] => (q.type === "identify" || q.type === "find" ? variantsWith([...q.target, ...q.frame]) : AVAILABLE_VARIANTS);
 
 /** What a student answered. Null means "I don't know". */
 export type Given = string | string[] | null;
@@ -116,17 +120,23 @@ export function dailyQuestions(day: string): ArenaQuestion[] {
   for (const d of DIFFICULTIES) {
     const ideas = new Set(out.map((q) => q.idea));
     const systems = new Set(out.map((q) => q.system));
-    const pool = BANK.filter((q) => q.difficulty === d.key && !ideas.has(q.idea) && !systems.has(q.system));
+    const pool = BANK.filter((q) => q.difficulty === d.key && bodiesFor(q).length === AVAILABLE_VARIANTS.length && !ideas.has(q.idea) && !systems.has(q.system));
     out.push(...pick(pool, 2, `daily-${day}-${d.key}`));
   }
   return out;
 }
 
-export function roundFor(s: Setup, seed: string, seen: Seen, day: string): ArenaQuestion[] {
+/**
+ * Mixed rounds stay on the body that is open (`body`). Rounds about one subject, and revision, may
+ * need the other one; the Arena then opens it for that question. The daily challenge works on both.
+ */
+export function roundFor(s: Setup, seed: string, seen: Seen, day: string, body?: AnatomyVariant): ArenaQuestion[] {
   if (s.mode === "daily") return dailyQuestions(day);
   const { size } = MODES[s.mode];
   if (s.mode === "review" || s.mode === "focus") return shuffle(poolFor(s), seeded(seed)).slice(0, size);
-  return pick(poolFor(s), size, seed, seen);
+  const pool = poolFor(s);
+  const here = body && (s.mode === "explorer" || (s.mode === "quick" && !s.system)) ? pool.filter((q) => bodiesFor(q).includes(body)) : pool;
+  return pick(here, size, seed, seen);
 }
 
 /** Choices in the order they are shown. The same seed always gives the same order. */

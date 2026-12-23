@@ -1,4 +1,5 @@
-import type { LayerMode } from "@/types/anatomy";
+import { AVAILABLE_VARIANTS, DEFAULT_VARIANT, isVariant, variantFor } from "@/lib/modelConfig";
+import type { AnatomyVariant, LayerMode } from "@/types/anatomy";
 import { ORGANS } from "@/data/organs";
 import { getTopic, type TopicKey } from "@/data/topics";
 import { getQuestion } from "@/features/challenge-arena/bank/all";
@@ -26,6 +27,8 @@ export interface Annotation {
 export type Activity = { type: "explore" } | { type: "tour"; tourId: TourId; step: number } | { type: "check"; checkId: string };
 
 export interface RoomState {
+  /** The body everyone in the room sees. */
+  variant: AnatomyVariant;
   selected: string | null;
   /** A camera command for everyone. `seq` changes each time it is sent, so it is applied once. */
   focus: { ids: string[]; seq: number } | null;
@@ -39,7 +42,7 @@ export interface RoomState {
   annotations: Annotation[];
 }
 
-export const EMPTY_STATE: RoomState = { selected: null, focus: null, highlight: [], hidden: [], isolated: null, layer: "translucent", activity: { type: "explore" }, presenting: false, annotations: [] };
+export const EMPTY_STATE: RoomState = { variant: DEFAULT_VARIANT, selected: null, focus: null, highlight: [], hidden: [], isolated: null, layer: "translucent", activity: { type: "explore" }, presenting: false, annotations: [] };
 
 const isStructure = (v: unknown): v is string => typeof v === "string" && Object.hasOwn(ORGANS, v);
 const structures = (v: unknown, max = 40) => (Array.isArray(v) ? [...new Set(v.filter(isStructure))].slice(0, max) : []);
@@ -74,6 +77,7 @@ export function readState(raw: unknown): RoomState {
   const focus = r.focus && typeof r.focus === "object" ? (r.focus as Record<string, unknown>) : null;
   const ids = focus ? structures(focus.ids, 12) : [];
   return {
+    variant: isVariant(r.variant) && AVAILABLE_VARIANTS.includes(r.variant) ? r.variant : DEFAULT_VARIANT,
     selected: isStructure(r.selected) ? r.selected : null,
     focus: focus && ids.length && Number.isInteger(focus.seq) ? { ids, seq: focus.seq as number } : null,
     highlight: structures(r.highlight),
@@ -87,6 +91,12 @@ export function readState(raw: unknown): RoomState {
 }
 
 export type StatePatch = Partial<RoomState>;
+
+/** Adds a change of body to a shared view when the structures it shows are not in the current one. */
+export function withBody(patch: StatePatch, ids: readonly string[], current: AnatomyVariant, needs?: AnatomyVariant): StatePatch {
+  const variant = needs ?? variantFor(ids, current);
+  return variant === current ? patch : { ...patch, variant };
+}
 
 /** A change from a presenter, checked field by field. Anything unknown or invalid refuses the whole change. */
 export function readPatch(raw: unknown): StatePatch | { error: string } {
@@ -130,6 +140,10 @@ export function readPatch(raw: unknown): StatePatch | { error: string } {
         out.activity = a;
         break;
       }
+      case "variant":
+        if (!isVariant(v) || !AVAILABLE_VARIANTS.includes(v)) return { error: "unknown body" };
+        out.variant = v;
+        break;
       case "presenting":
         if (typeof v !== "boolean") return { error: "bad mode" };
         out.presenting = v;

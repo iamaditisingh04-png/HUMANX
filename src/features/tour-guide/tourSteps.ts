@@ -3,7 +3,7 @@ import { SYSTEM_BY_ID } from "@/data/systems";
 import { notesFor } from "@/features/dissection/content/structures";
 import { SIM_BY_ID } from "@/features/living-human/content";
 import type { SimId } from "@/features/living-human/simStore";
-import type { LayerMode, SystemId } from "@/types/anatomy";
+import type { AnatomyVariant, LayerMode, SystemId } from "@/types/anatomy";
 
 /**
  * Guided-tour script. Each step frames `focus`, highlights it and selects `select`
@@ -214,12 +214,14 @@ export const TOUR_STEPS: TourStep[] = [
 
 // ── Tours of one system, built from the steps above plus the pathways that join them.
 
-export type TourId = "full" | "cardiovascular" | "respiratory" | "nervous" | "digestive" | "urinary" | "skeletal" | "muscular" | "inside";
+export type TourId = "full" | "cardiovascular" | "respiratory" | "nervous" | "digestive" | "urinary" | "skeletal" | "muscular" | "inside" | "female-reproductive" | "male-reproductive";
 
 export interface Tour {
   id: TourId;
   title: string;
   steps: TourStep[];
+  /** The body this tour needs. Absent: any. */
+  variant?: AnatomyVariant;
 }
 
 const chapter = (name: string) => TOUR_STEPS.filter((s) => s.chapter === name);
@@ -257,6 +259,8 @@ const inside = (part: string, title: string, focus: string[], hide: string[], di
   const n = notesFor(focus[0])!;
   return { chapter: part, title, focus, hide, layer: "dissected", direction, zoom, beginner: `${n.beginner} ${n.relations}`, advanced: `${n.advanced} ${n.relations}` };
 };
+
+const PELVIC = ["pelvis", "small_intestine", "large_intestine", "urinary_bladder", "uterine_ligaments"];
 
 export const TOURS: Record<TourId, Tour> = {
   full: { id: "full", title: "The human body", steps: TOUR_STEPS },
@@ -329,7 +333,7 @@ export const TOURS: Record<TourId, Tour> = {
         "nervous",
         ["brain", "vertebral_column"],
         "The nervous system is how your body senses, decides and reacts. Signals travel between the brain and the rest of the body.",
-        "The central nervous system is the brain and spinal cord. This model contains the brain only. The spinal cord and nerves are not modelled.",
+        "The central nervous system is the brain and spinal cord. Both models show the brain; only the female one also has the spinal cord. The nerves are not modelled.",
         "translucent",
       ),
       ...chapter("Brain & nervous system"),
@@ -340,8 +344,8 @@ export const TOURS: Record<TourId, Tour> = {
         select: "vertebral_column",
         layer: "translucent",
         direction: [0.9, 0.1, -0.5],
-        beginner: "The spinal cord runs from the brain down through a canal in the spine. You cannot see it here because it is not in this model, but the bones show its route.",
-        advanced: "The cord leaves the skull through the foramen magnum and runs in the vertebral canal to about L1–L2. It is shorter than the vertebral column; below it, the nerve roots continue as the cauda equina. The cord itself is not in this model.",
+        beginner: "The spinal cord runs from the brain down through a canal in the spine. Only the female model includes it; in both, the bones show its route.",
+        advanced: "The cord leaves the skull through the foramen magnum and runs in the vertebral canal to about L1–L2. It is shorter than the vertebral column; below it, the nerve roots continue as the cauda equina. Only the female model shows the cord itself.",
       },
       {
         chapter: "The signal pathway",
@@ -365,7 +369,7 @@ export const TOURS: Record<TourId, Tour> = {
         "digestive",
         ["esophagus", "stomach", "liver", "pancreas", "small_intestine", "large_intestine"],
         "The digestive system breaks food into pieces small enough for your blood to carry, and gets rid of what is left.",
-        "The alimentary canal runs from mouth to anus, with accessory organs that release bile and enzymes into it. The gallbladder, ileum and rectum are not in this model.",
+        "The alimentary canal runs from mouth to anus, with accessory organs that release bile and enzymes into it. The gallbladder is not modelled, and the ileum and rectum are only in the female model.",
       ),
       ...chapter("Digestive system"),
       ...check("Follow the food"),
@@ -466,6 +470,66 @@ export const TOURS: Record<TourId, Tour> = {
       inside("Out through the back", "The kidneys from behind", ["kidney_left", "kidney_right"], ["rib_cage"], [0.35, 0.1, -1], 0.85),
       inside("Out through the back", "Along the spine", ["vertebral_column"], [], [0.7, 0.08, -1], 0.7),
       { ...check("Find the filter")[0], title: "Find the filter" },
+    ],
+  },
+  "female-reproductive": {
+    id: "female-reproductive",
+    title: "The female reproductive system",
+    variant: "female",
+    steps: [
+      intro(
+        "reproductive",
+        ["uterus", "ovary_left", "ovary_right", "uterine_tube_left", "uterine_tube_right", "vagina"],
+        "This system makes egg cells and hormones, and can support a pregnancy. Most of it lies inside the pelvis. This model comes from one 59-year-old woman, so sizes and positions will differ in other people.",
+        "The ovaries produce oocytes, estrogen and progesterone. The tubes, uterus and vagina form the reproductive tract. The donor was 59 years old, and the ovaries and uterus become smaller after menopause.",
+      ),
+      inside("Inside the pelvis", "The ovaries", ["ovary_left", "ovary_right"], PELVIC, [0.1, 0.15, 1], 1),
+      inside("Inside the pelvis", "The uterine tubes", ["uterine_tube_left", "uterine_tube_right"], PELVIC, [0.15, 0.3, 1], 1),
+      inside("Inside the pelvis", "The uterus", ["uterus"], PELVIC, [0.4, 0.2, 1], 0.9),
+      inside("Inside the pelvis", "The cervix", ["cervix"], PELVIC, [0.9, 0.05, 0.5], 0.9),
+      inside("Inside the pelvis", "The vagina", ["vagina"], PELVIC, [0.9, 0, 0.5], 0.9),
+      inside("Inside the pelvis", "The ligaments", ["uterine_ligaments"], ["small_intestine", "large_intestine", "urinary_bladder"], [0.3, 0.5, 1], 1),
+      stop("The chest", "The breasts", ["breast_left", "breast_right"], "dissected", [0.4, 0.05, 1]),
+      {
+        chapter: "Knowledge check",
+        title: "Where does it happen?",
+        focus: [],
+        select: null,
+        layer: "dissected",
+        direction: [0, 0.05, 1],
+        beginner: "",
+        advanced: "",
+        question: { kind: "choice", q: "Where does fertilisation often take place?", options: ["In the ovary", "In the ampulla of the uterine tube", "In the cervix", "In the vagina"], answer: 1, explain: "The ampulla is the middle region of the uterine tube. The embryo then travels on to the uterus." },
+      },
+    ],
+  },
+  "male-reproductive": {
+    id: "male-reproductive",
+    title: "The male reproductive system",
+    variant: "male",
+    steps: [
+      intro(
+        "reproductive",
+        ["testis_left", "testis_right", "prostate", "seminal_vesicle_left", "seminal_vesicle_right", "penis"],
+        "This system makes sperm and hormones, and delivers sperm. Part of it lies outside the pelvis.",
+        "The testes produce sperm and androgens. The seminal vesicles, the prostate and the small bulbourethral glands add most of the volume of semen. The bulbourethral glands are not in this model.",
+      ),
+      inside("Outside the pelvis", "The testes", ["testis_left", "testis_right"], ["penis"], [0.4, 0.05, 1], 1),
+      inside("Outside the pelvis", "The epididymis", ["epididymis_left", "epididymis_right"], ["penis"], [0.9, 0.1, 0.6], 1),
+      inside("Inside the pelvis", "The seminal vesicles", ["seminal_vesicle_left", "seminal_vesicle_right"], ["pelvis", "vertebral_column", "large_intestine", "small_intestine"], [0.2, 0.15, -1], 1),
+      inside("Inside the pelvis", "The prostate", ["prostate"], ["pelvis", "large_intestine", "small_intestine"], [0.9, 0.05, 0.4], 1),
+      inside("Outside the pelvis", "The penis", ["penis"], [], [0.7, 0.05, 0.8], 1),
+      {
+        chapter: "Knowledge check",
+        title: "Where do sperm mature?",
+        focus: [],
+        select: null,
+        layer: "dissected",
+        direction: [0, 0.05, 1],
+        beginner: "",
+        advanced: "",
+        question: { kind: "choice", q: "Where do sperm finish maturing and gain the ability to move?", options: ["In the prostate", "In the epididymis", "In the urinary bladder", "In the seminal vesicles"], answer: 1, explain: "They pass through the coiled epididymis, which takes about 12 days on average." },
+      },
     ],
   },
 };

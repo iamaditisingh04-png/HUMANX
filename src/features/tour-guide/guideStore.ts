@@ -1,7 +1,8 @@
 "use client";
 
 import { create } from "zustand";
-import type { TourId } from "./tourSteps";
+import { currentBody, openBody } from "@/lib/store";
+import { TOURS, type TourId } from "./tourSteps";
 
 export type GuideLevel = "beginner" | "advanced";
 
@@ -32,7 +33,16 @@ export const useGuideStore = create<GuideState>((set) => ({
   playing: false,
   level: "beginner",
   speech: false,
-  start: (tourId = "full", level, step = 0) => set((s) => ({ active: true, tourId, step, playing: true, pending: null, level: level ?? s.level })),
+  start: (tourId = "full", level, step = 0) => {
+    const needs = TOURS[tourId].variant;
+    if (needs && needs !== currentBody()) {
+      // The other body loads first; the tour starts as soon as it is there.
+      openBody(needs);
+      set((s) => ({ active: false, playing: false, pending: { tourId, level: level ?? s.level, step } }));
+      return;
+    }
+    set((s) => ({ active: true, tourId, step, playing: true, pending: null, level: level ?? s.level }));
+  },
   request: (pending) => set({ pending }),
   exit: () => set({ active: false, playing: false }),
   goTo: (step) => set({ step }),

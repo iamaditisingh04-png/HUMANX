@@ -1,0 +1,34 @@
+HUMANX adult female model (humanx-female.glb)
+
+Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+This model is an adaptation. It shows one woman, the donor of the Visible Human Female (59 years old),
+and is not a standard for all women. For education only, not for clinical use.
+
+SOURCES (all CC BY 4.0)
+
+1. 3D Reference Organ Set for United, Female, v1.10. HuBMAP Human Reference Atlas, based on the Visible
+   Human Female (U.S. National Library of Medicine). Version 1.5 credits Kristen Browne and Heidi Schlehlein.
+   https://lod.humanatlas.io/ref-organ/united-female/v1.10
+   Used for: skin, breasts, reproductive organs, brain, spinal cord, heart, aorta, trachea, lungs, liver,
+   pancreas, intestines, spleen, kidneys, bladder. The brain in that set is the Allen Institute reference brain.
+
+2. Visible Human Full-Skeleton 3D Bone Models. Seyed Hamidreza Alavi and Malte Asseln (BoneHub), 2026.
+   https://doi.org/10.57967/hf/10464
+   Derived from the CT released with: Andreassen, T.E., Hume, D.R., Hamilton, L.D. et al. Three Dimensional
+   Lower Extremity Musculoskeletal Geometry of the Visible Human Female and Male. Sci Data 10, 34 (2023).
+   https://doi.org/10.1038/s41597-022-01905-2
+   Used for: every bone.
+
+3. BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution 4.0 International.
+   https://dbarchive.biosciencedbc.jp/en/bodyparts3d/
+   Used for: stomach, esophagus, biceps brachii, quadriceps femoris. These come from a male model.
+
+CHANGES MADE BY HUMANX
+- Parts merged into one mesh per structure, simplified, given new surface normals and compressed.
+- Bones moved into the same position as the organs. Shoulders, elbows, wrists,
+  fingers, hips, knees and ankles turned at their joints to match the standing skin. No bone was stretched.
+- Brain scaled to 91 % to fit this skull.
+- Stomach turned and moved, esophagus bent, and muscles scaled and turned, to fit this body.
+- Left out: placenta, teeth, fat, blood vessels other than the aorta, and inner parts of organs.

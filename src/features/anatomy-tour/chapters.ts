@@ -27,7 +27,7 @@ const CHAPTERS: TourChapter[] = [
     eyebrow: "Introduction",
     title: "The human body",
     body: "Eleven organ systems work together to keep the body alive, from the framework of the skeleton to the organs that move blood, air, food and waste. Scroll to travel through the body region by region.",
-    facts: ["11 organ systems", "Skin is the largest organ", "Model at real-world scale (1.71 m)"],
+    facts: ["11 organ systems", "Skin is the largest organ", "Both bodies are shown at real-world scale"],
     focus: [],
     layer: "skin",
     view: [0, 0.05, 1],

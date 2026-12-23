@@ -7,6 +7,8 @@ import { DISEASE_PROFILES } from "@/data/diseaseProfiles";
 import { ORGANS } from "@/data/organs";
 import { getTopic } from "@/data/topics";
 import { BANK } from "@/features/challenge-arena/bank/all";
+import { BODY_NAME } from "@/components/anatomy/BodySwitch";
+import { variantsWith } from "@/lib/modelConfig";
 import { checkQuestion, LAYERS } from "@/features/classroom/model";
 import { SEQUENCES } from "@/features/dissection/content/sequences";
 import { LAYERS as DISSECTION_LAYERS } from "@/features/dissection/layers";
@@ -95,7 +97,17 @@ export function BlockEditor({ block: b, onChange, objectives, systems }: { block
     case "explorer":
       return (
         <div className="grid gap-3 sm:grid-cols-2">
-          <OrganSelect label="Structure to focus on" value={b.structure} onChange={(structure) => set({ structure })} />
+          <OrganSelect label="Structure to focus on" value={b.structure} onChange={(structure) => set({ structure, variant: undefined })} />
+          <Field label="Body">
+            <select value={b.variant ?? ""} onChange={(e) => set({ variant: (e.target.value || undefined) as typeof b.variant })} className={field}>
+              <option value="">Any body that has it</option>
+              {variantsWith([b.structure]).map((v) => (
+                <option key={v} value={v}>
+                  {BODY_NAME[v]}
+                </option>
+              ))}
+            </select>
+          </Field>
           <Field label="Layer">
             <select value={b.layer} onChange={(e) => set({ layer: e.target.value as typeof b.layer })} className={field}>
               {LAYERS.map((l) => (

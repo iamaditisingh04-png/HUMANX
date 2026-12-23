@@ -4,6 +4,7 @@
 export const RETURN_PLACES: Readonly<Record<string, string>> = {
   "/explorer": "Body Explorer",
   "/tour": "Guided journey",
+  "/compare": "Compare bodies",
   "/living": "Living Human",
   "/dissection": "Dissection Lab",
   "/diseases": "Pathology Lab",

@@ -326,5 +326,13 @@
    0.52,
    0.42
   ]
- }
+ },
+  "testis_left": {"system":"reproductive","names":["Testis.l"]},
+  "testis_right": {"system":"reproductive","names":["Testis.r"]},
+  "epididymis_left": {"system":"reproductive","names":["Epididymis.l"]},
+  "epididymis_right": {"system":"reproductive","names":["Epididymis.r"]},
+  "prostate": {"system":"reproductive","names":["Prostate"]},
+  "seminal_vesicle_left": {"system":"reproductive","names":["Seminal gland.l"]},
+  "seminal_vesicle_right": {"system":"reproductive","names":["Seminal gland.r"]},
+  "penis": {"system":"reproductive","names":["Corpus cavernosum of penis","Corpus spongiosum of penis","Glans penis"]}
 }

@@ -46,7 +46,14 @@ export type StructureKind =
   | "Airway"
   | "Nervous tissue"
   | "Dental structures"
-  | "Integument";
+  | "Integument"
+  | "Gonad"
+  | "Duct"
+  | "Muscular canal"
+  | "Supporting structures"
+  | "Accessory organ"
+  | "External organ"
+  | "Organ part";
 
 export type BodyRegion = "Head" | "Neck" | "Thorax" | "Abdomen" | "Pelvis" | "Upper limb" | "Lower limb" | "Trunk" | "Whole body";
 
@@ -71,3 +78,16 @@ export type CameraCommand =
 
 /** Viewing layers: full skin, translucent skin, skin removed, bones only. */
 export type LayerMode = "skin" | "translucent" | "dissected" | "skeletal";
+
+/** Anatomical variant of a body model. */
+export type AnatomyVariant = "male" | "female";
+
+/** What a model file contains, measured from the file itself. Boxes are in metres, soles at y = 0. */
+export interface ModelManifest {
+  model: string;
+  bytes: number;
+  sha256: string;
+  /** Structures no other body has. */
+  only: string[];
+  structures: Record<string, { system: SystemId; source: string; vertices: number; triangles: number; min: number[]; max: number[]; explode: number[] }>;
+}

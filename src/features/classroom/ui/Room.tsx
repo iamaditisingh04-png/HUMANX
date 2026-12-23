@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ArrowLeft, Check as CheckIcon, Copy, Crosshair, Eye, Hand, LogOut, MicOff, Presentation, Send, Square, Trash2, UserMinus, Wifi, WifiOff } from "lucide-react";
+import { BODY_NAME } from "@/components/anatomy/BodySwitch";
 import { TopNav } from "@/components/layout/TopNav";
+import { AVAILABLE_VARIANTS } from "@/lib/modelConfig";
 import { Button } from "@/components/ui/Button";
 import { confirmAction } from "@/components/ui/confirm";
 import { ErrorNotice, SkeletonText } from "@/components/ui/feedback";
@@ -17,7 +19,7 @@ import { AvatarMark } from "@/features/progress/ui/AccountPanel";
 import { AVATARS, type Avatar } from "@/features/progress/account";
 import { TOURS, type TourId } from "@/features/tour-guide/tourSteps";
 import { useAnatomyStore } from "@/lib/store";
-import { checkOptions, checkQuestion, formatCode, tourStepPatch, type Annotation, type CheckResult, type Role } from "../model";
+import { checkOptions, checkQuestion, formatCode, tourStepPatch, type Annotation, type CheckResult, type Role, withBody } from "../model";
 import { act, canControl, changeView, closeRoom, isFollowing, openRoom, resync, useRoom, type Check, type Member } from "../roomStore";
 import { bringEveryone, useSceneSync } from "../useSceneSync";
 import { BLOCK_LABEL, blockHref, blockTitle, questionText } from "@/features/courses/model";
@@ -127,7 +129,7 @@ function LessonControls() {
                 className="mt-1.5"
                 onClick={async () => {
                   const ids = [...new Set([b.structure, ...b.highlight])].slice(0, 12);
-                  const err = await changeView({ activity: { type: "explore" }, selected: b.structure, highlight: ids, hidden: [], isolated: null, layer: b.layer, focus: { ids, seq: (state.focus?.seq ?? 0) + 1 }, presenting: true });
+                  const err = await changeView(withBody({ activity: { type: "explore" }, selected: b.structure, highlight: ids, hidden: [], isolated: null, layer: b.layer, focus: { ids, seq: (state.focus?.seq ?? 0) + 1 }, presenting: true }, ids, state.variant, b.variant ?? undefined));
                   if (err) toast(err, { tone: "error" });
                 }}
               >
@@ -170,7 +172,7 @@ function PresenterControls() {
   const go = async (id: TourId, step: number) => {
     const p = tourStepPatch(id, step, (state.focus?.seq ?? 0) + 1);
     if (p) {
-      const err = await changeView({ ...p, presenting: true });
+      const err = await changeView(withBody({ ...p, presenting: true }, p.highlight ?? [], state.variant, TOURS[id].variant));
       if (err) toast(err, { tone: "error" });
     }
   };
@@ -189,6 +191,18 @@ function PresenterControls() {
       }}>
         Bring everyone to {selected ? ORGANS[selected]?.name : "the selection"}
       </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[12px] text-slate-400">Body everyone sees</p>
+        <Pills
+          label="Body everyone sees"
+          value={state.variant}
+          onChange={async (variant) => {
+            const err = await changeView({ variant, selected: null, highlight: [], hidden: [], isolated: null });
+            if (err) toast(err, { tone: "error" });
+          }}
+          items={AVAILABLE_VARIANTS.map((v) => ({ key: v, label: BODY_NAME[v] }))}
+        />
+      </div>
       <LessonControls />
       <div className="border-t border-line pt-3">
         <p className="mb-1.5 text-[12px] text-slate-400">Guided activity</p>

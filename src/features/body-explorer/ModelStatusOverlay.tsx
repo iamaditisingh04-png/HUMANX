@@ -54,7 +54,7 @@ export function ModelStatusOverlay() {
             {error && <p className="mt-1 text-[11px] text-red-200/70">Details: {error}</p>}
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => useAnatomyStore.getState().retryModel()}
               className="mt-3 rounded-md border border-red-300/30 px-3 py-1 text-xs hover:bg-red-400/10"
             >
               Load the model again

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronRight } from "lucide-react";
+import { BodySwitch } from "@/components/anatomy/BodySwitch";
 import { baseName, baseOf } from "@/data/topics";
 import { useAnatomyStore } from "@/lib/store";
 import { useImmersiveStore } from "../immersiveStore";
@@ -20,6 +21,9 @@ export function SystemsPanel({ sheet }: { sheet: boolean }) {
 
   return (
     <Panel title="Body systems" sheet={sheet}>
+      <div className="mb-3">
+        <BodySwitch />
+      </div>
       <div className="mb-3">
         <div className="flex items-baseline justify-between text-[12.5px]">
           <span className="text-slate-300">Discovered this visit</span>

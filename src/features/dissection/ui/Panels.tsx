@@ -11,7 +11,8 @@ import { TourPanel } from "@/components/ui/TourPanel";
 import { ORGANS } from "@/data/organs";
 import { SYSTEM_BY_ID } from "@/data/systems";
 import { ease, spring } from "@/lib/motion";
-import { useAnatomyStore } from "@/lib/store";
+import { variantsWith } from "@/lib/modelConfig";
+import { openBody, useAnatomyStore } from "@/lib/store";
 import { key, makeQuestion, TOPIC_LABEL, type Question, type Topic } from "../content/questions";
 import { SEQUENCES, SEQUENCE_BY_ID } from "../content/sequences";
 import { notesFor, type Source } from "../content/structures";
@@ -190,6 +191,7 @@ function GuidePanel() {
 }
 
 function GuideList() {
+  const variant = useAnatomyStore((s) => s.variant);
   const loadedIds = useAnatomyStore((s) => s.loadedIds);
   const progress = useLabStore((s) => s.progress);
   const { startGuide } = useLabStore.getState();
@@ -198,7 +200,9 @@ function GuideList() {
       <p className="text-[12.5px] leading-relaxed text-slate-400">Each guide removes structures step by step and explains how they fit together. Your own dissection comes back when you exit.</p>
       <ul className="flex flex-col gap-2">
         {SEQUENCES.map((s) => {
-          const ok = s.requires.every((id) => loadedIds.includes(id));
+          const bodies = variantsWith(s.requires);
+          const here = bodies.includes(variant);
+          const ok = loadedIds.length > 0 && bodies.length > 0;
           const reached = Math.min(progress.guides[s.id] ?? 0, s.steps.length);
           const complete = progress.completed.includes(s.id);
           return (
@@ -206,7 +210,10 @@ function GuideList() {
               <button
                 type="button"
                 disabled={!ok}
-                onClick={() => startGuide(s.id)}
+                onClick={() => {
+                  if (!here) openBody(bodies[0]);
+                  startGuide(s.id);
+                }}
                 className="group w-full rounded-card border border-line bg-ink-900/40 p-3.5 text-left transition-colors enabled:hover:border-accent/40 disabled:opacity-40"
               >
                 <span className="flex items-start justify-between gap-2">
@@ -216,6 +223,7 @@ function GuideList() {
                 <span className="mt-1 block text-[12px] leading-snug text-slate-400">{s.objective}</span>
                 <span className="mt-2 block text-[11px] text-slate-500">
                   {complete ? "Completed" : reached ? `Reached step ${reached} of ${s.steps.length}` : `${s.steps.length} steps`}
+                  {!here && ok && ` · opens the ${bodies[0]} body`}
                 </span>
               </button>
             </li>
@@ -227,6 +235,7 @@ function GuideList() {
 }
 
 function ActiveGuide() {
+  const variant = useAnatomyStore((s) => s.variant);
   const guide = useLabStore((s) => s.guide)!;
   const staging = useLabStore((s) => s.staging);
   const { goStep, pauseGuide, resumeGuide, exitGuide, recordAnswer } = useLabStore.getState();
@@ -263,7 +272,7 @@ function ActiveGuide() {
           />
         )}
       </TourPanel>
-      <p className="text-[12px] leading-snug text-slate-500">Not shown: {seq.gaps}</p>
+      <p className="text-[12px] leading-snug text-slate-500">Not shown: {(variant === "female" && seq.femaleGaps) || seq.gaps}</p>
       <Sources items={seq.sources} />
     </div>
   );

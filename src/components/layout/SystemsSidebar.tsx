@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CrossfadeIcon } from "@/components/ui/motion/CrossfadeIcon";
@@ -90,6 +91,9 @@ export function SystemsSidebar() {
           <span className="font-mono text-[10.5px] text-slate-600">{q ? `${totalMatches} found` : `${loadedIds.length} structures`}</span>
         </div>
         <SearchField label="Find a structure" value={query} onChange={setQuery} example="femur" />
+        <Link href="/compare" className="mt-2 block px-1 text-[12px] text-cyan-200/80 hover:text-cyan-100 hover:underline">
+          Compare female and male bodies
+        </Link>
       </div>
 
       <motion.ul style={{ y: bandY }} className="flex flex-col py-1.5">

@@ -90,7 +90,8 @@ function useSimulationStaging() {
     }
     const s = useAnatomyStore.getState();
     s.resetVisibility();
-    for (const id of has(c.hide ?? [])) s.toggleHidden(id);
+    // The breasts lie in front of the heart and lungs, so they step aside in these simulations.
+    for (const id of has([...(c.hide ?? []), "breast_left", "breast_right"])) s.toggleHidden(id);
     s.setHighlight(has(highlight));
     const ids = has(frame);
     // On wide screens the controls strip covers the lower part of the view: lift the subject above it.

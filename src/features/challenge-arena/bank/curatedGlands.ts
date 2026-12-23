@@ -89,7 +89,7 @@ const URINARY = [
   TRANSPORT.tf("uri-sphincter", "a", "physiology", "The external urinary sphincter is skeletal muscle under voluntary control.", true, "The internal sphincter is smooth muscle and involuntary. The external one, below it, can be controlled at will.", IN_BLADDER),
 ];
 
-/** The 3D model has no reproductive organs, so these are text questions only. */
+/** Text questions. Questions on the models themselves are made in fromContent.ts, for the body that has the structure. */
 const TESTES = set("reproductive", os("27.1 Anatomy and Physiology of the Testicular Reproductive System", "27-1-anatomy-and-physiology-of-the-testicular-reproductive-system"));
 const OVARIES = set("reproductive", os("27.2 Anatomy and Physiology of the Ovarian Reproductive System", "27-2-anatomy-and-physiology-of-the-ovarian-reproductive-system"));
 const REPRODUCTIVE = [

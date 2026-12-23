@@ -10,17 +10,21 @@ Source:      Z-Anatomy — The libre 3D atlas of anatomy
 Authors:     Gauthier Kervyn (design, 3D, anatomy), Marcin Zielinski (Blender add-on),
              Lluis Vinent (app) and contributors
 Based on:    BodyParts3D, (c) The Database Center for Life Science (DBCLS),
-             Kousaku Okubo — CC BY-SA 2.1 Japan
+             Kousaku Okubo — CC BY-SA 2.1 Japan when Z-Anatomy was made;
+             CC BY 4.0 since 27 February 2025
              https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
 Full terms:  Z-LICENSE reference document linked from the source repository's License.txt
 
 Changes made by HUMANX:
-- Selected 45 structures (see scripts/z-anatomy/organ_map.json); merged each into one mesh.
+- Selected 53 structures (see scripts/z-anatomy/organ_map.json); merged each into one mesh.
 - Applied modifiers and converted bevelled curves (aorta, oesophagus, jejunum) to meshes.
 - Replaced materials with per-tissue colours (rendered with procedural shading in the app); removed UVs and label/anchor objects.
 - Simplified (meshoptimizer), quantized and Meshopt-compressed the geometry.
 - Translated so the soles rest on the floor (y = 0); scale unchanged (metres).
+- Turned surfaces that were inside out (mostly mirrored left-side parts) the right way round.
+- Replaced both kidneys with the BodyParts3D 4.0 originals (FJ3145, FJ3147; CC BY 4.0).
 
-Note: Z-Anatomy credits "Kidney — by Lissie Cowley — CC BY-NC 4.0" among its
-sources. It is not documented which kidney meshes derive from that model; treat the
-kidney_left / kidney_right structures as possibly NonCommercial-restricted until verified.
+Kidneys: Z-Anatomy lists "Kidney — by Lissie Cowley — CC BY-NC 4.0" among its sources. HUMANX does
+not contain that model. The two kidneys exported earlier were compared with BodyParts3D 4.0 on
+23 December 2026: their vertices lie on average 0.06 mm from the BodyParts3D ones, so they were
+BodyParts3D geometry. They have since been replaced with the BodyParts3D files themselves.

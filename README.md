@@ -117,11 +117,15 @@ checklist, backups and rollback: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
   accounts use Supabase with Row Level Security and `SECURITY DEFINER` functions (`supabase/migrations/`).
 - More: [`docs/phase-8-9-architecture.md`](docs/phase-8-9-architecture.md),
   [`docs/integration-inventory.md`](docs/integration-inventory.md), and the detailed reference below.
-- `scripts/z-anatomy/`: Blender export and glTF optimisation pipeline for the real model.
+- **Two bodies:** `src/lib/modelConfig.ts` registers the female and male models. `src/data/manifests/` (generated) says what each file
+  really contains; `inModel`, `variantsWith` and `variantFor` are the only way to ask. Shared structures have the same id in both, so progress
+  carries over. `openBodyWith()` in the store opens the body that has a structure.
+- `scripts/z-anatomy/` and `scripts/female/`: build pipelines for the two models. `npm run build:manifest` after any change,
+  `npm run validate:models` to measure joints, skin fit and overlaps. Status: [`docs/ANATOMY_INTEGRATION_REPORT.md`](docs/ANATOMY_INTEGRATION_REPORT.md).
 
 ## Known limitations
 
-- Anatomy is a simplified educational model (45 structures); no pathological 3D models exist, so the Pathology Lab
+- Anatomy is a simplified educational model (a male body with 53 structures and a female one with 54, each based on one source; see `ASSETS.md`); no pathological 3D models exist, so the Pathology Lab
   highlights normal structures beside labelled schematics.
 - Account features (sync, classroom, courses, studio) have been tested against a local Postgres (PGlite) only, not
   against a real Supabase project; the classroom has not been tested with several people.
@@ -306,7 +310,8 @@ assistant and AI exercises (no AI key here), library sync and course reading lis
    `20261221000000_learning.sql`, `20261221010000_classroom.sql` (classrooms; also adds the tables to Realtime),
    `20261222000000_courses.sql` (Faculty Studio and courses), `20261223000000_research.sql` (Research Lab library),
    `20261224000000_research_activity.sql` (research events in the learning record) and
-   `20261225000000_hardening.sql` (Phase 13: answer keys server-side only; see `docs/security-report.md`).
+   `20261225000000_hardening.sql` (Phase 13: answer keys server-side only; see `docs/security-report.md`),
+   `20261226000000_room_body.sql` (which body a shared classroom sees).
    The app code expects the hardening migration: without it, course pages answer 502.
 3. Authentication → URL configuration: add `http://localhost:3000/auth/callback` (and your production URL's
    `/auth/callback`) to the redirect URLs. Optionally add `{{ .Token }}` to the Magic Link email template so it

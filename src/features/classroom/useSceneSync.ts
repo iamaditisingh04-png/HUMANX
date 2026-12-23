@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useAnatomyStore } from "@/lib/store";
+import { openBody, useAnatomyStore } from "@/lib/store";
 import type { RoomState, StatePatch } from "./model";
 import { canControl, changeView, isFollowing, useRoom } from "./roomStore";
 
@@ -34,6 +34,12 @@ export function useSceneSync() {
   const state = useRoom((s) => s.state);
   const loaded = useAnatomyStore((s) => s.loadedIds.length > 0);
 
+  // The body is shared by the whole room, whether or not someone is presenting.
+  const variant = state?.variant;
+  useEffect(() => {
+    if (variant) openBody(variant);
+  }, [variant]);
+
   useEffect(() => {
     if (!following || !state || !loaded) return;
     applyToScene(state, seq);
@@ -52,6 +58,8 @@ export function useSceneSync() {
     const unsub = useAnatomyStore.subscribe((a, b) => {
       const st = useRoom.getState().state;
       if (!st) return;
+      // Opening another body clears the view by itself; that is not something the presenter did.
+      if (a.variant !== b.variant) return;
       if (a.selectedId !== b.selectedId && a.selectedId !== st.selected) pending.selected = a.selectedId;
       if (!same(a.highlightIds, b.highlightIds) && !same(a.highlightIds, st.highlight)) pending.highlight = a.highlightIds;
       if (a.layerMode !== b.layerMode && a.layerMode !== st.layer) pending.layer = a.layerMode;

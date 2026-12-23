@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { getOrgan } from "@/data/organs";
 import { membersOfBase } from "@/data/topics";
-import { useAnatomyStore } from "@/lib/store";
+import { variantFor } from "@/lib/modelConfig";
+import { currentBody, openBody, useAnatomyStore } from "@/lib/store";
 import { cleared, regionFrame } from "./bank/fromContent";
+import { bodiesFor } from "./engine";
 import { STAGE_DIRECTION } from "./stage";
 import type { ArenaQuestion } from "./types";
 
@@ -24,13 +26,20 @@ export function useArenaStage(view: StageView, mounted: boolean) {
 
   const loaded = useAnatomyStore((s) => s.loadedIds);
   const q = "q" in view ? view.q : null;
+  // A question is asked on a body that has what it is about.
+  useEffect(() => {
+    if (!mounted || !q) return;
+    const variant = currentBody();
+    const can = q.type === "find" || q.type === "identify" ? bodiesFor(q) : q.structure ? [variantFor(membersOfBase(q.structure), variant)] : [variant];
+    if (can.length && !can.includes(variant)) openBody(can[0]);
+  }, [q, mounted]);
   const answered = "q" in view && view.answered;
   const preview = "q" in view ? "" : view.highlight.join(",");
   useEffect(() => {
     if (!mounted || !loaded.length) return;
     const on3D = q && (q.type === "find" || q.type === "identify") ? q : null;
     const base = q && !on3D && answered && q.structure ? q.structure : null;
-    const show = on3D ? (answered || on3D.type === "identify" ? on3D.target : []) : base ? membersOfBase(base) : preview ? preview.split(",") : [];
+    const show = on3D ? (answered || on3D.type === "identify" ? on3D.target : []) : base ? membersOfBase(base).filter((id) => loaded.includes(id)) : preview ? preview.split(",") : [];
     const hide = on3D ? on3D.hide : base ? cleared(base) : [];
     const frame = on3D ? on3D.frame : base ? regionFrame(base) : [];
     const s = useAnatomyStore.getState();

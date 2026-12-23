@@ -105,6 +105,8 @@ describe("classroom (Phase 9)", () => {
     assert.equal(v, 1);
     assert.match((await refusal(as(db, ids.ana, "select public.update_room_state($1, 0, '{\"selected\":\"liver\"}')", [room])))!, /stale/);
     assert.match((await refusal(as(db, ids.ana, "select public.update_room_state($1, 1, '{\"camera\":{\"x\":1}}')", [room])))!, /unknown field camera/, "unknown keys refused");
+    assert.match((await refusal(as(db, ids.ana, "select public.update_room_state($1, 1, '{\"variant\":\"robot\"}')", [room])))!, /unknown body/);
+    assert.match((await refusal(as(db, ids.ben, "select public.update_room_state($1, 1, '{\"variant\":\"female\"}')", [room])))!, /only the presenter or host/);
     assert.match((await refusal(as(db, ids.ben, "update public.room_state set version = 99")))!, /permission denied/);
   });
 
@@ -116,6 +118,16 @@ describe("classroom (Phase 9)", () => {
     const [m] = await as<{ role: string }>(db, ids.ben, "select role from public.room_members where user_id = $1", [ids.ben]);
     assert.equal(m.role, "host");
     await as(db, ids.ana, "select public.join_room($1)", [code]);
+  });
+
+  test("the host changes the body for the whole room, and every member reads the same one", async () => {
+    const [{ version }] = await as<{ version: number }>(db, ids.ben, "select version from public.room_state where room_id = $1", [room]);
+    await as(db, ids.ben, "select public.update_room_state($1, $2, '{\"variant\":\"female\"}')", [room, version]);
+    for (const who of [ids.ana, ids.ben]) {
+      const [s] = await as<{ state: { variant: string; layer: string } }>(db, who, "select state from public.room_state where room_id = $1", [room]);
+      assert.equal(s.state.variant, "female");
+      assert.equal(s.state.layer, "dissected", "the rest of the view is kept");
+    }
   });
 
   test("chat is limited, muted members are refused, removed members cannot rejoin", async () => {

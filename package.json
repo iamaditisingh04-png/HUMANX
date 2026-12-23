@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit --incremental false",
     "test": "node --import ./tests/register.mjs --test \"tests/*.test.ts\"",
     "generate:model": "node scripts/generate-placeholder-model.mjs",
+    "build:manifest": "node --import ./tests/register.mjs scripts/build-model-manifest.mjs",
+    "validate:models": "node --import ./tests/register.mjs scripts/validate-models.mjs",
     "setup:mediapipe": "node scripts/setup-mediapipe.mjs"
   },
   "dependencies": {

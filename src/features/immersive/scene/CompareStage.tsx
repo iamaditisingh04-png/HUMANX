@@ -7,6 +7,7 @@ import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { createTissueMaterial } from "@/components/anatomy/materials";
 import { HOME_POSITION, HOME_TARGET } from "@/components/anatomy/CameraController";
 import { ORGANS } from "@/data/organs";
+import { useAnatomyStore } from "@/lib/store";
 import { useImmersiveStore } from "../immersiveStore";
 import { useSpecimenSizes } from "./specimenSizes";
 
@@ -41,6 +42,7 @@ export function CompareStage() {
   const on = useImmersiveStore((s) => s.tool === "compare");
   const { a, b } = useImmersiveStore((s) => s.compare);
   const scene = useThree((s) => s.scene);
+  const loaded = useAnatomyStore((s) => s.loadedIds);
   const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
   const [pair, setPair] = useState<Specimen[]>([]);
   const refs = useRef<(THREE.Group | null)[]>([]);
@@ -58,7 +60,7 @@ export function CompareStage() {
       for (const m of made) m.material.dispose(); // the geometry belongs to the model
       setPair([]);
     };
-  }, [on, a, b, scene]);
+  }, [on, a, b, scene, loaded]);
 
   useFrame(({ camera, size }, dt) => {
     if (pair.length < 2 || !controls) return;

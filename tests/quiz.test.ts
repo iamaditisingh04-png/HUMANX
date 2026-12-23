@@ -19,10 +19,6 @@ test("quizzes for every topic are well formed", () => {
     for (const level of ["beginner", "intermediate", "advanced"] as const)
       for (let i = 0; i < 15; i++) {
         const quiz = buildQuiz(t.key, { level, loaded: i % 2 ? loaded : null });
-        if (t.key === "system:reproductive") {
-          assert.equal(quiz, null);
-          continue;
-        }
         assert.ok(quiz && quiz.questions.length >= 4, `${t.key} ${quiz?.questions.length}`);
         for (const q of quiz.questions) {
           assert.ok(getTopic(q.topic) && q.explain, q.q);

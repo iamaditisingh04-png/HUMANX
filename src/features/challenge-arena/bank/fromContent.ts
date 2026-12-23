@@ -6,7 +6,8 @@ import { bookshelfUrl, PATHOLOGY } from "@/data/pathology";
 import { SYSTEM_BY_ID } from "@/data/systems";
 import { baseLower, baseName, baseOf, membersOfBase, ORGAN_BASES, simSystem, type TopicKey } from "@/data/topics";
 import type { SourceLink } from "@/features/ai-tutor/types";
-import { covering, FINDABLE, frameFor } from "@/features/dissection/content/questions";
+import { variantsWith } from "@/lib/modelConfig";
+import { covering, FINDABLE, frameFor, pelvicFrame } from "@/features/dissection/content/questions";
 import { notesFor } from "@/features/dissection/content/structures";
 import { SIMS } from "@/features/living-human/content";
 import type { ArenaQuestion, Category, Difficulty } from "../types";
@@ -21,11 +22,11 @@ const organ = (base: string) => ORGANS[membersOfBase(base)[0]];
 const system = (base: string): SystemId => organ(base).system;
 const note = (base: string) => notesFor(membersOfBase(base)[0])!;
 const sourceOf = (base: string): SourceLink => ({ label: note(base).source.title, url: note(base).source.url });
-const PLURAL = new Set(["teeth", "lung", "kidney", "forearm_bones", "hand_bones", "foot_bones", "tibia_fibula"]);
+const PLURAL = new Set(["uterine_ligaments", "teeth", "lung", "kidney", "forearm_bones", "hand_bones", "foot_bones", "tibia_fibula"]);
 const thisIs = (base: string) => `${PLURAL.has(base) ? "These are" : "This is"} the ${baseLower(base)}.`;
 const firstSentence = (s: string) => /^.*?[.!?](?=\s|$)/.exec(s)?.[0] ?? s;
 
-/** Structures with a mesh of their own. The spinal cord has none, so it is never asked for. */
+/** Structures asked about. The spinal cord is left out: only the female model has it, and it lies hidden in the spine. */
 export const IN_MODEL = ORGAN_BASES.filter((b) => b !== "spinal_cord");
 const EASY = new Set(["skull", "teeth", "rib_cage", "pelvis", "femur", "brain", "heart", "lung", "stomach", "liver", "kidney", "skin", "hand_bones", "foot_bones", "vertebral_column", "quadriceps", "biceps_brachii", "urinary_bladder", "trachea"]);
 
@@ -42,10 +43,15 @@ const about = (base: string, id: string, category: Category, difficulty: Difficu
   idea,
 });
 
+const bodies = (b: string) => variantsWith(membersOfBase(b));
+const sameBody = (a: string, b: string) => bodies(a).some((v) => bodies(b).includes(v));
+
 /** Wrong answers: neighbours first, because they are the useful mistakes. */
 function others(base: string, n: number, seed: string, avoid: (b: string) => boolean = () => false): string[] {
   const rng = seeded(seed);
-  const pool = IN_MODEL.filter((b) => b !== base && b !== "skin" && !avoid(b));
+  // Reproductive structures are only offered as mistakes for each other, within one body, so older questions keep their options.
+  const own = system(base) === "reproductive";
+  const pool = IN_MODEL.filter((b) => b !== base && b !== "skin" && !avoid(b) && (system(b) !== "reproductive" || (own && sameBody(base, b))));
   const near = shuffle(pool.filter((b) => organ(b).region === organ(base).region || system(b) === system(base)), rng).slice(0, n - 1);
   return [...near, ...shuffle(pool.filter((b) => !near.includes(b)), rng)].slice(0, n);
 }
@@ -64,7 +70,7 @@ const identify = IN_MODEL.filter((b) => b !== "skin").map(
     options: [b, ...others(b, 3, `identify-${b}`)].map(baseName),
     target: membersOfBase(b),
     hide: cleared(b),
-    frame: ["Thorax", "Abdomen", "Trunk"].includes(organ(b).region) ? frameFor(membersOfBase(b)[0]) : membersOfBase(b),
+    frame: ["Thorax", "Abdomen", "Trunk"].includes(organ(b).region) || system(b) === "reproductive" ? frameFor(membersOfBase(b)[0]) : membersOfBase(b),
   }),
 );
 
@@ -76,6 +82,8 @@ export function regionFrame(b: string): string[] {
   // Small bones need a closer view to be clickable, still with neighbours in sight.
   if (b === "patella") return ["tibia_fibula_left", "tibia_fibula_right"];
   if (b === "clavicle") return ["rib_cage"];
+  const pelvic = pelvicFrame(membersOfBase(b)[0]);
+  if (pelvic) return pelvic;
   if (region === "Head" || region === "Neck") return ["skull", "clavicle_left", "clavicle_right"];
   if (region === "Lower limb" || b === "pelvis") return ["pelvis", "tibia_fibula_left", "tibia_fibula_right"];
   if (["Thorax", "Abdomen", "Trunk"].includes(region) && !["clavicle", "scapula"].includes(b)) return ["rib_cage", "pelvis"];
@@ -111,6 +119,9 @@ const DETAIL: Record<string, string> = {
   lung: "Find an organ covered by visceral pleura.",
   biceps_brachii: "Find the muscle that inserts on the radial tuberosity.",
   quadriceps: "Find the muscle group that includes rectus femoris.",
+  uterus: "Find the organ whose middle layer is the myometrium.",
+  ovary: "Find an organ in which follicles develop.",
+  testis: "Find an organ that contains seminiferous tubules.",
 };
 const findByDetail = FIND_BASES.filter((b) => DETAIL[b]).map((b) => find(b, `find-detail-${b}`, "advanced", DETAIL[b], { explain: `${thisIs(b)} ${note(b).advanced}` }));
 

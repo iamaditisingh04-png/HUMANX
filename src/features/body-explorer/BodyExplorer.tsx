@@ -9,7 +9,8 @@ import { TopNav } from "@/components/layout/TopNav";
 import { SystemsSidebar } from "@/components/layout/SystemsSidebar";
 import { CameraControlBar } from "@/components/layout/CameraControlBar";
 import { OrganInfoPanel } from "@/features/organ-inspector/OrganInfoPanel";
-import { useAnatomyStore } from "@/lib/store";
+import { isVariant } from "@/lib/modelConfig";
+import { openBody, openBodyWith, useAnatomyStore } from "@/lib/store";
 import { ModelStatusOverlay } from "./ModelStatusOverlay";
 import { FloatingLabels } from "./FloatingLabels";
 import { FocusTitle, FocusVignette } from "./FocusTitle";
@@ -31,6 +32,7 @@ const LAYERS: LayerMode[] = ["skin", "translucent", "dissected", "skeletal"];
  * Deep links from the World Hub and the Library:
  * ?focus=<organ> selects and frames a structure once the model has loaded,
  * ?highlight=<organ>,<organ> highlights and frames several, ?tour=<id> starts a guided tour,
+ * ?body=female or male opens that body (otherwise one that has the structure is opened),
  * ?layer=<mode> sets the anatomical layer, ?tutor=1 opens the tutor,
  * ?gestures=1 opens the (consent-first) hand-tracking panel — it never starts the camera,
  * ?back=<HUMANX page> shows a way back (in the top bar) to where the student came from.
@@ -50,6 +52,9 @@ function useExplorerDeepLinks() {
     const focus = q.get("focus");
     if (focus && Object.hasOwn(ORGANS, focus)) pendingFocus.current = focus;
     pendingHighlight.current = (q.get("highlight") ?? "").split(",").filter((id) => Object.hasOwn(ORGANS, id));
+    const body = q.get("body");
+    if (isVariant(body)) openBody(body);
+    openBodyWith(pendingFocus.current ? [pendingFocus.current] : pendingHighlight.current);
     const tour = q.get("tour");
     if (tour && Object.hasOwn(TOURS, tour)) useGuideStore.getState().request({ tourId: tour as TourId, level: tourLevel(), step: Math.max(0, Number(q.get("step")) || 0) });
     const unwatch = watchTutorHighlight();
@@ -108,7 +113,12 @@ function ModelNotice() {
           </>
         )}
         <b className="font-semibold">Placeholder geometry.</b> Simplified shapes for interface development — not
-        medically accurate anatomy.
+        medically accurate anatomy.{" "}
+        {model.status === "fallback" && (
+          <button type="button" onClick={() => useAnatomyStore.getState().retryModel()} className="pointer-events-auto underline hover:text-amber-50">
+            Try again
+          </button>
+        )}
       </span>
     </div>
   );
@@ -127,6 +137,7 @@ function ControlsHint() {
 export function BodyExplorer() {
   useExplorerDeepLinks();
   const viewportRef = useRef<HTMLElement>(null);
+  const handsOpen = useGestureStore((s) => s.panelOpen);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
@@ -174,8 +185,9 @@ export function BodyExplorer() {
               <CameraControlBar isFullscreen={isFullscreen} onToggleFullscreen={toggleFullscreen} />
             </div>
             <div className="absolute left-4 top-3.5 flex max-w-[calc(100%-11rem)] flex-col gap-1.5 lg:max-w-none">
-              <ControlsHint />
-              <ModelCredit className="pointer-events-auto max-w-[460px] max-sm:hidden" />
+              {/* The hand-tracking panel opens just below, so the hint makes room for the credit. */}
+              {!handsOpen && <ControlsHint />}
+              <ModelCredit className="max-w-[460px] max-sm:hidden [&_a]:pointer-events-auto" />
             </div>
           </div>
         </main>

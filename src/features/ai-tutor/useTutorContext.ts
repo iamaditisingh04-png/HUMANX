@@ -44,6 +44,7 @@ export function challengeContext(challenge: TutorContext["challenge"], level: Tu
 export function useTutorContext(): TutorContext {
   const world = worldOfRoute(usePathname())?.id ?? null;
   const selectedId = useAnatomyStore((s) => s.selectedId);
+  const variant = useAnatomyStore((s) => s.variant);
   const diseaseId = useTutorStore((s) => s.diseaseId);
   const focus = useTutorStore((s) => s.focus);
   const pageTopic = useTutorStore((s) => s.pageTopic);
@@ -56,14 +57,14 @@ export function useTutorContext(): TutorContext {
   const guide = useDissectionStore((s) => s.guide);
 
   return useMemo(() => {
-    const ctx: TutorContext = { world, organId: null, systemId: null, diseaseId: null, simId: null, tour: null, level };
+    const ctx: TutorContext = { world, organId: null, systemId: null, diseaseId: null, simId: null, tour: null, level, variant };
     if (world === "intelligence") {
       // No 3D view here: the subject is the one picked by hand, else the last structure selected.
       if (!getTopic(focus)) ctx.organId = selectedId;
       return withTopic(ctx, focus);
     }
     // Clicking the model is how a question is answered there, so a selection must not be named.
-    if (world === "challenge-arena") return challengeContext(challenge, level);
+    if (world === "challenge-arena") return { ...challengeContext(challenge, level), variant };
     // Pages without a 3D view (Research Lab, courses, My learning): only what the page itself says it is
     // about. A structure selected earlier in another world is not what the student is looking at now.
     if (!hasScene(world)) return withTopic(ctx, pageTopic);
@@ -79,7 +80,7 @@ export function useTutorContext(): TutorContext {
       ctx.organId ??= SEQUENCE_BY_ID[guide.id]?.steps[guide.step]?.highlight[0] ?? null;
     }
     return ctx;
-  }, [world, selectedId, diseaseId, focus, pageTopic, challenge, level, sim, touring, tourId, step, guide]);
+  }, [world, selectedId, variant, diseaseId, focus, pageTopic, challenge, level, sim, touring, tourId, step, guide]);
 }
 
 export function contextTopic(c: TutorContext): TopicKey | null {

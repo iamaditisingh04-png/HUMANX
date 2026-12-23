@@ -5,13 +5,13 @@ import { Canvas } from "@react-three/fiber";
 import { Environment, Grid, Lightformer, OrbitControls } from "@react-three/drei";
 import { EffectComposer, N8AO, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
 import { ToneMappingMode } from "postprocessing";
-import { AnatomyModel } from "./AnatomyModel";
+import { AnatomyModel, releaseModel, releaseOthers } from "./AnatomyModel";
 import { LabelTracker } from "./StructureLabels";
 import { CursorLight, StageBackdrop } from "./StageEffects";
 import { CameraController, HOME_POSITION, HOME_TARGET } from "./CameraController";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
-import { useAnatomyStore } from "@/lib/store";
-import { FALLBACK_MODEL, PRIMARY_MODEL } from "@/lib/modelConfig";
+import { restoreVariant, useAnatomyStore } from "@/lib/store";
+import { FALLBACK_MODEL, modelOf, PRIMARY_MODEL } from "@/lib/modelConfig";
 
 /** Records a fatal load error; the DOM overlay in the page displays it. */
 function ReportError({ error }: { error: Error }) {
@@ -22,10 +22,11 @@ function ReportError({ error }: { error: Error }) {
   return null;
 }
 
-/** Shown when the primary model fails: records the error and loads the placeholder. */
-function FallbackModel({ error }: { error: Error }) {
+/** Shown when the variant's model fails: records the error and loads the placeholder. */
+function FallbackModel({ error, label, url }: { error: Error; label: string; url: string }) {
   useEffect(() => {
-    console.warn(`[HUMANX] ${PRIMARY_MODEL.label} failed, using placeholder:`, error.message);
+    console.warn(`[HUMANX] ${label} model failed, using placeholder:`, error.message);
+    releaseModel(url); // forget the failure, so a retry really loads again
     useAnatomyStore.getState().setModel({
       active: FALLBACK_MODEL,
       status: "fallback",
@@ -33,7 +34,7 @@ function FallbackModel({ error }: { error: Error }) {
       loadedBytes: 0,
       totalBytes: 0,
     });
-  }, [error]);
+  }, [error, label, url]);
   return (
     <ErrorBoundary fallback={(err) => <ReportError error={err} />}>
       <Suspense fallback={null}>
@@ -43,12 +44,17 @@ function FallbackModel({ error }: { error: Error }) {
   );
 }
 
-/** The primary model, falling back to the placeholder GLB if it fails (shared by every viewport). */
+/** The chosen variant's model, falling back to the placeholder GLB if it fails (shared by every viewport). */
 export function ModelWithFallback() {
+  useEffect(restoreVariant, []);
+  const source = useAnatomyStore((s) => modelOf(s.variant)) ?? PRIMARY_MODEL;
+  const attempt = useAnatomyStore((s) => s.model.attempt);
+  // One body in memory at a time. Effects run after the previous model has left the scene.
+  useEffect(() => releaseOthers(source.url), [source, attempt]);
   return (
-    <ErrorBoundary fallback={(err) => <FallbackModel error={err} />}>
+    <ErrorBoundary key={`${source.id}-${attempt}`} fallback={(err) => <FallbackModel error={err} label={source.label} url={source.url} />}>
       <Suspense fallback={null}>
-        <AnatomyModel source={PRIMARY_MODEL} />
+        <AnatomyModel source={source} />
       </Suspense>
     </ErrorBoundary>
   );

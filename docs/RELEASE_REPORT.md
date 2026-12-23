@@ -1,5 +1,8 @@
 # HUMANX v1.0 release report
 
+> **Outdated in part (23 December 2026).** HUMANX is now live at https://humanx-as.vercel.app from commit `860ba3a`. The two-body work is
+> newer and not deployed. Its status is in [`ANATOMY_INTEGRATION_REPORT.md`](ANATOMY_INTEGRATION_REPORT.md). The live checklist has not been run.
+
 | | |
 |---|---|
 | **Release version** | 1.0.0-rc.1 (becomes 1.0.0 once the live checks below pass) |

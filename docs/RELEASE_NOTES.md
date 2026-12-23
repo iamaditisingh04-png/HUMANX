@@ -1,5 +1,17 @@
 # HUMANX release notes
 
+## Unreleased — two bodies (23 December 2026)
+
+- **Female and male bodies** in every 3D world, with a switch in the top bar that remembers the choice. Links, tours, lessons and questions
+  open the body that has the structure they need.
+- **Reproductive anatomy** for both, with two guided dissections, two tours and new Arena questions.
+- **Compare bodies** (`/compare`): side by side at the same scale.
+- **Fixed:** left-side bones and muscles of the male model were inside out; guided dissections opened by a link did not move the camera; the
+  hand-tracking panel covered the model credit.
+- **Recovery:** a failed model can be loaded again without reloading the page. Only one body is kept in memory.
+- **Database:** apply `20261226000000_room_body.sql` before changing bodies in a shared classroom.
+- Status and limits: [`ANATOMY_INTEGRATION_REPORT.md`](ANATOMY_INTEGRATION_REPORT.md).
+
 ## 1.0.0-rc.1 — 22 December 2026
 
 First release candidate. It brings together everything built so far as one platform. "Release candidate"

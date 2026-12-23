@@ -1,3 +1,4 @@
+import { openVariant } from "@/lib/openVariant";
 import { baseId } from "../layers";
 
 /**
@@ -50,6 +51,8 @@ export const OS = {
   accessory: os("23.6 Accessory Organs in Digestion", "23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder"),
   bladder: os("25.2 Gross Anatomy of Urine Transport", "25-2-gross-anatomy-of-urine-transport"),
   kidney: os("25.3 Gross Anatomy of the Kidney", "25-3-gross-anatomy-of-the-kidney"),
+  testicular: os("27.1 Anatomy and Physiology of the Testicular Reproductive System", "27-1-anatomy-and-physiology-of-the-testicular-reproductive-system"),
+  ovarian: os("27.2 Anatomy and Physiology of the Ovarian Reproductive System", "27-2-anatomy-and-physiology-of-the-ovarian-reproductive-system"),
 };
 
 const NOTES: Record<string, StructureNotes> = {
@@ -415,6 +418,161 @@ const NOTES: Record<string, StructureNotes> = {
     source: OS.bladder,
     modelNote: "The ureters and urethra are not in the model.",
   },
+  uterus: {
+    beginner: "The uterus is a hollow, muscular organ. It nourishes and supports a growing embryo.",
+    advanced: "Its wall has three layers: the outer perimetrium, the thick smooth muscle of the myometrium, and the inner endometrium. The fundus lies above the openings of the tubes, the body is the middle section, and the cervix is the narrow lower part.",
+    relations: "In the midline of the pelvic cavity, behind and above the bladder and in front of the rectum. A tube leaves each upper side.",
+    terms: [
+      { term: "Fundus", def: "The part above the openings of the uterine tubes." },
+      { term: "Myometrium", def: "Thick layer of smooth muscle, responsible for contractions." },
+      { term: "Endometrium", def: "Inner lining, part of which is shed during menses." },
+    ],
+    source: OS.ovarian,
+    modelNote: "The outer shape only: wall layers and the cavity are not separate. Size and tilt differ between people and change with age and pregnancy.",
+  },
+  cervix: {
+    beginner: "The cervix is the narrow lower end of the uterus. It opens into the vagina.",
+    advanced: "It produces mucus that becomes thin and stringy when estrogen is high, which helps sperm move through. Infection with high-risk types of HPV can lead to cervical cancer.",
+    relations: "It projects into the upper vagina. The uterosacral ligaments run from here to the back wall of the pelvis.",
+    terms: [
+      { term: "External os", def: "The opening of the cervix into the vagina." },
+      { term: "Fornix", def: "The upper part of the vagina that meets the cervix." },
+    ],
+    source: OS.ovarian,
+    modelNote: "Part of the uterus, selectable on its own for study.",
+  },
+  ovary: {
+    beginner: "The ovaries are the female gonads. They release egg cells (oocytes) and make hormones.",
+    advanced: "Oocytes develop inside follicles in the outer cortex. A surge of luteinising hormone triggers ovulation, and the emptied follicle becomes the corpus luteum, which secretes progesterone.",
+    relations: "One on each side of the pelvic cavity. The ovarian ligament ties each one to the uterus, and the open end of a tube lies close by.",
+    terms: [
+      { term: "Follicle", def: "An oocyte with its supporting cells." },
+      { term: "Ovulation", def: "Release of an oocyte from the ovary." },
+      { term: "Corpus luteum", def: "What a follicle becomes after ovulation; it secretes progesterone." },
+    ],
+    source: OS.ovarian,
+    modelNote: "The outer shape only. The model comes from a 59-year-old woman, and ovaries become smaller after menopause.",
+  },
+  uterine_tube: {
+    beginner: "Each uterine tube carries the egg cell from near an ovary to the uterus.",
+    advanced: "The isthmus joins the uterus, the ampulla is the middle region where fertilisation often occurs, and the infundibulum opens near the ovary with finger-like fimbriae. Cilia and smooth muscle move the oocyte along.",
+    relations: "It arches sideways from the upper corner of the uterus and ends close to the ovary, but is not directly connected to it.",
+    terms: [
+      { term: "Isthmus", def: "Narrow medial end, joined to the uterus." },
+      { term: "Ampulla", def: "Middle region, where fertilisation often occurs." },
+      { term: "Fimbriae", def: "Finger-like projections at the open end." },
+    ],
+    source: OS.ovarian,
+  },
+  vagina: {
+    beginner: "The vagina is a muscular canal about 10 cm long. It leads from the uterus to the outside of the body.",
+    advanced: "Its wall has an outer fibrous adventitia, a middle layer of smooth muscle and an inner stratified squamous epithelium with folds called rugae. Resident Lactobacillus bacteria keep it acidic.",
+    relations: "It runs downwards from the cervix, behind the bladder and the urethra and in front of the rectum.",
+    terms: [
+      { term: "Rugae", def: "Transverse folds that let the wall stretch." },
+      { term: "Fornix", def: "The upper part, which meets the cervix." },
+    ],
+    source: OS.ovarian,
+    modelNote: "The external organs (vulva), including the clitoris, are not separate structures in this model.",
+  },
+  uterine_ligaments: {
+    beginner: "These bands and folds hold the uterus and ovaries in place.",
+    advanced: "The broad ligament is a fold of peritoneum from the sides of the uterus to the pelvic wall. The round ligament runs from near the tubes towards the labia majora, and the uterosacral ligament from the cervix to the back of the pelvis. The suspensory ligament carries the ovarian vessels.",
+    relations: "They spread from the uterus to the side and back walls of the pelvis.",
+    terms: [
+      { term: "Broad ligament", def: "Fold of peritoneum that is a primary support of the uterus." },
+      { term: "Suspensory ligament", def: "Contains the ovarian blood and lymph vessels." },
+      { term: "Mesovarium", def: "Part of the peritoneum that joins the ovary to the broad ligament." },
+    ],
+    source: OS.ovarian,
+    modelNote: "Six kinds of ligament are shown as one selectable structure.",
+  },
+  breast: {
+    beginner: "The breasts can make milk to feed a baby. They are accessory organs of the female reproductive system.",
+    advanced: "Glandular lobes contain clusters of milk-secreting alveoli. Fifteen to twenty lactiferous ducts carry the milk to the nipple, which is surrounded by the areola. Fat around the lobes sets the size, which does not affect how much milk is made.",
+    relations: "They lie on the front of the chest, just beneath the skin and in front of the ribs.",
+    terms: [
+      { term: "Areola", def: "Pigmented skin around the nipple." },
+      { term: "Lactiferous duct", def: "Carries milk to the surface of the nipple." },
+      { term: "Alveoli", def: "Clusters of milk-secreting cells." },
+    ],
+    source: OS.ovarian,
+    modelNote: "Fat, lobes, ducts, areola and nipple are shown as one structure. Everyone has breast tissue; this model shows adult female breasts.",
+  },
+  testis: {
+    beginner: "The testes are the male gonads. They make sperm and hormones such as testosterone.",
+    advanced: "Septa divide each testis into 300 to 400 lobules, which contain the seminiferous tubules where sperm develop. Leydig cells between the tubules secrete testosterone.",
+    relations: "They hang in the scrotum, behind and below the penis, where it is 2 to 4 °C cooler than the body core.",
+    terms: [
+      { term: "Seminiferous tubules", def: "Coiled tubes where sperm develop." },
+      { term: "Leydig cells", def: "Cells that secrete testosterone." },
+      { term: "Tunica albuginea", def: "Tough white covering of the testis." },
+    ],
+    source: OS.testicular,
+    modelNote: "The outer shape only. The scrotum is part of the skin surface, and the spermatic cord is not modelled.",
+  },
+  epididymis: {
+    beginner: "The epididymis is a coiled tube on the testis where sperm finish maturing.",
+    advanced: "Uncoiled, it would be about 6 m long. Sperm take about 12 days on average to pass through it, and they gain the ability to move. They leave through its tail into the ductus deferens.",
+    relations: "It is attached to the testis inside the scrotum.",
+    terms: [
+      { term: "Ductus deferens", def: "Muscular tube that carries sperm onwards from the epididymis." },
+    ],
+    source: OS.testicular,
+    modelNote: "The ductus deferens is not modelled.",
+  },
+  prostate: {
+    beginner: "The prostate is a gland about the size of a walnut. It adds fluid to semen.",
+    advanced: "It is made of muscular and glandular tissue. Its alkaline, milky fluid first thickens semen and then makes it fluid again. The ejaculatory ducts open into it.",
+    relations: "It sits at the base of the bladder, in front of the rectum, and surrounds the first part of the urethra.",
+    terms: [
+      { term: "Prostatic urethra", def: "The part of the urethra that runs through the prostate." },
+      { term: "Ejaculatory duct", def: "Formed by the ductus deferens and the duct of the seminal vesicle." },
+    ],
+    source: OS.testicular,
+    modelNote: "The outer shape only.",
+  },
+  seminal_vesicle: {
+    beginner: "The two seminal vesicles are glands that make most of the fluid in semen.",
+    advanced: "They contribute about 60 percent of semen volume. The fluid is rich in fructose, which sperm use to make ATP.",
+    relations: "They lie behind the bladder, just above the prostate.",
+    terms: [
+      { term: "Semen", def: "Sperm together with fluid from the accessory glands." },
+    ],
+    source: OS.testicular,
+  },
+  penis: {
+    beginner: "The penis carries urine and semen out of the body.",
+    advanced: "Its shaft contains three columns of erectile tissue: two corpora cavernosa and, around the urethra, the corpus spongiosum, whose end forms the glans.",
+    relations: "It is attached to the pubic arch, in front of the scrotum.",
+    terms: [
+      { term: "Corpus cavernosum", def: "One of two columns that make up most of the erectile tissue." },
+      { term: "Corpus spongiosum", def: "Column around the urethra; its end forms the glans." },
+    ],
+    source: OS.testicular,
+    modelNote: "Shows the erectile tissue. The skin belongs to the body surface, and the urethra is not modelled.",
+  },
 };
 
-export const notesFor = (id: string): StructureNotes | null => NOTES[baseId(id)] ?? null;
+/** What differs in the female model, where the note above describes the male one. */
+const FEMALE_NOTE: Record<string, string | null> = {
+  vertebral_column: "Shows 25 vertebrae: this woman has a sixth lumbar vertebra, a normal variant. Discs and ligaments are not shown.",
+  rib_cage: "Bones only, from a CT scan. The costal cartilages are not in the data, so the ribs appear detached from the sternum.",
+  humerus: "The CT scan did not capture the elbow, so the lower end of the bone is incomplete.",
+  forearm_bones: "The CT scan did not capture the elbow, so the upper ends of the radius and ulna are incomplete.",
+  biceps_brachii: "Adapted from a male model and fitted to this skeleton. The brachialis, triceps and other arm muscles are not in the model.",
+  quadriceps: "Adapted from a male model and fitted to this skeleton. All four muscles form one selectable structure.",
+  spinal_cord: "Shows the cord itself. The spinal nerves and the coverings are not modelled.",
+  esophagus: "Adapted from a male model and fitted to this body.",
+  stomach: "Adapted from a male model and fitted to this body.",
+  small_intestine: null,
+  kidney: "The ureters, renal vessels and adrenal glands are not shown.",
+};
+const isFemale = () => openVariant.current === "female";
+
+/** Notes for the open body model; the text about what is modelled depends on it. */
+export function notesFor(id: string, female = isFemale()): StructureNotes | null {
+  const base = baseId(id);
+  const n = Object.hasOwn(NOTES, base) ? NOTES[base] : null;
+  return n && female && Object.hasOwn(FEMALE_NOTE, base) ? { ...n, modelNote: FEMALE_NOTE[base] ?? undefined } : n;
+}

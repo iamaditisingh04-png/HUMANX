@@ -52,6 +52,18 @@ export const FACTS: Record<string, Fact> = {
   spleen: { clue: "The largest lymphatic organ, which filters the blood", myth: "The spleen lies on the right side of the abdomen.", fix: "It lies on the left, beside the stomach." },
   kidney: { clue: "Filter the blood to make urine", myth: "The left kidney usually sits lower than the right.", fix: "The right one usually sits slightly lower, because the liver lies above it.", likeness: "Think of a filter that first takes almost everything out, then puts the useful parts back.", also: ["kidney"] },
   urinary_bladder: { clue: "Stores urine until it is released", myth: "The bladder makes urine.", fix: "The kidneys make urine. The bladder only stores it.", likeness: "Think of a balloon that fills slowly and empties when you decide.", also: ["bladder"] },
+  uterus: { clue: "A muscular organ that nourishes and supports a growing embryo", myth: "The uterus releases the egg cell each month.", fix: "The ovaries release it. The uterus is where an embryo implants and grows.", also: ["womb"] },
+  cervix: { clue: "The narrow lower end of the uterus, which opens into the vagina", myth: "The cervix is the upper part of the uterus.", fix: "It is the narrow lower part. The upper part is the fundus.", also: ["neck of the uterus", "uterine cervix"] },
+  ovary: { clue: "Releases egg cells and makes estrogen and progesterone", myth: "Each ovary is directly connected to a uterine tube.", fix: "The tube opens close to the ovary, but the two are not directly connected.", also: ["ovaries"] },
+  uterine_tube: { clue: "Carries the egg cell towards the uterus, and is where fertilisation usually happens", myth: "Fertilisation usually takes place in the vagina.", fix: "It often occurs in the ampulla of the uterine tube.", also: ["fallopian tube", "oviduct", "uterine tubes", "fallopian tubes"] },
+  vagina: { clue: "A muscular canal about 10 cm long between the cervix and the outside of the body", myth: "A healthy vagina needs to be washed out regularly.", fix: "It is self-cleansing. Douching can disturb its normal bacteria and raise the risk of infection." },
+  uterine_ligaments: { clue: "Bands and folds that hold the uterus and ovaries in position", myth: "The broad ligament is a muscle.", fix: "It is a fold of peritoneum.", also: ["uterine ligaments", "broad ligament", "ligaments of the uterus"] },
+  breast: { clue: "Can produce milk, which leaves through ducts that open at the nipple", myth: "Larger breasts produce more milk.", fix: "Fat sets the size of the breast. It does not affect how much milk is made.", also: ["breasts", "mammary gland", "mammary glands"] },
+  testis: { clue: "Makes sperm and testosterone", myth: "Sperm are made best at normal core body temperature.", fix: "Sperm production works better at 2 to 4 °C below it, which is why the testes lie in the scrotum.", also: ["testes", "testicle", "testicles"] },
+  epididymis: { clue: "A tightly coiled tube where sperm mature and gain the ability to move", myth: "Sperm can already swim when they leave the testis.", fix: "They cannot move by themselves yet. They mature in the epididymis.", also: ["epididymides"] },
+  prostate: { clue: "A walnut-sized gland around the first part of the urethra, below the bladder", myth: "The prostate makes sperm.", fix: "The testes make sperm. The prostate adds fluid to semen.", also: ["prostate"] },
+  seminal_vesicle: { clue: "Adds the fructose-rich fluid that makes up most of semen", myth: "Seminal vesicles store sperm.", fix: "They are glands that add fluid to semen. Sperm mature in the epididymis.", also: ["seminal vesicles", "seminal gland", "seminal glands"] },
+  penis: { clue: "Contains three columns of erectile tissue and carries urine and semen out of the body", myth: "The penis contains a bone.", fix: "The human penis has no bone. Its columns of erectile tissue fill with blood." },
 };
 
 const os = (title: string, slug: string): Source => ({ title: `OpenStax A&P 2e, ${title}`, url: `https://openstax.org/books/anatomy-and-physiology-2e/pages/${slug}` });
@@ -178,4 +190,5 @@ export const SYSTEM_SOURCE: Partial<Record<SystemId, Source>> = {
   endocrine: OS.thyroid,
   lymphatic: OS.lymph,
   integumentary: OS.skin,
+  reproductive: OS.ovarian,
 };

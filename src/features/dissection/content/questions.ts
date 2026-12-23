@@ -38,11 +38,16 @@ export function covering(id: string): string[] {
   const base = baseId(id);
   const out = ["skin"];
   if (base === "brain") out.push("skull", "teeth");
-  if (region === "Thorax" || region === "Abdomen") out.push("rib_cage");
+  if (region === "Thorax" || region === "Abdomen") out.push("rib_cage", ...(base === "breast" ? [] : ["breast_left", "breast_right"]));
   if (base === "pancreas" || base === "spleen") out.push("stomach", "liver", "large_intestine");
   if (base === "kidney") out.push("stomach", "liver", "large_intestine", "small_intestine", "pancreas");
   if (base === "esophagus" || base === "aorta") out.push("rib_cage", "lung_left", "lung_right", "heart", "trachea", "liver", "stomach");
   if (base === "humerus") out.push("biceps_brachii_left", "biceps_brachii_right");
+  if (region === "Pelvis" && ORGANS[id].system === "reproductive") {
+    out.push(...(["testis", "epididymis", "penis"].includes(base) ? (base === "penis" ? [] : ["penis"]) : ["pelvis", "small_intestine", "large_intestine", "urinary_bladder"]));
+    if (["uterus", "cervix", "vagina", "ovary", "uterine_tube"].includes(base)) out.push("uterine_ligaments");
+  }
+  if (base === "breast") out.splice(out.indexOf("rib_cage"), 1);
   if (base === "femur") out.push("quadriceps_left", "quadriceps_right");
   return out.filter((x) => x !== id);
 }
@@ -51,11 +56,21 @@ export function covering(id: string): string[] {
 export const FINDABLE = [
   "skull", "brain", "clavicle_left", "clavicle_right", "humerus_left", "humerus_right", "biceps_brachii_left", "biceps_brachii_right",
   "lung_left", "lung_right", "heart", "liver", "stomach", "small_intestine", "large_intestine", "kidney_left", "kidney_right",
+  "uterus", "ovary_left", "ovary_right", "vagina", "breast_left", "breast_right", "testis_left", "testis_right", "penis",
   "pelvis", "femur_left", "femur_right", "patella_left", "patella_right", "quadriceps_left", "quadriceps_right",
 ];
 
 /** Torso organs are shown in the context of the whole trunk; everything else fills the view. */
-export const frameFor = (id: string) => (["Thorax", "Abdomen", "Trunk"].includes(ORGANS[id].region) ? ["rib_cage", "pelvis"] : [id]);
+/** Reproductive organs are small: they are shown among their neighbours, close enough to see and click. */
+export function pelvicFrame(id: string): string[] | null {
+  if (ORGANS[id].region !== "Pelvis" || ORGANS[id].system !== "reproductive") return null;
+  const base = baseId(id);
+  if (["testis", "epididymis", "penis"].includes(base)) return ["penis", "testis_left", "testis_right"];
+  if (["prostate", "seminal_vesicle"].includes(base)) return ["prostate", "urinary_bladder"];
+  return ["ovary_left", "ovary_right", "uterus", "cervix"];
+}
+
+export const frameFor = (id: string) => pelvicFrame(id) ?? (["Thorax", "Abdomen", "Trunk"].includes(ORGANS[id].region) ? ["rib_cage", "pelvis"] : [id]);
 
 /** Name without the side, for questions where the side doesn't matter. */
 const plain = (id: string) => ORGANS[id].name.replace(/ \((Left|Right)\)$/, "");
@@ -117,7 +132,7 @@ function build(topic: Topic, loadedIds: readonly string[]): Question {
         target: id,
         explain: `${ORGANS[id].location}${side ? " Sides are the body's own: its left is on your right when you face it." : ""}`,
         stage: { hidden: covering(id), highlight: [] },
-        frame: ["rib_cage", "pelvis", ...(ORGANS[id].region === "Lower limb" ? ["tibia_fibula_left"] : []), ...(ORGANS[id].region === "Head" ? ["skull"] : [])],
+        frame: pelvicFrame(id) ?? ["rib_cage", "pelvis", ...(ORGANS[id].region === "Lower limb" ? ["tibia_fibula_left"] : []), ...(ORGANS[id].region === "Head" ? ["skull"] : [])],
       };
     }
     case "system": {

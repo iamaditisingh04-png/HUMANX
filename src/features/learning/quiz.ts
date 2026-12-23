@@ -58,7 +58,7 @@ const sourceOf = (base: string): SourceLink | undefined => {
 };
 const diseaseSource = (d: DiseaseProfile): SourceLink => ({ label: `StatPearls: ${PATHOLOGY[d.id].bookshelf.title}`, url: bookshelfUrl(PATHOLOGY[d.id].bookshelf.id) });
 
-const plural = (base: string) => ["teeth", "lung", "kidney", "forearm_bones", "hand_bones", "foot_bones", "tibia_fibula"].includes(base);
+const plural = (base: string) => ["uterine_ligaments", "teeth", "lung", "kidney", "forearm_bones", "hand_bones", "foot_bones", "tibia_fibula"].includes(base);
 /** "The femur is the structure …" style sentence that names the answer. */
 const reveal = (base: string) => `${plural(base) ? "These are" : "This is"} the ${baseLower(base)}. ${notesFor(membersOfBase(base)[0])?.beginner ?? ""}`.trim();
 const firstSentence = (s: string) => /^.*?[.!?](?=\s|$)/.exec(s)?.[0] ?? s;

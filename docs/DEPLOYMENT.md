@@ -65,6 +65,7 @@ client-IP header for rate limits.
    | 4 | `20261223000000_research.sql` | Research library sync |
    | 5 | `20261224000000_research_activity.sql` | Research events in the learning record |
    | 6 | `20261225000000_hardening.sql` | Answer keys server-side only, course feedback, membership policy |
+   | 7 | `20261226000000_room_body.sql` | Shared classrooms: the female or male body everyone sees. Replaces one function; no table or row changes |
 
    Review (December 2026):
    - Nothing drops a table or column, and nothing truncates.
@@ -72,7 +73,7 @@ client-IP header for rate limits.
    - The only `delete` statements are inside functions, limited to the caller's own rows or to classrooms that
      ended over 30 days ago.
    - Every table has row-level security.
-   - The tests (`tests/sql.test.ts`) run all six migrations in order on Postgres (PGlite) and check access as
+   - The tests (`tests/sql.test.ts`) run all seven migrations in order on Postgres (PGlite) and check access as
      different signed-in users.
 
    The files are not written to be re-run: a second run stops at the first `create table` without changing data.

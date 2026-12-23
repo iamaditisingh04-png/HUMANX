@@ -2,6 +2,8 @@ import type { SystemId } from "@/types/anatomy";
 import { PROFILE_BY_ID } from "@/data/diseaseProfiles";
 import { ORGANS } from "@/data/organs";
 import { SYSTEM_BY_ID } from "@/data/systems";
+import { inModel } from "@/lib/modelConfig";
+import { openVariant } from "@/lib/openVariant";
 import { SIM_BY_ID } from "@/features/living-human/content";
 import type { SimId } from "@/features/living-human/simStore";
 
@@ -74,6 +76,7 @@ export function topicHref(t: Topic): string | null {
   if (t.kind === "organ") return `/explorer?focus=${membersOfBase(t.id)[0]}`;
   if (t.kind === "disease") return `/diseases?id=${t.id}`;
   if (t.kind === "simulation") return `/living?sim=${t.id}`;
-  const member = Object.values(ORGANS).find((o) => o.system === t.id);
+  const members = Object.values(ORGANS).filter((o) => o.system === t.id);
+  const member = members.find((o) => inModel(openVariant.current, o.id)) ?? members[0];
   return member ? `/explorer?focus=${member.id}` : null;
 }

@@ -9,7 +9,8 @@ import { TopNav } from "@/components/layout/TopNav";
 import { MaskReveal } from "@/components/ui/motion/MaskReveal";
 import { ModelStatusOverlay } from "@/features/body-explorer/ModelStatusOverlay";
 import { ORGANS } from "@/data/organs";
-import { useAnatomyStore } from "@/lib/store";
+import { inModel, variantsWith } from "@/lib/modelConfig";
+import { currentBody, openBody, useAnatomyStore } from "@/lib/store";
 import { SEQUENCE_BY_ID } from "./content/sequences";
 import { LAYERS, labelledInExplodedView, type LayerId } from "./layers";
 import { homeCamera, stageAlpha, useLabStore } from "./labStore";
@@ -77,6 +78,13 @@ function useDissectionDeepLinks() {
   const loaded = useAnatomyStore((s) => s.loadedIds.length > 0);
   const done = useRef(false);
   useEffect(() => {
+    const guide = new URLSearchParams(window.location.search).get("guide");
+    if (guide && Object.hasOwn(SEQUENCE_BY_ID, guide)) {
+      const v = variantsWith(SEQUENCE_BY_ID[guide].requires);
+      if (v.length && !v.includes(currentBody())) openBody(v[0]);
+    }
+  }, []);
+  useEffect(() => {
     if (!loaded || done.current) return;
     done.current = true;
     const q = new URLSearchParams(window.location.search);
@@ -88,6 +96,21 @@ function useDissectionDeepLinks() {
       lab.set({ panel: "guide" });
     } else if (layer && LAYERS.some((l) => l.id === layer)) lab.soloLayer(layer as LayerId);
   }, [loaded]);
+}
+
+/** A different body is a different dissection: structures removed from one must not go missing in the other. */
+function useFreshBody() {
+  const variant = useAnatomyStore((s) => s.variant);
+  const was = useRef(variant);
+  useEffect(() => {
+    if (was.current === variant) return;
+    was.current = variant;
+    const lab = useLabStore.getState();
+    const g = lab.guide && SEQUENCE_BY_ID[lab.guide.id];
+    if (g && !g.requires.every((id) => inModel(variant, id))) lab.exitGuide();
+    lab.set({ staging: null });
+    lab.resetDissection();
+  }, [variant]);
 }
 
 /** Sets the view for the current guided step, and frames it. */
@@ -269,6 +292,7 @@ const MODE_TITLE = { dissect: "Dissection Lab", explode: "Exploded view", sectio
 export function DissectionLab() {
   useLabSession();
   useGuideStaging();
+  useFreshBody();
   useDissectionDeepLinks();
   useModeCamera();
   useShortcuts();

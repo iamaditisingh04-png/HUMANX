@@ -53,6 +53,7 @@ export function LayerPanel() {
 }
 
 function LayerRow({ layer, members, loading }: { layer: LayerDef; members: string[]; loading: boolean }) {
+  const variant = useAnatomyStore((s) => s.variant);
   const [open, setOpen] = useState(false);
   const lab = useLabStore();
   const selectedId = useAnatomyStore((s) => s.selectedId);
@@ -95,7 +96,7 @@ function LayerRow({ layer, members, loading }: { layer: LayerDef; members: strin
             className="overflow-hidden"
           >
             <div className="flex flex-col gap-2.5 px-3 pb-3 pt-1">
-              <p className="text-[11px] leading-snug text-slate-500">{layer.coverage}</p>
+              <p className="text-[11px] leading-snug text-slate-500">{(variant === "female" && layer.female) || layer.coverage}</p>
               {available && (
                 <>
                   <label className="flex items-center gap-2 text-[11px] text-slate-400">

@@ -14,16 +14,18 @@ export interface LayerDef {
   color: string;
   systems: SystemId[];
   coverage: string;
+  /** The same for the female model, where it differs. */
+  female?: string;
 }
 
 export const LAYERS: LayerDef[] = [
   { id: "skin", index: "01", name: "Skin", color: "#c4a491", systems: ["integumentary"], coverage: "Whole-body surface only. Superficial features such as hair and nails are not modelled." },
   { id: "fascia", index: "02", name: "Superficial fascia", color: "#c9bb8a", systems: [], coverage: "Not in the current model: no fascia, fat or connective-tissue mesh exists." },
-  { id: "muscles", index: "03", name: "Muscles", color: "#b5645a", systems: ["muscular"], coverage: "Biceps brachii and quadriceps femoris, both sides. Other muscles are not in the model." },
-  { id: "skeleton", index: "04", name: "Skeleton", color: "#cfc6b4", systems: ["skeletal"], coverage: "The main bones and bone groups. Ligaments and intervertebral discs are not modelled." },
-  { id: "nervous", index: "05", name: "Nervous system", color: "#c9b27a", systems: ["nervous"], coverage: "Brain only. The model has no spinal cord or nerves." },
+  { id: "muscles", index: "03", name: "Muscles", color: "#b5645a", systems: ["muscular"], coverage: "Biceps brachii and quadriceps femoris, both sides. Other muscles are not in the model.", female: "Biceps brachii and quadriceps femoris, both sides, adapted from a male model and fitted to this skeleton." },
+  { id: "skeleton", index: "04", name: "Skeleton", color: "#cfc6b4", systems: ["skeletal"], coverage: "The main bones and bone groups. Ligaments and intervertebral discs are not modelled.", female: "Every bone comes from the CT scan of one woman. The costal cartilages, the elbow joints, ligaments and discs are missing from the scan data." },
+  { id: "nervous", index: "05", name: "Nervous system", color: "#c9b27a", systems: ["nervous"], coverage: "Brain only. The model has no spinal cord or nerves.", female: "Brain and spinal cord. Spinal nerves are not in the model." },
   { id: "vessels", index: "06", name: "Heart and vessels", color: "#b8544f", systems: ["cardiovascular"], coverage: "Heart and aorta. Veins and smaller arteries are not in the model." },
-  { id: "organs", index: "07", name: "Internal organs", color: "#79ad98", systems: ["respiratory", "digestive", "urinary", "endocrine", "lymphatic", "reproductive"], coverage: "Respiratory, digestive and urinary organs, thyroid and spleen. Diaphragm, gallbladder and reproductive organs are missing." },
+  { id: "organs", index: "07", name: "Internal organs", color: "#79ad98", systems: ["respiratory", "digestive", "urinary", "endocrine", "lymphatic", "reproductive"], coverage: "Respiratory, digestive and urinary organs, thyroid and spleen, and the male reproductive organs except the ductus deferens and the scrotum's layers. Diaphragm and gallbladder are missing.", female: "Respiratory, digestive and urinary organs, spleen, breasts and the internal reproductive organs. The thyroid, teeth, diaphragm and gallbladder are missing, and the vulva and clitoris are not separate structures." },
 ];
 
 const LAYER_OF_SYSTEM = Object.fromEntries(LAYERS.flatMap((l) => l.systems.map((s) => [s, l.id]))) as Record<SystemId, LayerId>;
@@ -78,6 +80,18 @@ const EXPLODE: Record<string, [number, number, number]> = {
   large_intestine: [0, 0.03, 0.3],
   urinary_bladder: [0, 0.02, 0.16],
   spinal_cord: [0, 0.2, -0.6],
+  uterus: [0, 0.12, 0.34],
+  cervix: [0, 0.06, 0.34],
+  vagina: [0, 0, 0.34],
+  ovary: [0.12, 0.1, 0.34],
+  uterine_tube: [0.12, 0.16, 0.34],
+  uterine_ligaments: [0, 0.1, 0.2],
+  breast: [0.12, 0.18, 0.44],
+  testis: [0.08, -0.04, 0.3],
+  epididymis: [0.14, -0.04, 0.24],
+  prostate: [0, -0.02, 0.24],
+  seminal_vesicle: [0.08, 0.02, 0.2],
+  penis: [0, 0, 0.38],
 };
 
 export function explodeVector(id: string): [number, number, number] {

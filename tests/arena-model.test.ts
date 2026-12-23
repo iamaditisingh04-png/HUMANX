@@ -5,6 +5,8 @@ import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { MeshoptDecoder } from "meshoptimizer";
 import * as THREE from "three";
 import { BANK } from "@/features/challenge-arena/bank/all";
+import { bodiesFor } from "@/features/challenge-arena/engine";
+import { AVAILABLE_VARIANTS, modelOf } from "@/lib/modelConfig";
 import { STAGE_DIRECTION } from "@/features/challenge-arena/stage";
 
 /**
@@ -14,10 +16,10 @@ import { STAGE_DIRECTION } from "@/features/challenge-arena/stage";
 const SIZE = 240;
 interface Part { id: string; points: Float32Array; index: Uint32Array; box: THREE.Box3 }
 
-async function load(): Promise<Part[]> {
+async function load(file: string): Promise<Part[]> {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
-  const doc = await io.read("public/models/z-anatomy/humanx-z-anatomy.glb");
+  const doc = await io.read(file);
   return doc.getRoot().listNodes().flatMap((node) =>
     (node.getMesh()?.listPrimitives() ?? []).map((prim) => {
       const pos = prim.getAttribute("POSITION")!;
@@ -93,12 +95,16 @@ function visible(parts: Part[], target: string[], hide: string[], frame: string[
   return owner.reduce((n, x) => n + x, 0);
 }
 
-test("every 3D question shows its structure", async (t) => {
-  const parts = await load();
+test("every 3D question can be asked on at least one body", () => {
+  for (const q of BANK) assert.ok(bodiesFor(q).length, q.id);
+});
+
+for (const body of AVAILABLE_VARIANTS) test(`every 3D question shows its structure on the ${body} body`, async (t) => {
+  const parts = await load(`public${modelOf(body)!.url}`);
   const ids = new Set(parts.map((p) => p.id));
   const poor: string[] = [];
   for (const q of BANK) {
-    if (q.type !== "find" && q.type !== "identify") continue;
+    if ((q.type !== "find" && q.type !== "identify") || !bodiesFor(q).includes(body)) continue;
     for (const id of [...q.target, ...q.frame]) assert.ok(ids.has(id), `${q.id}: ${id} is not in the model`);
     assert.ok(!q.target.some((id) => q.hide.includes(id)), `${q.id} hides its own answer`);
     // A highlighted structure shows through the faded rest; one to be clicked must be in front.

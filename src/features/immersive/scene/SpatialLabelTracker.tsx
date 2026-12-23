@@ -13,7 +13,9 @@ import { spatialLabels } from "./labels";
  */
 export function SpatialLabelTracker() {
   const scene = useThree((s) => s.scene);
-  const anchors = useMemo(() => new Map<string, THREE.Vector3>(), []);
+  const variant = useAnatomyStore((s) => s.variant);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- positions belong to one body
+  const anchors = useMemo(() => new Map<string, THREE.Vector3>(), [variant]);
   const was = useMemo(() => new WeakMap<HTMLElement, { x: number; y: number; side: -1 | 1; width: number }>(), []);
   const v = useMemo(() => new THREE.Vector3(), []);
 

@@ -18,7 +18,9 @@ const tmp = new THREE.Vector3();
 
 export function LabelTracker() {
   const scene = useThree((s) => s.scene);
-  const anchors = useMemo(() => new Map<string, THREE.Vector3 | null>(), []);
+  const variant = useAnatomyStore((s) => s.variant);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- positions belong to one body
+  const anchors = useMemo(() => new Map<string, THREE.Vector3 | null>(), [variant]);
 
   const anchorOf = (id: string) => {
     if (!anchors.has(id)) {

@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { toast } from "@/components/ui/toast";
 import { newId, safeStorage } from "@/lib/browserStorage";
+import { openVariant } from "@/lib/openVariant";
 import type { Given, Setup } from "./engine";
 import { track } from "@/features/progress/recorder";
 import { addTime, answerRun, EMPTY_RECORD, finishRun, nextQuestion, readArena, startRun, type ArenaRecord } from "./record";
@@ -37,7 +38,7 @@ export const useArenaStore = create<ArenaState>()(
       ready: false,
       unsaved: false,
       start: (setup) => {
-        const next = startRun(recordOf(get()), setup, newId(), new Date());
+        const next = startRun(recordOf(get()), setup, newId(), new Date(), openVariant.current);
         if (next) set(next);
         return !!next;
       },
